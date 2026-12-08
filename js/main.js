@@ -76,6 +76,26 @@ document.querySelectorAll('.acc-head').forEach(function(h){
   });
 });
 
+/* ---- Hamburger menu ---- */
+(function(){
+  var burger=document.querySelector('.burger');
+  var nav=document.getElementById('navLinks');
+  if(!burger||!nav)return;
+  burger.addEventListener('click',function(){
+    var open=nav.classList.toggle('show');
+    burger.setAttribute('aria-expanded',open);
+    nav.setAttribute('aria-expanded',open);
+  });
+  // close menu when a link is clicked
+  nav.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click',function(){
+      nav.classList.remove('show');
+      burger.setAttribute('aria-expanded','false');
+      nav.setAttribute('aria-expanded','false');
+    });
+  });
+})();
+
 /* ---- Card animations: "What you get" and "How it works" ---- */
 (function(){
   if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
