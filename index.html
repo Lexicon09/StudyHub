@@ -552,6 +552,25 @@ h1,h2{font-weight:600}
   #products{padding-top:72px}
   .tabs{width:100%;flex-wrap:wrap;justify-content:center;border-radius:var(--r-md)}
 }
+
+/* ---------- Scroll reveal + looping card demos ---------- */
+.rv{opacity:0;translate:0 28px;transition:opacity .6s ease,translate .6s ease,transform .2s ease,box-shadow .2s ease}
+.rv.in{opacity:1;translate:0 0}
+.st{opacity:0;translate:0 8px;transition:opacity .4s ease,translate .4s ease}
+.st.on{opacity:1;translate:0 0}
+.cur{position:absolute;z-index:5;width:18px;height:18px;opacity:0;pointer-events:none;transition:left .7s ease,top .7s ease,opacity .3s,scale .15s}
+.cur.tap{scale:.8}
+.fz-opt,.fz-cb,.tutor-btn,.mini-btn{transition:background .3s,border-color .3s,color .3s,scale .15s}
+.press{scale:.93}
+.bar i{transition:width .1s linear}
+.dl-bar{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:#EEE8DE;overflow:hidden}
+.dl-bar i{display:block;height:100%;width:0;background:var(--orange);transition:width 1.6s ease}
+.dl-bar i.on{width:100%}
+.ring-bell{animation:bell .9s ease 2;transform-origin:50% 0}
+@keyframes bell{25%{rotate:16deg}75%{rotate:-16deg}}
+.fz-dots i{animation:blink 1.2s infinite}.fz-dots i:nth-child(2){animation-delay:.2s}.fz-dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.fz-dots i{animation:none}}
 </style>
 </head>
 <body>
@@ -1088,6 +1107,132 @@ document.querySelectorAll('.acc-head').forEach(function(h){
     h.setAttribute('aria-expanded',o);
   });
 });
+</script>
+<script>
+/* ---- Card animations: "What you get" and "How it works" ---- */
+(function(){
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var LOOP=7000; /* length of one demo loop, in ms */
+
+  function build(card,demo){
+    var timers=[],undo=[];
+    var t={
+      at:function(ms,fn){t.list.push([ms,fn])},list:[],
+      /* element appears at a given time */
+      show:function(el,ms){if(!el)return;el.classList.add('st');undo.push(function(){el.classList.remove('on')});t.at(ms,function(){el.classList.add('on')})},
+      /* class is added at a given time */
+      cls:function(el,name,ms){undo.push(function(){el.classList.remove(name)});t.at(ms,function(){el.classList.add(name)})},
+      tap:function(el,ms){t.cls(el,'press',ms);t.at(ms+180,function(){el.classList.remove('press')})},
+      reset:function(fn){undo.push(fn);fn()}
+    };
+    demo(card,t);
+    function play(){
+      undo.forEach(function(f){f()});
+      timers=t.list.map(function(x){return setTimeout(x[1],x[0])});
+      timers.push(setTimeout(play,LOOP));
+    }
+    return {start:play,stop:function(){timers.forEach(clearTimeout);timers=[]}};
+  }
+  function cursor(box,t,from,to,ms){
+    var c=document.createElement('span');c.className='cur';
+    c.innerHTML='<svg viewBox="0 0 24 24" fill="#14120F" stroke="#fff" stroke-width="1.6"><path d="M5 3l15 9-7 1.5L9.500 20z"/></svg>';
+    box.appendChild(c);
+    function put(p){c.style.left=p[0]+'px';c.style.top=p[1]+'px'}
+    t.reset(function(){c.style.opacity=0;c.classList.remove('tap');put(from)});
+    t.at(ms,function(){c.style.opacity=1;put(to)});
+    t.at(ms+800,function(){c.classList.add('tap')});
+    t.at(ms+1000,function(){c.classList.remove('tap')});
+    t.at(ms+1900,function(){c.style.opacity=0});
+  }
+  function all(el,q){return [].slice.call(el.querySelectorAll(q))}
+  function each(list,t,start,gap){list.forEach(function(el,i){t.show(el,start+i*gap)})}
+
+  var feats=[
+    /* CBT: timer counts down, cursor picks the answer */
+    function(c,t){
+      var vz=c.querySelector('.fz-vz'),time=c.querySelector('.fz-m b.fz-a'),opts=all(c,'.fz-opt'),ok=opts[1];
+      each(opts,t,300,150);
+      t.reset(function(){ok.classList.remove('ok');ok.textContent='B';time.textContent='14:59'});
+      for(var i=1;i<7;i++)(function(n){t.at(n*1000,function(){time.textContent='14:'+(59-n)})})(i);
+      cursor(vz,t,[300,190],[276,124],1500);
+      t.at(2400,function(){ok.classList.add('ok');ok.textContent='B Correct'});
+    },
+    /* Study groups: messages arrive */
+    function(c,t){
+      var bubbles=all(c,'.fz-m .fz-a > i.fz-a');
+      t.show(c.querySelector('.fz-live'),300);
+      t.show(bubbles[0],900);t.show(bubbles[1],1900);t.show(c.querySelector('.fz-dots'),2800);
+    },
+    /* Timetable: class, reminder, then the bell rings */
+    function(c,t){
+      var rows=all(c,'.fz-m > div.fz-a'),bell=c.querySelector('svg.fz-vz > svg, .fz-vz > svg');
+      t.show(rows[1],400);t.show(rows[2],1400);t.show(c.querySelector('.fz-cal'),2100);
+      t.show(bell,2500);t.cls(bell,'ring-bell',2900);
+    },
+    /* Past questions: files arrive and download */
+    function(c,t){
+      all(c,'.fz-vz .fz-m').forEach(function(m,i){
+        t.show(m,300+i*350);
+        var bar=document.createElement('span');bar.className='dl-bar';bar.innerHTML='<i></i>';m.appendChild(bar);
+        var label=m.querySelector('.fz-dl').lastChild;
+        t.reset(function(){label.textContent='Download'});
+        t.at(1500+i*700,function(){label.textContent='Downloading…'});
+        t.cls(bar.firstChild,'on',1500+i*700);
+        t.at(3200+i*700,function(){label.textContent='Downloaded ✓'});
+      });
+    },
+    /* Tutor: profile fills in, cursor books */
+    function(c,t){
+      var vz=c.querySelector('.fz-vz'),btn=c.querySelector('.tutor-btn');
+      each([c.querySelector('.tutor-tags'),c.querySelector('.tutor-rate'),c.querySelector('.tutor-on'),btn],t,400,350);
+      cursor(vz,t,[420,200],[286,148],2100);
+      t.tap(btn,2900);
+      t.reset(function(){btn.textContent='Book 1-on-1'});
+      t.at(3100,function(){btn.textContent='Booked ✓'});
+    }
+  ];
+
+  var flows=[
+    /* Find a resource: type a search, results appear */
+    function(c,t){
+      var field=c.querySelector('.field'),full=field.textContent,q='MTH 201';
+      t.reset(function(){field.textContent=full});
+      q.split('').forEach(function(_,i){t.at(500+i*180,function(){field.textContent=q.slice(0,i+1)})});
+      each(all(c,'.row'),t,2000,350);
+      t.tap(c.querySelector('.mini-btn'),4000);
+    },
+    /* Study group: chat one message at a time */
+    function(c,t){each(all(c,'.bubble'),t,500,1100)},
+    /* Progress: counts up, steps tick off */
+    function(c,t){
+      var num=c.querySelector('.big-num'),bar=c.querySelector('.bar i'),done=all(c,'.step.done');
+      t.reset(function(){num.textContent='0%';bar.style.width='0%';done.forEach(function(d){d.classList.remove('done')})});
+      for(var i=1;i<=36;i++)(function(v){t.at(400+v*55,function(){num.textContent=v*2+'%';bar.style.width=v*2+'%'})})(i);
+      done.forEach(function(d,i){t.at(1200+i*900,function(){d.classList.add('done')})});
+      t.show(c.querySelector('.row'),2800);
+      t.tap(c.querySelector('.mini-btn'),4200);
+    }
+  ];
+
+  var runs=new Map();
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var r=runs.get(e.target);
+      if(e.isIntersecting&&!r.live){r.live=true;e.target.classList.add('in');r.start()}
+      else if(!e.isIntersecting&&r.live){r.live=false;r.stop()}
+    });
+  },{threshold:.25});
+  function wire(list,demos){
+    list.forEach(function(el,i){
+      el.classList.add('rv');el.style.transitionDelay=(i%3)*.15+'s';
+      /* remove the stagger delay once revealed so hover stays quick */
+      el.addEventListener('transitionend',function(){el.style.transitionDelay='0s'});
+      runs.set(el,build(el,demos[i]));io.observe(el);
+    });
+  }
+  wire(all(document,'#products .feat'),feats);
+  wire(all(document,'#how .flow-step'),flows);
+})();
 </script>
 </body>
 </html>
