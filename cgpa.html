@@ -134,6 +134,51 @@ nav a:hover .sb-bob{animation-duration:.9s}
   html.collapsed .buddy,html.collapsed .user summary span,html.collapsed .user summary .ic,html.collapsed .user div{display:none}
   html.collapsed .user summary{justify-content:center;padding:6px}
 }
+
+/* ---- shared: StudyBuddy card button (same on every page) ---- */
+.buddy-body button{transition:background .15s,border-color .15s,color .15s,transform .1s}
+.buddy-body button:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.buddy-body button:active{background:#E04A12;border-color:#E04A12;color:#fff;transform:translateY(1px)}
+.buddy-body button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+/* ---- shared: notification + settings drawers ---- */
+.icon{position:relative}
+.dot{position:absolute;top:6px;right:7px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;border:2px solid var(--bg);box-sizing:content-box}
+.dot[hidden]{display:none}
+.scrim{position:fixed;inset:0;background:rgba(10,8,6,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:var(--bg);border-left:1px solid var(--line);z-index:61;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);visibility:hidden;box-shadow:-20px 0 50px -30px rgba(0,0,0,.5)}
+.drawer.on{transform:none;visibility:visible}
+.dr-head{display:flex;align-items:center;gap:10px;padding:16px 16px 12px}.dr-head h2{flex:1;font-size:17px;letter-spacing:-.01em}
+.dr-head .x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.dr-head .x:hover{border-color:var(--orange)}
+.dr-link{border:0;background:none;color:var(--orange);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px}
+.dr-body{flex:1;overflow-y:auto;padding:0 12px 16px}
+.nt{display:flex;gap:12px;width:100%;text-align:left;border:0;background:var(--well);color:var(--ink);font:inherit;padding:12px;border-radius:12px;cursor:pointer;margin-bottom:8px;position:relative}
+.nt:hover{background:var(--panel)}
+.nt .ti{width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--orange);display:grid;place-items:center;flex:none}
+.nt b{display:block;font-size:14px;font-weight:600}.nt span{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}.nt small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.nt.unread:after{content:"";position:absolute;top:14px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.nt.unread{padding-right:28px}
+.set{background:var(--well);border-radius:14px;padding:6px 14px;margin-bottom:12px}
+.set h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:10px 0 4px}
+.sr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.sr:first-of-type{border-top:0}
+.sr>div{flex:1;min-width:0}.sr b{display:block;font-size:14px;font-weight:500}.sr small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.set input[type=text],.set input[type=date],.set select{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0 10px;font:inherit;font-size:14px;max-width:170px;min-width:0}
+.set input:focus,.set select:focus{outline:2px solid var(--orange);outline-offset:1px}
+.dseg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel)}
+.dseg button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;cursor:pointer}
+.dseg button.on{background:var(--orange);color:#fff}
+.sw{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s;border:0}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw:checked{background:var(--orange)}.sw:checked:after{transform:translateX(18px)}
+.sw:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.dr-foot{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.dr-foot a,.dr-foot button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;font-weight:600;font-size:13px;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.dr-foot a:hover,.dr-foot button:hover{border-color:var(--orange)}
+.dr-foot .danger{color:#D93A1A}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.drawer,.scrim,.toast{transition:none}}
 </style>
 <script>try{if(localStorage.getItem('sidebar')==='collapsed')document.documentElement.classList.add('collapsed')}catch(e){}</script>
 </head>
@@ -160,7 +205,7 @@ nav a:hover .sb-bob{animation-duration:.9s}
       <div class="buddy-body">
         <strong>Meet StudyBuddy AI</strong>
         <span>Get quick answers, understand tough topics and revise faster.</span>
-        <a href="studybuddy.html" class="btn" style="width:100%">Chat with StudyBuddy</a>
+        <button type="button">Chat with StudyBuddy</button>
       </div>
     </div>
     <details class="user">
@@ -184,6 +229,35 @@ nav a:hover .sb-bob{animation-duration:.9s}
     <button type="button" class="btn" id="add-sem">+ Add semester</button>
   </main>
 </div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="dNotif" role="dialog" aria-modal="true" aria-labelledby="dnT" aria-hidden="true">
+  <div class="dr-head"><h2 id="dnT">Notifications</h2><button type="button" class="dr-link" id="nRead">Mark all read</button><button type="button" class="x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dr-body" id="nList"></div>
+</aside>
+<aside class="drawer" id="dSet" role="dialog" aria-modal="true" aria-labelledby="dsT" aria-hidden="true">
+  <div class="dr-head"><h2 id="dsT">Settings</h2><button type="button" class="x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dr-body">
+    <div class="set"><h3>Profile</h3>
+      <div class="sr"><div><b>Display name</b><small>Shown in the sidebar</small></div><input type="text" id="sName" maxlength="30" placeholder="Your name" autocomplete="name"></div>
+      <div class="sr"><div><b>Level</b></div><select id="sLevel"><option>100 Level</option><option>200 Level</option><option>300 Level</option><option>400 Level</option><option>500 Level</option></select></div>
+    </div>
+    <div class="set"><h3>Exams</h3>
+      <div class="sr"><div><b>Exam start date</b><small>Used by the dashboard countdown</small></div><input type="date" id="sExam"></div>
+    </div>
+    <div class="set"><h3>Appearance</h3>
+      <div class="sr"><div><b>Theme</b></div><div class="dseg" role="group" aria-label="Theme"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
+    </div>
+    <div class="set"><h3>Notifications</h3>
+      <label class="sr"><div><b>Exam reminders</b><small>Countdown milestones</small></div><input type="checkbox" class="sw" data-n="exam"></label>
+      <label class="sr"><div><b>Forum replies</b><small>When someone answers in your groups</small></div><input type="checkbox" class="sw" data-n="forum"></label>
+      <label class="sr"><div><b>Daily study reminder</b><small>A nudge to start a focus session</small></div><input type="checkbox" class="sw" data-n="daily"></label>
+      <label class="sr"><div><b>New library materials</b><small>Past questions and notes</small></div><input type="checkbox" class="sw" data-n="lib"></label>
+    </div>
+  </div>
+  <div class="dr-foot"><button type="button" class="danger" id="sReset">Reset my data</button><a href="login.html">Log out</a></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},root=document.documentElement;
@@ -239,6 +313,101 @@ nav a:hover .sb-bob{animation-duration:.9s}
   }
   t.onclick=function(e){e.stopPropagation();set(!root.classList.contains('collapsed'))};
   set(root.classList.contains('collapsed'));
+})();
+</script>
+
+<script>
+/* Shared: notifications + settings side panels, exam date, saved name, StudyBuddy card button */
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement;
+  function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+  function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var DEFAULT_EXAM='2027-02-22';
+  function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2200)}
+
+  /* open / close */
+  var openEl=null,opener=null;
+  function show(d,btn){hide(true);openEl=d;opener=btn;d.classList.add('on');d.setAttribute('aria-hidden','false');$('scrim').classList.add('on');
+    setTimeout(function(){var x=d.querySelector('[data-close]');x&&x.focus()},60)}
+  function hide(quiet){if(!openEl)return;openEl.classList.remove('on');openEl.setAttribute('aria-hidden','true');$('scrim').classList.remove('on');
+    var o=opener;openEl=opener=null;if(!quiet&&o)o.focus()}
+  $('scrim').onclick=function(){hide()};
+  [].forEach.call(document.querySelectorAll('[data-close]'),function(b){b.onclick=function(){hide()}});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape')hide();
+    if(e.key==='Tab'&&openEl){var f=[].filter.call(openEl.querySelectorAll('button,input,select,a[href]'),function(x){return !x.disabled});
+      if(!f.length)return;var a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+  });
+  var bell=document.querySelector('header [aria-label="Notifications"]'),gear=document.querySelector('header [aria-label="Settings"]');
+  bell.id='bell';gear.id='gear';bell.setAttribute('aria-haspopup','dialog');gear.setAttribute('aria-haspopup','dialog');
+  var dot=document.createElement('span');dot.className='dot';dot.id='bdot';dot.hidden=true;bell.append(dot);
+  bell.onclick=function(e){e.stopPropagation();renderN();show($('dNotif'),bell)};
+  gear.onclick=function(e){e.stopPropagation();loadS();show($('dSet'),gear)};
+
+  /* notifications */
+  var ICON={
+    exam:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>',
+    forum:'<path d="M4 5h16v11H9l-5 4z"/>',
+    daily:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    lib:'<path d="M4 5h4v15H4zM10 5h4v15h-4zM16.5 6l3.5-1 3 14-3.5 1z"/>',
+    tip:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/>'};
+  function examDate(){return get('exam-end',DEFAULT_EXAM)}
+  function daysLeft(){var d=new Date(examDate()+(examDate().length<=10?'T09:00:00':''));return Math.max(0,Math.ceil((d-new Date())/864e5))}
+  function seed(){
+    var n=[{id:'n1',k:'exam',t:'Exams are coming up',x:'__EXAM__',a:'Today'},
+      {id:'n2',k:'forum',t:'New reply in MTH 101',x:'Tunde answered your question about limits.',a:'2h ago'},
+      {id:'n3',k:'lib',t:'New past questions added',x:'PHY 101 (2023/2024 session) is now in the Library.',a:'Yesterday'},
+      {id:'n4',k:'daily',t:'Time for a focus session',x:'A 25-minute session today keeps your streak going.',a:'Yesterday'},
+      {id:'n5',k:'tip',t:'Try a quiz with StudyBuddy',x:'Ask StudyBuddy to quiz you on a course you are enrolled in.',a:'2 days ago'},
+      {id:'n6',k:'tip',t:'Welcome to StudyHub',x:'Enroll in your courses to see them on your dashboard.',a:'3 days ago'}];
+    return n.map(function(i){i.read=false;return i});
+  }
+  var notifs;try{notifs=JSON.parse(get('notifs','null'))}catch(e){notifs=null}
+  if(!Array.isArray(notifs)){notifs=seed();put('notifs',JSON.stringify(notifs))}
+  function saveN(){put('notifs',JSON.stringify(notifs))}
+  function allowed(n){return get('nt-'+n.k,'1')==='1'||n.k==='tip'}
+  function badge(){var c=notifs.filter(function(n){return !n.read&&allowed(n)}).length;dot.hidden=!c;dot.textContent=c>9?'9+':c;bell.setAttribute('aria-label',c?'Notifications, '+c+' unread':'Notifications')}
+  function renderN(){
+    var l=$('nList');l.textContent='';var list=notifs.filter(allowed);
+    $('nRead').style.display=list.length?'':'none';
+    if(!list.length){l.innerHTML='<div class="empty"><span class="tile">'+'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg>'+'</span><h3>You are all caught up</h3><p>New notifications will show up here.</p></div>';return}
+    list.forEach(function(n){
+      var b=document.createElement('button');b.type='button';b.className='nt'+(n.read?'':' unread');
+      var x=n.x==='__EXAM__'?(daysLeft()+' days to go until exams start. Make a revision plan with StudyBuddy.'):n.x;
+      b.innerHTML='<span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n.k]+'</svg></span><span><b></b><span></span><small></small></span>';
+      var p=b.querySelectorAll('b,span span,small');p[0].textContent=n.t;p[1].textContent=x;p[2].textContent=n.a;
+      b.onclick=function(){n.read=true;saveN();badge();renderN()};
+      l.append(b);
+    });
+  }
+  $('nRead').onclick=function(){notifs.forEach(function(n){n.read=true});saveN();badge();renderN()};
+  badge();
+
+  /* settings */
+  function applyName(){var n=get('name','');if(!n)return;var b=document.querySelector('.user summary b'),i=document.querySelector('.user summary i');
+    if(b)b.textContent=n;if(i)i.textContent=n.charAt(0).toUpperCase()}
+  applyName();
+  function setTheme(t){root.dataset.theme=t;put('theme',t);[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===t)})}
+  function loadS(){
+    $('sName').value=get('name','');$('sLevel').value=get('level','100 Level');$('sExam').value=examDate().slice(0,10);
+    setTheme(root.dataset.theme==='dark'?'dark':'light');
+    [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.checked=get('nt-'+c.dataset.n,'1')==='1'});
+  }
+  $('sName').oninput=function(){put('name',this.value.trim());if(this.value.trim())applyName()};
+  $('sName').onchange=function(){if(!this.value.trim()){try{localStorage.removeItem('name')}catch(e){}toast('Name cleared. Reload to see Guest again.')}else toast('Saved')};
+  $('sLevel').onchange=function(){put('level',this.value);toast('Saved')};
+  $('sExam').onchange=function(){if(!this.value)return;put('exam-end',this.value);window.EXAM_END=this.value+'T09:00:00+01:00';renderN();toast('Exam date updated')};
+  [].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.onclick=function(){setTheme(b.dataset.th)}});
+  [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.onchange=function(){put('nt-'+c.dataset.n,c.checked?'1':'0');badge();toast(c.checked?'Turned on':'Turned off')}});
+  $('sReset').onclick=function(){
+    if(!confirm('Reset your saved data on this device (enrolled courses, chats, goals, CGPA and settings)?'))return;
+    try{localStorage.clear()}catch(e){}location.reload()};
+  var th=$('theme');if(th)th.addEventListener('click',function(){setTimeout(function(){[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===root.dataset.theme)})},0)});
+
+  /* StudyBuddy card button */
+  var bb=document.querySelector('.buddy-body button');
+  if(bb)bb.onclick=function(){var t=$('t');if(t&&document.querySelector('.chat')){t.focus();document.querySelector('.chat').scrollIntoView({block:'nearest'})}else location.href='studybuddy.html'};
 })();
 </script>
 </body>
