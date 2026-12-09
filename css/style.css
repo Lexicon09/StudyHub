@@ -304,6 +304,9 @@ main,footer{position:relative;z-index:1}
 .paper h4{font-size:15px;font-weight:600;letter-spacing:-.02em;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
 .pill-tag{font-size:10px;background:#E8F0FF;color:var(--blue);padding:3px 8px;border-radius:999px;font-weight:500}
 .field{border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);margin-bottom:8px;background:var(--bg)}
+.field:disabled{background:#F3EDE3;color:#9A9084;border-color:#E6DFD3;cursor:not-allowed}
+.cascade{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cascade select{flex:1 1 auto;min-width:140px}
 .row{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .row b{font-weight:600;font-size:12px}
 .row span{color:var(--muted);font-size:11px;display:block}

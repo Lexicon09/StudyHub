@@ -58,7 +58,7 @@
     pin.innerHTML='<div class="case">'+books.map(function(b,n){return '<button class="bk" style="--c:'+C[n]+';--h:'+H[n]+'px;--w:'+W[n]+'px" aria-label="'+b[0]+', '+b[1]+'"><b>'+b[0]+'</b><span>'+b[1]+'</span></button>'}).join('')+'</div><div class="open" aria-live="polite"></div>';
     var btns=pin.querySelectorAll('.bk'),open=pin.querySelector('.open');
     function pick(n){
-      btns.forEach(function(x,k){x.setAttribute('aria-pressed',k===n)});open.innerHTML='<div class="page"><small>'+L[i][0]+'</small><h3>'+books[n][0]+'</h3><p>'+books[n][1]+'</p></div><div class="page"><ul><li>Past questions</li><li>Lecture notes and handouts</li><li>Timed CBT practice</li></ul><a class="btn btn-orange" href="#cta">Get this course</a></div>';open.classList.remove('flip');void open.offsetWidth;open.classList.add('flip');}btns.forEach(function(x,n){x.addEventListener('click',function(){pick(n)})});pick(0);
+      btns.forEach(function(x,k){x.setAttribute('aria-pressed',k===n)});open.innerHTML='<div class="page"><small>'+L[i][0]+'</small><h3>'+books[n][0]+'</h3><p>'+books[n][1]+'</p></div><div class="page"><ul><li>Past questions</li><li>Lecture notes and handouts</li><li>Timed CBT practice</li></ul><a class="btn btn-orange" href="signup.html">Get this course</a></div>';open.classList.remove('flip');void open.offsetWidth;open.classList.add('flip');}btns.forEach(function(x,n){x.addEventListener('click',function(){pick(n)})});pick(0);
   }
   tabs.forEach(function(b){b.addEventListener('click',function(){
     tabs.forEach(function(x){x.setAttribute('aria-selected','false')});b.setAttribute('aria-selected','true');draw(+b.dataset.i);
@@ -86,7 +86,6 @@ document.querySelectorAll('.acc-head').forEach(function(h){
     burger.setAttribute('aria-expanded',open);
     nav.setAttribute('aria-expanded',open);
   });
-  // close menu when a link is clicked
   nav.querySelectorAll('a').forEach(function(a){
     a.addEventListener('click',function(){
       nav.classList.remove('show');
@@ -127,4 +126,78 @@ document.querySelectorAll('.acc-head').forEach(function(h){
   function wire(list,demos){list.forEach(function(el,i){el.classList.add('rv');el.style.transitionDelay=(i%3)*.15+'s';el.addEventListener('transitionend',function(){el.style.transitionDelay='0s'});runs.set(el,build(el,demos[i]));io.observe(el);})}
   wire(all(document,'#products .feat'),feats);
   wire(all(document,'#how .flow-step'),flows);
+})();
+
+/* ---- Faculty -> Department -> Level cascade ---- */
+(function(){
+  var DATA={
+    "Faculty of Engineering":{
+      "Electrical/Electronic Engineering":["100 Level","200 Level","300 Level","400 Level","500 Level"],
+      "Mechanical Engineering":["100 Level","200 Level","300 Level","400 Level","500 Level"],
+      "Civil Engineering":["100 Level","200 Level","300 Level","400 Level","500 Level"],
+      "Computer Engineering":["100 Level","200 Level","300 Level","400 Level","500 Level"]
+    },
+    "Faculty of Science":{
+      "Computer Science":["100 Level","200 Level","300 Level","400 Level"],
+      "Physics":["100 Level","200 Level","300 Level","400 Level"],
+      "Mathematics":["100 Level","200 Level","300 Level","400 Level"],
+      "Chemistry":["100 Level","200 Level","300 Level","400 Level"]
+    },
+    "Faculty of Agriculture":{
+      "Agricultural Economics":["100 Level","200 Level","300 Level","400 Level","500 Level"],
+      "Crop Science":["100 Level","200 Level","300 Level","400 Level","500 Level"],
+      "Animal Science":["100 Level","200 Level","300 Level","400 Level","500 Level"]
+    },
+    "Faculty of Management Sciences":{
+      "Accounting":["100 Level","200 Level","300 Level","400 Level"],
+      "Business Administration":["100 Level","200 Level","300 Level","400 Level"],
+      "Economics":["100 Level","200 Level","300 Level","400 Level"]
+    }
+  };
+  var facEl=document.getElementById('faculty');
+  var depEl=document.getElementById('department');
+  var lvlEl=document.getElementById('level');
+  var descEl=document.getElementById('sel-desc');
+  var detailEl=document.getElementById('sel-detail');
+  var goEl=document.getElementById('go-btn');
+  if(!facEl||!depEl||!lvlEl||!descEl||!detailEl||!goEl)return;
+  function resetDep(){depEl.innerHTML='<option>Select Department</option>';depEl.disabled=true;depEl.selectedIndex=0;}
+  function resetLvl(){lvlEl.innerHTML='<option>Select Level</option>';lvlEl.disabled=true;lvlEl.selectedIndex=0;}
+  function clearSel(){descEl.textContent='--';detailEl.textContent='';goEl.disabled=true;}
+  Object.keys(DATA).forEach(function(f){var o=document.createElement('option');o.value=f;o.textContent=f;facEl.appendChild(o);});
+  facEl.addEventListener('change',function(){
+    resetLvl();clearSel();
+    var f=this.value;
+    if(f&&f!=='Select Faculty'){
+      depEl.disabled=false;
+      Object.keys(DATA[f]).forEach(function(d){var o=document.createElement('option');o.value=d;o.textContent=d;depEl.appendChild(o);});
+    }else{
+      resetDep();
+    }
+  });
+  depEl.addEventListener('change',function(){
+    clearSel();
+    var f=facEl.value,d=this.value;
+    if(d&&d!=='Select Department'){
+      lvlEl.disabled=false;
+      DATA[f][d].forEach(function(l){var o=document.createElement('option');o.value=l;o.textContent=l;lvlEl.appendChild(o);});
+    }else{
+      resetLvl();
+    }
+  });
+  lvlEl.addEventListener('change',function(){
+    var f=facEl.value,d=depEl.value,l=this.value;
+    if(f&&d&&l&&f!=='Select Faculty'&&d!=='Select Department'&&l!=='Select Level'){
+      descEl.textContent=f+' > '+d+' > '+l;
+      detailEl.textContent='';
+      goEl.disabled=false;
+    }else{
+      descEl.textContent='--';detailEl.textContent='';goEl.disabled=true;
+    }
+  });
+  goEl.addEventListener('click',function(){
+    if(!goEl.disabled){
+      location.href='#levels';
+    }
+  });
 })();

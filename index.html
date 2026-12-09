@@ -38,12 +38,12 @@
       <a href="#levels">Levels</a>
       <a href="#how">How it works</a>
       <a href="#about">About</a>
-      <a class="btn btn-light m-only" href="#">Log in</a>
-      <a class="btn btn-orange m-only" href="#cta">Get started</a>
+      <a class="btn btn-light m-only" href="login.html">Log in</a>
+      <a class="btn btn-orange m-only" href="signup.html">Get started</a>
     </nav>
     <div class="nav-right">
-      <a class="btn btn-light btn-sm" href="#">Log in</a>
-      <a class="btn btn-orange btn-sm" href="#cta">Get started</a>
+      <a class="btn btn-light btn-sm" href="login.html">Log in</a>
+      <a class="btn btn-orange btn-sm" href="signup.html">Get started</a>
       <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
     </div>
   </div>
@@ -59,7 +59,7 @@
     <h1>Learning and Revision Infrastructure for Students.</h1>
     <p class="lede">We use community and technology to make past questions, handouts, tutors and practice easier to find, faster to use, and free to start.</p>
     <div class="btn-row">
-      <a class="btn btn-orange" href="#cta">Get started</a>
+      <a class="btn btn-orange" href="signup.html">Get started</a>
       <a class="btn btn-light" href="#products">Browse resources</a>
     </div>
   </div>
@@ -309,16 +309,15 @@
       </div>
 
       <div class="flow-step"><div class="flow-card"><div class="paper">
-        <h4>MTH 201 group <span class="pill-tag">Live</span></h4>
-        <div class="chat">
-          <div class="bubble in">Anyone solved question 4 from the 2022 paper?</div>
-          <div class="bubble out">Yes, using partial fractions. Sharing my working now.</div>
-          <div class="bubble in">That helps, thank you! Session tonight at 8?</div>
-          <div class="bubble out">Confirmed. Tutor is joining too.</div>
+        <h4>Pick your course <span class="pill-tag">Live</span></h4>
+        <div class="cascade">
+          <select class="field" id="faculty"><option>Select Faculty</option></select>
+          <select class="field" id="department" disabled><option>Select Department</option></select>
+          <select class="field" id="level" disabled><option>Select Level</option></select>
         </div>
-        <div class="chat-input">Message your study group…</div>
+        <div class="row"><div><b>Selected: <span id="sel-desc">—</span></b><span id="sel-detail"></span></div><span class="mini-btn" id="go-btn" disabled>Go</span></div>
       </div></div>
-      <p class="flow-note">2. Ask questions, share working and join sessions with classmates and verified tutors.</p>
+      <p class="flow-note">2. Choose your faculty, then department, then level to browse courses.</p>
       </div>
 
       <div class="flow-step"><div class="flow-card"><div class="paper">
@@ -380,7 +379,7 @@
   <div class="wrap why">
     <div><p class="eyebrow">Why StudyHub</p><h2>Less searching.<br>More studying.</h2>
       <p class="lede">Your materials, practice and people in one place.</p>
-      <a class="btn btn-orange" href="#cta">Start studying free</a>
+      <a class="btn btn-orange" href="signup.html">Start studying free</a>
       <p class="small">Run by <b>RCF FUTA</b></p></div>
     <ul>
       <li><s>Scrolling group chats for past questions</s><h3>Search the course code</h3><p>Past questions and handouts sit together.</p></li>
@@ -408,7 +407,7 @@
   <div class="wrap">
     <h2>Get materials, tutors, and practice with StudyHub</h2>
     <div class="btn-row">
-      <a href="#" class="btn btn-orange">Get started</a>
+      <a href="signup.html" class="btn btn-orange">Get started</a>
       <a href="#" class="btn btn-ghost">Contact StudyHub</a>
     </div>
   </div>
