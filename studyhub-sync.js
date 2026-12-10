@@ -16,7 +16,7 @@
   });
   function check(r){if(r.error)throw r.error;return r.data}
 
-  var data={enrolled:[],groups:[],progress:{},cp:{},cgpaRows:null,cgpa:null,goals:[],results:[],loaded:false};
+  var data={enrolled:[],groups:[],progress:{},cp:{},cgpaRows:null,cgpa:null,goals:[],results:[],chats:[],loaded:false};
   function two(n){return String(n).padStart(2,'0')}
   function today(){var d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
   function when(iso){var d=new Date(iso);return d.toLocaleDateString([],{day:'numeric',month:'short'})+', '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
@@ -33,7 +33,8 @@
         db.from('course_progress').select('course_code,done,total'),
         db.from('cgpa_records').select('data,cgpa').maybeSingle(),
         db.from('daily_goals').select('goals').eq('day',today()).maybeSingle(),
-        db.from('quiz_results').select('course_code,score,total,secs,created_at').order('created_at',{ascending:false}).limit(20)
+        db.from('quiz_results').select('course_code,score,total,secs,created_at').order('created_at',{ascending:false}).limit(20),
+        db.from('studybuddy_chats').select('id,title,msgs,created_at').order('created_at',{ascending:false}).limit(30)
       ]).then(function(res){
         data.enrolled=check(res[0]).map(function(x){return x.course_code});
         data.groups=check(res[1]).map(function(x){return x.course_code});
@@ -44,6 +45,7 @@
         var c=check(res[3]);if(c){data.cgpaRows=c.data;data.cgpa=c.cgpa==null?null:+c.cgpa}
         var g=check(res[4]);data.goals=g?g.goals:[];
         data.results=check(res[5]).map(function(x){return{code:x.course_code,score:x.score,total:x.total,pct:Math.round(x.score/x.total*100),secs:x.secs,date:when(x.created_at)}});
+        data.chats=check(res[6]).map(function(x){return{id:x.id,title:x.title,at:Date.parse(x.created_at),msgs:x.msgs}});
         data.loaded=true;
         remember();
       });
@@ -106,6 +108,23 @@
       return save(function(){return db.from('quiz_results').insert({course_code:code,score:score,total:total,secs:secs})},
         function(){data.results.unshift({code:code,score:score,total:total,pct:Math.round(score/total*100),secs:secs,date:when(new Date())});data.results.length=Math.min(data.results.length,20)});
     },
+    saveChat:function(c){
+      if(!data.loaded)return Promise.resolve(false);
+      var copy=JSON.parse(JSON.stringify(c,function(k,v){return k==='url'?undefined:v}));
+      return save(function(){return db.from('studybuddy_chats').upsert({id:copy.id,title:copy.title,msgs:copy.msgs,created_at:new Date(copy.at).toISOString(),updated_at:new Date().toISOString()},{onConflict:'id'})});
+    },
+    deleteChat:function(id){return save(function(){return db.from('studybuddy_chats').delete().eq('id',id)})},
+    /* Reset: deletes this student's own courses, groups, progress, CGPA, goals, quiz results and chats */
+    reset:function(){
+      pending=null;clearTimeout(timer);
+      queue=queue.then(function(){
+        return Promise.all(['enrollments','group_members','course_progress','cgpa_records','daily_goals','quiz_results','studybuddy_chats'].map(function(t){
+          return db.from(t).delete().not('user_id','is',null);
+        }));
+      }).then(function(rs){rs.forEach(check);return true})
+        .catch(function(err){problem('Could not reset your data: '+((err&&err.message)||'unknown error')+'. Nothing else was changed on this device.');return false});
+      return queue;
+    },
     saveProgress:function(c,done,total){
       var copy=JSON.parse(JSON.stringify(done));
       return save(function(){return db.from('course_progress').upsert({course_code:c,done:copy,total:total},{onConflict:'user_id,course_code'})},
@@ -127,6 +146,24 @@ document.addEventListener('click',function(e){
       if(r.error){alert('Could not log out: '+r.error.message);return}
       try{['name','level','enrolled','progress','cp','cl','cgpa','cgpa-data','goals','cbt-history','cbt-last','cbt-run'].forEach(function(k){localStorage.removeItem(k)})}catch(x){}
       location.href='login.html';
+    });
+  });
+},true);
+
+/* Settings: Reset all your data. Really deletes the account data, not just this browser */
+document.addEventListener('click',function(e){
+  var btn=e.target.closest&&e.target.closest('#sReset');
+  if(!btn)return;
+  e.preventDefault();e.stopPropagation();
+  var text='This permanently deletes your enrolled courses, study groups, course progress, CGPA, goals, quiz results and StudyBuddy chats from your account, on every device. Your name, level and forum messages are kept. It cannot be undone.';
+  var ask=window.sbConfirm?sbConfirm({title:'Reset all your data?',text:text,ok:'Reset data',danger:true,icon:'trash'}):Promise.resolve(confirm(text));
+  ask.then(function(yes){
+    if(!yes)return;
+    if(!window.db||!SH.data.loaded){alert('Could not reset. Check your internet and reload the page.');return}
+    SH.reset().then(function(ok){
+      if(!ok)return;
+      try{Object.keys(localStorage).forEach(function(k){if(k!=='name'&&k!=='level')localStorage.removeItem(k)})}catch(x){}
+      location.reload();
     });
   });
 },true);

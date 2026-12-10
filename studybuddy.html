@@ -390,8 +390,8 @@ main{flex:1;min-height:0}
     ['Solve a past question','Work through it one step at a time','Show me how to solve this past question step by step: ','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1m3 0h1m3 0h0M8 16h1m3 0h1m3 0h0"/></svg>']];
   var BIG='<svg class="ic3d" viewBox="0 0 32 32" aria-hidden="true"><ellipse class="sb-shadow" cx="16" cy="29.2" rx="8" ry="1.6" fill="#000" opacity=".18"/><g class="sb-bob"><path d="M16 7V3.6" stroke="#B93A0A" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="3.2" r="2.2" fill="url(#sbBall)"/><circle cx="16" cy="17.5" r="11.5" fill="url(#sbBody)"/><rect x="7.2" y="12.2" width="17.6" height="10.6" rx="5.3" fill="#2A1209"/><g class="sb-eyes"><ellipse cx="12.4" cy="17" rx="2.1" ry="2.5" fill="#fff"/><ellipse cx="19.6" cy="17" rx="2.1" ry="2.5" fill="#fff"/><circle cx="12.9" cy="16.4" r=".9" fill="#2A1209"/><circle cx="20.1" cy="16.4" r=".9" fill="#2A1209"/></g><path d="M13.4 21c1.5 1.3 3.7 1.3 5.2 0" stroke="#FFB38A" stroke-width="1.3" stroke-linecap="round" fill="none"/><ellipse cx="10.6" cy="9.4" rx="4.2" ry="2.3" fill="#fff" opacity=".4" transform="rotate(-30 10.6 9.4)"/></g><path class="sb-spark" d="M27 6l.9 2.3 2.3.9-2.3.9L27 12.4l-.9-2.3-2.3-.9 2.3-.9z" fill="#FFD24A"/></svg>',chats=[],cur=null,busy=false;
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try{chats=JSON.parse(localStorage.getItem('sb-chats'))||[]}catch(e){}
-  function save(){try{localStorage.setItem('sb-chats',JSON.stringify(chats.slice(0,30),function(k,v){return k==='url'?undefined:v}))}catch(e){}}
+  function uid(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
+  function save(c){SH.saveChat(c)}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
   function html(t,c,h){var e=el(t,c);e.innerHTML=h;return e}
   var MINI='<span class="mini"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#sbSym"/></svg></span>';
@@ -410,8 +410,8 @@ main{flex:1;min-height:0}
   }
 
   var chatEl=document.querySelector('.chat'),fineEl=document.querySelector('.fine');
-  (function(){var sel=$('course'),en=[];try{en=JSON.parse(localStorage.getItem('enrolled'))||[]}catch(e){}
-    en.forEach(function(c){var o=el('option','',c);o.value=c;sel.append(o)})})();
+  SH.ready.then(function(d){var sel=$('course');
+    d.enrolled.forEach(function(c){var o=el('option','',c);o.value=c;sel.append(o)})});
   function userMsg(x){var d=el('div','ru');if(x.text)d.append(el('span','am',x.text));
     (x.files||[]).forEach(function(a){
       if(a.voice){if(a.url){var au=el('audio','am');au.controls=true;au.src=a.url;d.append(au)}else d.append(el('span','am','🎤 Voice note ('+a.dur+')'))}
@@ -475,7 +475,7 @@ main{flex:1;min-height:0}
       b.type=x.type='button';x.setAttribute('aria-label','Delete chat');
       b.append(el('b','',c.title),el('small','',new Date(c.at).toLocaleDateString([],{day:'numeric',month:'short'})));
       b.onclick=function(e){e.stopPropagation();cur=c;$('sb').classList.remove('showhist');draw()};
-      x.onclick=function(e){e.stopPropagation();sbConfirm({title:'Delete this chat?',text:'“'+c.title+'” and its messages will be removed from this device.',ok:'Delete chat',danger:true,icon:'trash'}).then(function(y){if(y){chats.splice(chats.indexOf(c),1);if(cur===c)cur=null;save();draw()}})};
+      x.onclick=function(e){e.stopPropagation();sbConfirm({title:'Delete this chat?',text:'“'+c.title+'” and its messages will be removed from your account.',ok:'Delete chat',danger:true,icon:'trash'}).then(function(y){if(y)SH.deleteChat(c.id).then(function(ok){if(ok){chats.splice(chats.indexOf(c),1);if(cur===c)cur=null;draw()}})})};
       row.append(b,x);h.append(row);
     });
   }
@@ -486,13 +486,14 @@ main{flex:1;min-height:0}
   function send(text){
     text=(text||'').trim();if((!text&&!pend.length)||busy||rec)return;
     var fl=pend.map(function(a){return{name:a.name,size:a.size,img:a.img,voice:a.voice,dur:a.dur,url:a.url}});pend=[];drawPend();
-    if(!cur){cur={title:(text||(fl[0].voice?'Voice note':fl[0].name)).slice(0,40),at:Date.now(),msgs:[]};chats.unshift(cur)}
-    var chat=cur;chat.msgs.push({role:'user',text:text,course:$('course').value,files:fl.length?fl:undefined});save();
+    if(!cur){cur={id:uid(),title:(text||(fl[0].voice?'Voice note':fl[0].name)).slice(0,40),at:Date.now(),msgs:[]};chats.unshift(cur);
+      while(chats.length>30)SH.deleteChat(chats.pop().id)}
+    var chat=cur;chat.msgs.push({role:'user',text:text,course:$('course').value,files:fl.length?fl:undefined});save(chat);
     $('sb').classList.remove('showhist');draw();busy=true;$('send').disabled=true;
     var wait=html('div','rb',MINI);wait.append(html('div','bub dots','<i></i><i></i><i></i>'));$('msgs').append(wait);scroll();
     function finish(){busy=false;$('send').disabled=false}
     askAI(chat.msgs).then(function(reply){
-      chat.msgs.push({role:'bot',text:reply});save();
+      chat.msgs.push({role:'bot',text:reply});save(chat);
       if(cur!==chat){finish();list();return}
       wait.remove();var r=bot('');$('msgs').append(r);typeOut(r.querySelector('.bub'),reply,finish);
     }).catch(function(){
@@ -505,7 +506,7 @@ main{flex:1;min-height:0}
   $('t').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};
   $('new').onclick=function(){cur=null;$('sb').classList.remove('showhist');draw();$('t').focus()};
   $('hbtn').onclick=function(){$('sb').classList.toggle('showhist')};
-  draw();
+  SH.ready.then(function(d){chats=JSON.parse(JSON.stringify(d.chats));draw()});
 })();
 </script>
 <script>
