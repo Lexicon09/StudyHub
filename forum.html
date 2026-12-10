@@ -200,6 +200,22 @@ nav a:hover .sb-bob{animation-duration:.9s}
 .dd-o.mut span{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.dd-l{animation:none}}
 .buddy .bm3{position:absolute;left:50%;top:14px;width:70px;height:70px;margin:0 0 0 -35px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(120,40,0,.25))}
+
+/* ---- shared: confirmation dialog ---- */
+.cf{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:rgba(10,8,6,.5);animation:cfFade .15s}
+.cf[hidden]{display:none}
+@keyframes cfFade{from{opacity:0}}
+.cf-box{width:min(400px,100%);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);animation:cfPop .18s ease-out}
+@keyframes cfPop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.cf-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--orange);margin-bottom:12px}.cf-ic .ic{width:22px;height:22px}
+.cf.danger .cf-ic{background:#FDE7E1;color:#D93A1A}:root[data-theme=dark] .cf.danger .cf-ic{background:#3A1A12;color:#FF8A68}
+.cf-box h3{font-size:18px;letter-spacing:-.01em;margin-bottom:6px}.cf-box p{color:var(--muted);margin-bottom:18px;line-height:1.5}
+.cf-row{display:flex;gap:10px}.cf-row button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.cf-row button:hover{border-color:var(--orange)}.cf-row button:active{transform:translateY(1px)}
+.cf-row .cf-ok{background:var(--orange);border-color:var(--orange);color:#fff}.cf-row .cf-ok:hover{background:#E04A12;border-color:#E04A12}
+.cf.danger .cf-ok{background:#D93A1A;border-color:#D93A1A}.cf.danger .cf-ok:hover{background:#B82E12;border-color:#B82E12}
+.cf-row button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cf,.cf-box{animation:none}}
 /* ---- shared: notification + settings drawers ---- */
 .icon{position:relative}
 .dot{position:absolute;top:6px;right:7px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;border:2px solid var(--bg);box-sizing:content-box}
@@ -241,6 +257,9 @@ nav a:hover .sb-bob{animation-duration:.9s}
 @media (prefers-reduced-motion:reduce){.drawer,.scrim,.toast{transition:none}}
 </style>
 <script>try{if(localStorage.getItem('sidebar')==='collapsed')document.documentElement.classList.add('collapsed')}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="studyhub-sync.js"></script>
 </head>
 <body>
 <aside id="side">
@@ -335,19 +354,17 @@ nav a:hover .sb-bob{animation-duration:.9s}
   document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
   $('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};
 
-  /* ---- Course groups. Messages are kept in this browser only until a server is connected ---- */
+  /* ---- Course groups and live messages ---- */
   var NAMES={BIO:'Biology',CHE:'Chemistry',MTH:'Mathematics',PHY:'Physics'},COLORS={BIO:'#2F5D50',CHE:'#7A2E4D',MTH:'#C2410C',PHY:'#1F3F7A'};
   var codes=[];Object.keys(NAMES).forEach(function(k){['101','102','201','202','301','302'].forEach(function(n){codes.push(k+' '+n)})});
-  var joined=[],chats={},cur;
-  try{joined=JSON.parse(localStorage.getItem('enrolled'))||[];chats=JSON.parse(localStorage.getItem('chats'))||{}}catch(e){}
-  cur=joined[0]||'MTH 101';
-  function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  var joined=[],enrolled=[],rows={},cur,me,shown,params=new URLSearchParams(location.search);
+  try{localStorage.removeItem('chats')}catch(e){} /* old browser-only messages */
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
   function ico(d){var w=document.createElement('span');w.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';return w.firstChild}
   function empty(d,title,text){var b=el('div','empty'),t=el('span','tile');t.append(ico(d));b.append(t,el('h3','',title),el('p','',text));return b}
   function list(){
     var q=$('q').value.trim().toLowerCase(),box=$('rooms');box.textContent='';
-    [['Your courses',true],['Other courses',false]].forEach(function(g){
+    [['Your groups',true],['Other groups',false]].forEach(function(g){
       var found=codes.filter(function(c){return (joined.indexOf(c)>-1)===g[1]&&(c+' '+NAMES[c.slice(0,3)]).toLowerCase().indexOf(q)>-1});
       if(!found.length)return;
       var h=el('h4');h.append(ico(g[1]?'<path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/>':'<path d="M5 4h3v16H5zM10 4h3v16h-3zM15.5 5l3-1 3 15-3 1z"/>'),document.createTextNode(g[0]));box.append(h);
@@ -361,60 +378,163 @@ nav a:hover .sb-bob{animation-duration:.9s}
     });
     if(!box.children.length)box.append(empty('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>','No groups found','Try a different course code.'));
   }
+
+  /* ---- messages from Supabase ---- */
+  function isMember(c){return joined.indexOf(c)>-1}
+  function merge(c,incoming){
+    var all=rows[c]||[],seen={};all.forEach(function(x){seen[x.id]=1});
+    incoming.forEach(function(x){if(!seen[x.id]){all.push(x);seen[x.id]=1}});
+    rows[c]=all.sort(function(a,b){return a.id-b.id});
+  }
+  var failed={};
+  function load(c){
+    if(!isMember(c))return;
+    db.from('messages').select('id,course_code,user_id,sender_name,body,files,created_at').eq('course_code',c).order('id',{ascending:false}).limit(100).then(function(r){
+      failed[c]=r.error?(r.error.code==='PGRST205'?'Run supabase-setup-3.sql in Supabase, then reload.':'Check your internet and reload.'):'';
+      if(!r.error)merge(c,r.data);
+      if(c===cur)paint();
+    });
+  }
+  /* shared files are private, so each one needs a temporary link */
+  var links={};
+  function linkFor(a){
+    var k=links[a.path];
+    if(k&&(k.pending||Date.now()-k.at<50*60000))return k.url||'';
+    links[a.path]={pending:true};
+    db.storage.from('forum-files').createSignedUrl(a.path,3600,a.img?undefined:{download:a.name}).then(function(r){
+      links[a.path]={url:r.data?r.data.signedUrl:'',at:Date.now()};
+      if(r.data)paint();
+    });
+    return '';
+  }
+  function when(iso){
+    var d=new Date(iso),t=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString([],{day:'numeric',month:'short'})+', '+t;
+  }
+  function paint(){
+    var mine=isMember(cur),m=$('msgs'),all=mine?rows[cur]:null;
+    /* stay where the reader is, unless they were already at the bottom */
+    var bottom=shown!==cur||m.scrollHeight-m.scrollTop-m.clientHeight<80,top=m.scrollTop;
+    shown=cur;m.textContent='';
+    var CHAT='<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>';
+    if(!mine)m.append(empty(CHAT,'Members only','Join the group to see the conversation.'));
+    else if(!all)m.append(empty(CHAT,failed[cur]?'Could not load messages':'Loading messages…',failed[cur]||''));
+    else if(!all.length)m.append(empty(CHAT,'No messages yet','Start the conversation for '+cur+'.'));
+    else all.forEach(function(x){
+      var own=x.user_id===me,b=el('div','msg'+(own?' me':''));if(!own)b.append(el('b','',x.sender_name));
+      if(x.body)b.append(document.createTextNode(x.body));
+      (x.files||[]).forEach(function(a){
+        var url=linkFor(a);
+        if(a.img&&url){var im=el('img','att-img');im.alt=a.name;if(bottom)im.onload=function(){m.scrollTop=m.scrollHeight};im.src=url;im.onclick=function(){im.classList.toggle('big')};b.append(im)}
+        else{var c=el(url?'a':'div','att-file'),ic=el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()),t=el('span'),n=el('span','n',a.name);
+          if(url){c.href=url;c.target='_blank';c.rel='noopener'}t.append(n,el('small','',fmt(a.size)));c.append(ic,t);b.append(c)}
+      });
+      b.append(el('small','',when(x.created_at)));m.append(b);
+    });
+    m.scrollTop=bottom?m.scrollHeight:top;
+  }
   function draw(){
-    var k=cur.slice(0,3),mine=joined.indexOf(cur)>-1,m=$('msgs');
+    var k=cur.slice(0,3),mine=isMember(cur);
     $('badge').textContent=k;$('badge').style.background=COLORS[k];$('name').textContent=cur+' group';$('sub').textContent=NAMES[k]+' · course discussion';
     $('send').hidden=!mine;$('join').hidden=mine;$('leave').hidden=!mine;
-    m.textContent='';
-    var all=(cur==='MTH 101'?[{who:'Sample student',text:'Has anyone solved question 4 from the last past paper?'},{who:'Sample tutor',text:'Share your working here and we can go through it together.'}]:[]).concat(chats[cur]||[]);
-    if(!all.length)m.append(empty('<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>','No messages yet',mine?'Start the conversation for '+cur+'.':'Join the group to start the conversation.'));
-    all.forEach(function(x){
-      var b=el('div','msg'+(x.who?'':' me'));if(x.who)b.append(el('b','',x.who));
-      if(x.text)b.append(document.createTextNode(x.text));
-      (x.files||[]).forEach(function(a){
-        if(a.img&&a.data){var im=el('img','att-img');im.src=a.data;im.alt=a.name;im.onclick=function(){im.classList.toggle('big')};b.append(im)}
-        else{var c=el(a.data?'a':'div','att-file'),ic=el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()),t=el('span'),n=el('span','n',a.name);
-          if(a.data){c.href=a.data;c.download=a.name}t.append(n,el('small','',fmt(a.size)+(a.data?'':' · too large to keep after reload')));c.append(ic,t);b.append(c)}
-      });
-      if(x.at)b.append(el('small','',x.at));m.append(b);
-    });
-    m.scrollTop=m.scrollHeight;list();
+    paint();list();load(cur);
   }
-  function member(on){var i=joined.indexOf(cur);if(on&&i<0)joined.push(cur);if(!on&&i>-1)joined.splice(i,1);store('enrolled',joined);draw()}
-  $('join-btn').onclick=function(){member(true)};$('leave').onclick=function(){member(false)};
+  /* new messages arrive here without reloading the page */
+  function listen(){
+    Promise.resolve(db.realtime&&db.realtime.setAuth()).then(function(){
+      db.channel('forum-messages')
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},function(p){
+          var x=p.new,c=x.course_code;
+          if(!isMember(c)||!rows[c])return;
+          merge(c,[x]);if(c===cur)paint();
+        })
+        .subscribe(function(status){if(status==='SUBSCRIBED')load(cur)});
+    });
+    /* catch up after the phone was locked or the tab was in the background */
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)load(cur)});
+  }
+
+  function member(on){var c=cur;(on?SH.join(c):SH.leave(c)).then(function(ok){if(ok&&!on)delete rows[c];draw()})}
+  /* students must be enrolled in a course before joining its group */
+  function askJoin(){
+    var c=cur;
+    if(enrolled.indexOf(c)<0)return sbConfirm({title:'Enroll in '+c+' first',text:'You need to be enrolled in this course before you can join its group.',ok:'Go to enroll',icon:'book'}).then(function(y){if(y)location.href='course.html?join=1&c='+encodeURIComponent(c)});
+    sbConfirm({title:'Join '+c+' group?',text:'You will be able to read and send messages in this course discussion. You can leave at any time.',ok:'Join group',icon:'join'}).then(function(y){if(y)member(true)});
+  }
+  $('join-btn').onclick=askJoin;
+  $('leave').onclick=function(){sbConfirm({title:'Leave '+cur+' group?',text:'You will stop seeing new messages for this course until you join again. Your earlier messages stay in the group.',ok:'Leave group',danger:true,icon:'out'}).then(function(y){if(y)member(false)})};
   $('back').onclick=function(){$('forum').classList.remove('chatting')};
   $('q').oninput=list;
-  /* attachments: images are shrunk and kept; other files are kept when small */
-  var pend=[],MAXF=10*1024*1024;
+
+  /* ---- attachments: pictures are made smaller before upload ---- */
+  var pend=[],MAXF=10*1024*1024,MAXN=5;
   function fmt(n){return n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB'}
-  function readData(f){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){ok('')};r.readAsDataURL(f)})}
   function shrink(f){return new Promise(function(ok){var u=URL.createObjectURL(f),im=new Image();
     im.onload=function(){var s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};
-    im.onerror=function(){URL.revokeObjectURL(u);ok('')};im.src=u})}
+      var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      var preview=c.toDataURL('image/jpeg',.8);c.toBlob(function(blob){ok(blob?{blob:blob,preview:preview}:null)},'image/jpeg',.8)};
+    im.onerror=function(){URL.revokeObjectURL(u);ok(null)};im.src=u})}
   function drawPend(){var b=$('pend');b.textContent='';b.hidden=!pend.length;
     pend.forEach(function(a,i){var c=el('div','pc'),x=el('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+a.name);
-      if(a.img&&a.data){var im=el('img');im.src=a.data;im.alt='';c.append(im)}else c.append(el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()));
+      if(a.img){var im=el('img');im.src=a.preview;im.alt='';c.append(im)}else c.append(el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()));
       c.append(el('span','n',a.name),x);x.onclick=function(){pend.splice(i,1);drawPend()};b.append(c)})}
   $('attBtn').onclick=function(){$('file').click()};
   $('file').onchange=function(){
     var fs=[].slice.call(this.files);this.value='';
     fs.forEach(function(f){
       if(f.size>MAXF){alert(f.name+' is larger than 10 MB.');return}
-      var img=/^image\//.test(f.type);
-      (img?shrink(f):(f.size<=400*1024?readData(f):Promise.resolve(''))).then(function(d){pend.push({name:f.name,size:f.size,img:img,data:d});drawPend()});
+      (/^image\//.test(f.type)?shrink(f):Promise.resolve(null)).then(function(s){
+        if(pend.length>=MAXN){alert('You can send up to '+MAXN+' files at a time.');return}
+        var name=s?f.name.replace(/\.[^.]*$/,'')+'.jpg':f.name,blob=s?s.blob:f;
+        pend.push({name:name,size:blob.size,img:!!s,blob:blob,preview:s&&s.preview});drawPend();
+      });
     });
   };
+
+  /* ---- sending ---- */
+  var sending=false;
+  function upload(c,a){
+    var ext=(a.name.split('.').pop()||'').replace(/[^a-z0-9]/gi,'').slice(0,8).toLowerCase();
+    var path=c.replace(' ','_')+'/'+me+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+(ext?'.'+ext:'');
+    return db.storage.from('forum-files').upload(path,a.blob,{contentType:a.blob.type||'application/octet-stream'}).then(function(r){
+      if(r.error)throw r.error;
+      return {path:path,name:a.name,size:a.size,img:a.img};
+    });
+  }
   $('send').onsubmit=function(e){
-    e.preventDefault();var v=$('text').value.trim();if(!v&&!pend.length)return;
-    var msg={text:v,at:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};if(pend.length)msg.files=pend;
-    (chats[cur]=chats[cur]||[]).push(msg);
-    try{localStorage.setItem('chats',JSON.stringify(chats))}catch(x){
-      /* storage full: keep the message, drop file contents */
-      pend.forEach(function(a){a.data=''});store('chats',chats)}
-    pend=[];drawPend();$('text').value='';draw();
+    e.preventDefault();
+    var c=cur,typed=$('text').value,v=typed.trim(),files=pend.slice(),uploaded=[],button=this.querySelector('[type=submit]')||this.querySelector('.srow button:last-child');
+    if(sending||(!v&&!files.length))return;
+    if(v.length>4000){alert('That message is too long. Please keep it under 4000 characters.');return}
+    sending=true;if(button)button.disabled=true;
+    function finish(){sending=false;if(button)button.disabled=false}
+    files.reduce(function(chain,a){return chain.then(function(){return upload(c,a).then(function(f){uploaded.push(f)})})},Promise.resolve())
+      .then(function(){return db.from('messages').insert({course_code:c,body:v,files:uploaded}).select().single()})
+      .then(function(r){
+        if(r.error)throw r.error;
+        finish();
+        pend=pend.filter(function(a){return files.indexOf(a)<0});drawPend();
+        if($('text').value===typed)$('text').value='';
+        if(rows[c])merge(c,[r.data]);
+        if(c===cur){shown=null;paint()}
+      }).catch(function(err){
+        finish();
+        if(uploaded.length)db.storage.from('forum-files').remove(uploaded.map(function(f){return f.path}));
+        alert('Message not sent: '+((err&&err.message)||'check your internet and try again'));
+      });
   };
-  draw();
+  SH.ready.then(function(d){
+    joined=d.groups;enrolled=d.enrolled;
+    var asked=params.get('c'),valid=codes.indexOf(asked)>-1;
+    cur=valid?asked:joined[0]||enrolled[0]||'MTH 101';
+    if(valid)$('forum').classList.add('chatting');
+    if(!window.db){draw();return}
+    db.auth.getSession().then(function(r){
+      if(!r.data.session)return;
+      me=r.data.session.user.id;draw();listen();
+      if(valid&&params.get('join')&&joined.indexOf(cur)<0)askJoin();
+    });
+  });
 })();
 </script>
 <script>
@@ -518,8 +638,7 @@ nav a:hover .sb-bob{animation-duration:.9s}
   [].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.onclick=function(){setTheme(b.dataset.th)}});
   [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.onchange=function(){put('nt-'+c.dataset.n,c.checked?'1':'0');badge();toast(c.checked?'Turned on':'Turned off')}});
   $('sReset').onclick=function(){
-    if(!confirm('Reset your saved data on this device (enrolled courses, chats, goals, CGPA and settings)?'))return;
-    try{localStorage.clear()}catch(e){}location.reload()};
+    };
   var th=$('theme');if(th)th.addEventListener('click',function(){setTimeout(function(){[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===root.dataset.theme)})},0)});
 
   /* account popover */
@@ -576,6 +695,36 @@ nav a:hover .sb-bob{animation-duration:.9s}
   document.addEventListener('click',function(e){if(list&&!list.contains(e.target))close()});
   addEventListener('resize',function(){close()});document.addEventListener('scroll',function(e){if(list&&!list.contains(e.target))close()},true);
   [].forEach.call(document.querySelectorAll('select'),build);
+})();
+</script>
+<script>
+/* Shared: confirmation dialog. sbConfirm({title,text,ok,cancel,danger,icon}) returns a Promise that resolves true or false. */
+(function(){
+  var ICONS={warn:'<path d="M12 4l9 16H3zM12 10v4M12 17v.5"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',join:'<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0114 0M19 8v6M16 11h6"/>',book:'<path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/>'};
+  var box,res,last;
+  function make(){box=document.createElement('div');box.className='cf';box.hidden=true;
+    box.innerHTML='<div class="cf-box" role="alertdialog" aria-modal="true" aria-labelledby="cfT" aria-describedby="cfP"><div class="cf-ic"></div><h3 id="cfT"></h3><p id="cfP"></p><div class="cf-row"><button type="button" class="cf-no"></button><button type="button" class="cf-ok"></button></div></div>';
+    document.body.append(box);
+    box.querySelector('.cf-no').onclick=function(){done(false)};box.querySelector('.cf-ok').onclick=function(){done(true)};
+    box.addEventListener('mousedown',function(e){if(e.target===box)done(false)});
+    box.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}
+      if(e.key==='Tab'){var b=[box.querySelector('.cf-no'),box.querySelector('.cf-ok')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+2)%2].focus()}},true)}
+  function done(v){if(!res)return;var r=res;res=null;box.hidden=true;if(last&&last.focus&&document.contains(last))last.focus();r(v)}
+  window.sbConfirm=function(o){
+    if(!box)make();if(res)done(false);last=document.activeElement;
+    box.classList.toggle('danger',!!o.danger);
+    box.querySelector('.cf-ic').innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[o.icon]||ICONS.warn)+'</svg>';
+    box.querySelector('h3').textContent=o.title;box.querySelector('p').textContent=o.text||'';
+    box.querySelector('.cf-no').textContent=o.cancel||'Cancel';box.querySelector('.cf-ok').textContent=o.ok||'Confirm';
+    box.hidden=false;box.querySelector('.cf-no').focus();
+    return new Promise(function(ok){res=ok})};
+  /* log out */
+  var lo=document.querySelector('.dr-foot a[href="login.html"]');
+  if(lo)lo.addEventListener('click',function(e){e.preventDefault();sbConfirm({title:'Log out?',text:'You will need to log in again to see your account. Your progress on this device is kept.',ok:'Log out',icon:'out'}).then(function(y){if(y)location.href='login.html'})});
+  /* reset data */
+  var rs=document.getElementById('sReset');
+  if(rs)rs.onclick=function(){sbConfirm({title:'Reset all your data?',text:'This clears your enrolled courses, progress, chats, goals, CGPA and settings on this device. It cannot be undone.',ok:'Reset data',danger:true,icon:'trash'}).then(function(y){if(y){try{localStorage.clear()}catch(e){}location.reload()}})};
 })();
 </script>
 </body>

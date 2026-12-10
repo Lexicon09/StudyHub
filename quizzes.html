@@ -273,6 +273,22 @@ nav a:hover .sb-bob{animation-duration:.9s}
 .dd-o.mut span{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.dd-l{animation:none}}
 .buddy .bm3{position:absolute;left:50%;top:14px;width:70px;height:70px;margin:0 0 0 -35px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(120,40,0,.25))}
+
+/* ---- shared: confirmation dialog ---- */
+.cf{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:rgba(10,8,6,.5);animation:cfFade .15s}
+.cf[hidden]{display:none}
+@keyframes cfFade{from{opacity:0}}
+.cf-box{width:min(400px,100%);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);animation:cfPop .18s ease-out}
+@keyframes cfPop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.cf-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--orange);margin-bottom:12px}.cf-ic .ic{width:22px;height:22px}
+.cf.danger .cf-ic{background:#FDE7E1;color:#D93A1A}:root[data-theme=dark] .cf.danger .cf-ic{background:#3A1A12;color:#FF8A68}
+.cf-box h3{font-size:18px;letter-spacing:-.01em;margin-bottom:6px}.cf-box p{color:var(--muted);margin-bottom:18px;line-height:1.5}
+.cf-row{display:flex;gap:10px}.cf-row button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.cf-row button:hover{border-color:var(--orange)}.cf-row button:active{transform:translateY(1px)}
+.cf-row .cf-ok{background:var(--orange);border-color:var(--orange);color:#fff}.cf-row .cf-ok:hover{background:#E04A12;border-color:#E04A12}
+.cf.danger .cf-ok{background:#D93A1A;border-color:#D93A1A}.cf.danger .cf-ok:hover{background:#B82E12;border-color:#B82E12}
+.cf-row button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cf,.cf-box{animation:none}}
 /* ---- shared: notification + settings drawers ---- */
 .icon{position:relative}
 .dot{position:absolute;top:6px;right:7px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;border:2px solid var(--bg);box-sizing:content-box}
@@ -314,6 +330,9 @@ nav a:hover .sb-bob{animation-duration:.9s}
 @media (prefers-reduced-motion:reduce){.drawer,.scrim,.toast{transition:none}}
 </style>
 <script>try{if(localStorage.getItem('sidebar')==='collapsed')document.documentElement.classList.add('collapsed')}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="studyhub-sync.js"></script>
 </head>
 <body>
 <aside id="side">
@@ -726,8 +745,7 @@ nav a:hover .sb-bob{animation-duration:.9s}
   [].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.onclick=function(){setTheme(b.dataset.th)}});
   [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.onchange=function(){put('nt-'+c.dataset.n,c.checked?'1':'0');badge();toast(c.checked?'Turned on':'Turned off')}});
   $('sReset').onclick=function(){
-    if(!confirm('Reset your saved data on this device (enrolled courses, chats, goals, CGPA and settings)?'))return;
-    try{localStorage.clear()}catch(e){}location.reload()};
+    };
   var th=$('theme');if(th)th.addEventListener('click',function(){setTimeout(function(){[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===root.dataset.theme)})},0)});
 
   /* account popover */
@@ -784,6 +802,36 @@ nav a:hover .sb-bob{animation-duration:.9s}
   document.addEventListener('click',function(e){if(list&&!list.contains(e.target))close()});
   addEventListener('resize',function(){close()});document.addEventListener('scroll',function(e){if(list&&!list.contains(e.target))close()},true);
   [].forEach.call(document.querySelectorAll('select'),build);
+})();
+</script>
+<script>
+/* Shared: confirmation dialog. sbConfirm({title,text,ok,cancel,danger,icon}) returns a Promise that resolves true or false. */
+(function(){
+  var ICONS={warn:'<path d="M12 4l9 16H3zM12 10v4M12 17v.5"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',join:'<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0114 0M19 8v6M16 11h6"/>',book:'<path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/>'};
+  var box,res,last;
+  function make(){box=document.createElement('div');box.className='cf';box.hidden=true;
+    box.innerHTML='<div class="cf-box" role="alertdialog" aria-modal="true" aria-labelledby="cfT" aria-describedby="cfP"><div class="cf-ic"></div><h3 id="cfT"></h3><p id="cfP"></p><div class="cf-row"><button type="button" class="cf-no"></button><button type="button" class="cf-ok"></button></div></div>';
+    document.body.append(box);
+    box.querySelector('.cf-no').onclick=function(){done(false)};box.querySelector('.cf-ok').onclick=function(){done(true)};
+    box.addEventListener('mousedown',function(e){if(e.target===box)done(false)});
+    box.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}
+      if(e.key==='Tab'){var b=[box.querySelector('.cf-no'),box.querySelector('.cf-ok')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+2)%2].focus()}},true)}
+  function done(v){if(!res)return;var r=res;res=null;box.hidden=true;if(last&&last.focus&&document.contains(last))last.focus();r(v)}
+  window.sbConfirm=function(o){
+    if(!box)make();if(res)done(false);last=document.activeElement;
+    box.classList.toggle('danger',!!o.danger);
+    box.querySelector('.cf-ic').innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[o.icon]||ICONS.warn)+'</svg>';
+    box.querySelector('h3').textContent=o.title;box.querySelector('p').textContent=o.text||'';
+    box.querySelector('.cf-no').textContent=o.cancel||'Cancel';box.querySelector('.cf-ok').textContent=o.ok||'Confirm';
+    box.hidden=false;box.querySelector('.cf-no').focus();
+    return new Promise(function(ok){res=ok})};
+  /* log out */
+  var lo=document.querySelector('.dr-foot a[href="login.html"]');
+  if(lo)lo.addEventListener('click',function(e){e.preventDefault();sbConfirm({title:'Log out?',text:'You will need to log in again to see your account. Your progress on this device is kept.',ok:'Log out',icon:'out'}).then(function(y){if(y)location.href='login.html'})});
+  /* reset data */
+  var rs=document.getElementById('sReset');
+  if(rs)rs.onclick=function(){sbConfirm({title:'Reset all your data?',text:'This clears your enrolled courses, progress, chats, goals, CGPA and settings on this device. It cannot be undone.',ok:'Reset data',danger:true,icon:'trash'}).then(function(y){if(y){try{localStorage.clear()}catch(e){}location.reload()}})};
 })();
 </script>
 </body>
