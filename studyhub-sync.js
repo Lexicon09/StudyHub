@@ -16,7 +16,10 @@
   });
   function check(r){if(r.error)throw r.error;return r.data}
 
-  var data={enrolled:[],groups:[],progress:{},cp:{}};
+  var data={enrolled:[],groups:[],progress:{},cp:{},cgpaRows:null,cgpa:null,goals:[],results:[],loaded:false};
+  function two(n){return String(n).padStart(2,'0')}
+  function today(){var d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
+  function when(iso){var d=new Date(iso);return d.toLocaleDateString([],{day:'numeric',month:'short'})+', '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
   /* keep a copy in the browser so the Quizzes and StudyBuddy pages still see your courses */
   function remember(){cache('enrolled',data.enrolled);cache('progress',data.progress);cache('cp',data.cp)}
 
@@ -27,7 +30,10 @@
       return Promise.all([
         db.from('enrollments').select('course_code').order('created_at'),
         db.from('group_members').select('course_code').order('created_at'),
-        db.from('course_progress').select('course_code,done,total')
+        db.from('course_progress').select('course_code,done,total'),
+        db.from('cgpa_records').select('data,cgpa').maybeSingle(),
+        db.from('daily_goals').select('goals').eq('day',today()).maybeSingle(),
+        db.from('quiz_results').select('course_code,score,total,secs,created_at').order('created_at',{ascending:false}).limit(20)
       ]).then(function(res){
         data.enrolled=check(res[0]).map(function(x){return x.course_code});
         data.groups=check(res[1]).map(function(x){return x.course_code});
@@ -35,6 +41,10 @@
           data.progress[x.course_code]=x.done;
           data.cp[x.course_code]={done:Object.keys(x.done).length,total:x.total};
         });
+        var c=check(res[3]);if(c){data.cgpaRows=c.data;data.cgpa=c.cgpa==null?null:+c.cgpa}
+        var g=check(res[4]);data.goals=g?g.goals:[];
+        data.results=check(res[5]).map(function(x){return{code:x.course_code,score:x.score,total:x.total,pct:Math.round(x.score/x.total*100),secs:x.secs,date:when(x.created_at)}});
+        data.loaded=true;
         remember();
       });
     });
@@ -52,13 +62,25 @@
   function insert(table,code){return db.from(table).upsert({course_code:code},{onConflict:'user_id,course_code',ignoreDuplicates:true})}
   function remove(table,code){return db.from(table).delete().eq('course_code',code)}
 
+  var pending=null,timer=null;
+  function flushCgpa(){
+    clearTimeout(timer);timer=null;
+    if(!pending)return;
+    var p=pending;pending=null;
+    save(function(){return db.from('cgpa_records').upsert({data:p.rows,cgpa:p.cg,updated_at:new Date().toISOString()},{onConflict:'user_id'})},
+      function(){data.cgpaRows=p.rows;data.cgpa=p.cg});
+  }
+  /* leaving the page: send any CGPA change that is still waiting */
+  addEventListener('pagehide',flushCgpa);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushCgpa()});
+
   window.SH={
     /* if loading fails, the page still shows (with no saved courses) and says why */
     ready:Promise.all([load().then(function(){return null},function(err){return err}),parsed]).then(function(res){
       var err=res[0];root.classList.remove('sh-wait');
       if(err){
         var missing=err.code==='PGRST205'||err.code==='42P01';
-        problem(missing?'Database tables are missing. Run supabase-setup-2.sql in Supabase, then reload.':'Could not load your saved courses: '+(err.message||'unknown error'),true);
+        problem(missing?'Database tables are missing. Run the latest supabase-setup SQL files in Supabase, then reload.':'Could not load your saved courses: '+(err.message||'unknown error'),true);
       }
       return data;
     }),
@@ -66,6 +88,24 @@
     unenroll:function(c){return save(function(){return remove('enrollments',c)},function(){drop(data.enrolled,c);drop(data.groups,c)})},
     join:function(c){return save(function(){return insert('group_members',c)},function(){add(data.groups,c)})},
     leave:function(c){return save(function(){return remove('group_members',c)},function(){drop(data.groups,c)})},
+    data:data,
+    /* CGPA: waits a moment after typing stops, then saves all semesters in one go */
+    saveCgpa:function(rows,cg){
+      if(!data.loaded)return;
+      pending={rows:JSON.parse(JSON.stringify(rows)),cg:cg};
+      clearTimeout(timer);timer=setTimeout(flushCgpa,400);
+    },
+    saveGoals:function(list){
+      if(!data.loaded)return Promise.resolve(false);
+      var copy=JSON.parse(JSON.stringify(list));
+      return save(function(){return db.from('daily_goals').upsert({day:today(),goals:copy,updated_at:new Date().toISOString()},{onConflict:'user_id,day'})},
+        function(){data.goals=copy});
+    },
+    addResult:function(code,score,total,secs){
+      if(!data.loaded)return Promise.resolve(false);
+      return save(function(){return db.from('quiz_results').insert({course_code:code,score:score,total:total,secs:secs})},
+        function(){data.results.unshift({code:code,score:score,total:total,pct:Math.round(score/total*100),secs:secs,date:when(new Date())});data.results.length=Math.min(data.results.length,20)});
+    },
     saveProgress:function(c,done,total){
       var copy=JSON.parse(JSON.stringify(done));
       return save(function(){return db.from('course_progress').upsert({course_code:c,done:copy,total:total},{onConflict:'user_id,course_code'})},
@@ -85,7 +125,7 @@ document.addEventListener('click',function(e){
     if(!window.db){alert('Could not log out. Check your internet and reload.');return}
     db.auth.signOut().then(function(r){
       if(r.error){alert('Could not log out: '+r.error.message);return}
-      try{['name','level','enrolled','progress','cp','cl'].forEach(function(k){localStorage.removeItem(k)})}catch(x){}
+      try{['name','level','enrolled','progress','cp','cl','cgpa','cgpa-data','goals','cbt-history','cbt-last','cbt-run'].forEach(function(k){localStorage.removeItem(k)})}catch(x){}
       location.href='login.html';
     });
   });

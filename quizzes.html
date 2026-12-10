@@ -529,20 +529,20 @@ nav a:hover .sb-bob{animation-duration:.9s}
   var FLAG='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
   function say(t){var e=$('qLive');e.textContent='';setTimeout(function(){e.textContent=t},30)}
 
-  /* setup */
-  (function(){var c=$('qc'),o=[];
+  /* setup: built once your account data has loaded */
+  function setup(){var c=$('qc'),o=[];
     var mine=CODES.filter(function(x){return enrolled.indexOf(x)>-1}),rest=CODES.filter(function(x){return enrolled.indexOf(x)<0});
     mine.concat(rest).forEach(function(x){o.push('<option value="'+x+'">'+x+' · '+NAMES[x.slice(0,3)]+(enrolled.indexOf(x)>-1?' (enrolled)':'')+'</option>')});
     c.innerHTML=o.join('');var last=ls('cbt-last',null);if(last&&CODES.indexOf(last)>-1)c.value=last;
     c.addEventListener('change',fillN);
     $('qn').addEventListener('change',function(){var n=+this.value,t=n<=5?5:n<=10?10:n<=15?15:20;$('qt').value=String(t)});fillN();
-  })();
+  }
   function fillN(){var n=pool($('qc').value).length,s=$('qn'),v=[5,10].filter(function(x){return x<n}),h='';
     v.forEach(function(x){h+='<option value="'+x+'">'+x+' questions</option>'});h+='<option value="'+n+'">All '+n+' questions</option>';
     s.innerHTML=h;s.value=String(Math.min(10,n));if(s.value!==String(Math.min(10,n)))s.selectedIndex=s.options.length-1;
     if(window.ddBuild)s.dispatchEvent(new Event('change'));else s.dispatchEvent(new Event('change'));
     $('qNote').textContent='Sample questions for practice. Your lecturers’ real question bank can replace them.'}
-  function hist(){var h=ls('cbt-history',[]),b=$('qHist');
+  function hist(){var h=SH.data.results,b=$('qHist');
     if(!h.length){b.innerHTML='<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg></span><h3>No tests taken yet</h3><p>Your scores will show up here after your first test.</p></div>';return}
     b.innerHTML=h.slice(0,6).map(function(x,i){var cls=x.pct>=60?'good':x.pct<40?'low':'';
       return '<div class="qh '+cls+'"><span class="sc">'+x.pct+'%</span><div><b>'+esc(x.code)+' · '+esc(NAMES[x.code.slice(0,3)])+'</b><small>'+x.score+' of '+x.total+' correct · '+mmss(x.secs)+' · '+esc(x.date)+'</small></div><button type="button" data-re="'+esc(x.code)+'" data-n="'+x.total+'">Retake</button></div>'}).join('')}
@@ -610,7 +610,7 @@ nav a:hover .sb-bob{animation-duration:.9s}
     var P=pool(run.code),score=0;
     run.qs.forEach(function(q,i){if(run.ans[i]!==undefined&&run.ans[i]===P[q.i].a)score++});
     var secs=Math.min(run.mins*60,Math.round((Date.now()-run.start)/1000)),total=run.qs.length,pct=Math.round(score/total*100);
-    var h=ls('cbt-history',[]);h.unshift({code:run.code,score:score,total:total,pct:pct,secs:secs,date:new Date().toLocaleDateString([], {day:'numeric',month:'short'})+', '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});lw('cbt-history',h.slice(0,20));
+    SH.addResult(run.code,score,total,secs).then(hist);
     var done={run:run,score:score,secs:secs,timeUp:timeUp};try{localStorage.removeItem('cbt-run')}catch(e){}
     result(done)}
   var rv='all';
@@ -639,9 +639,10 @@ nav a:hover .sb-bob{animation-duration:.9s}
     $('rvList').innerHTML=h||'<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><h3>Nothing to show here</h3><p>No questions match this filter.</p></div>'}
 
   /* resume a test that was running when the page closed */
-  hist();
+  SH.ready.then(function(d){enrolled=d.enrolled;setup();hist();
   (function(){var r=ls('cbt-run',null);
     if(r&&r.qs&&pool(r.code).length){run=r;if(Date.now()>=run.end)finish(true);else openExam()}})();
+  });
 })();
 </script>
 <script>

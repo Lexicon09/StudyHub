@@ -345,16 +345,15 @@ nav a:hover .sb-bob{animation-duration:.9s}
     id=setInterval(function(){left=Math.max(0,Math.round((end-Date.now())/1000));show();if(!left)stop('Start again')},250);
   };
   $('reset').onclick=function(){stop('Start');left=1500;show()};
-  var goals=[],today=new Date().toDateString();
-  try{var s=JSON.parse(localStorage.getItem('goals'));if(s&&s.day===today)goals=s.list}catch(e){}
-  function save(){try{localStorage.setItem('goals',JSON.stringify({day:today,list:goals}))}catch(e){}}
+  var goals=[];
+  function save(){SH.saveGoals(goals)}
   function draw(){var u=$('goals');u.textContent='';$('no-goals').hidden=goals.length>0;goals.forEach(function(g,i){
     var li=document.createElement('li'),c=document.createElement('input'),t=document.createElement('span'),x=document.createElement('button');
     c.type='checkbox';c.checked=g.done;c.setAttribute('aria-label','Done');t.textContent=g.text;x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remove goal');
     c.onchange=function(){g.done=c.checked;save()};x.onclick=function(e){e.stopPropagation();goals.splice(i,1);save();draw()};
     li.append(c,t,x);u.append(li)})}
   $('gf').onsubmit=function(e){e.preventDefault();var v=$('gi').value.trim();if(!v)return;goals.push({text:v,done:false});$('gi').value='';save();draw()};
-  draw();
+  SH.ready.then(function(d){goals=JSON.parse(JSON.stringify(d.goals));draw()});
 })();
 </script>
 <script>

@@ -332,8 +332,8 @@ var EXAM_END=(function(){var d='2027-02-22';try{d=localStorage.getItem('exam-end
     $('m').textContent=two(Math.floor(left/60)%60);$('s').textContent=two(left%60);
   }
   tick();setInterval(tick,1000);
-  try{var g=localStorage.getItem('cgpa');if(g){var el=[].filter.call(document.querySelectorAll('.panel h2'),function(h){return h.textContent==='CGPA'})[0].parentNode;
-    el.querySelector('b').textContent=g;el.querySelector('span').textContent='From your calculator'}}catch(e){}
+  SH.ready.then(function(d){try{if(d.cgpa!=null){var el=[].filter.call(document.querySelectorAll('.panel h2'),function(h){return h.textContent==='CGPA'})[0].parentNode;
+    el.querySelector('b').textContent=d.cgpa.toFixed(2);el.querySelector('span').textContent='From your calculator'}}catch(e){}});
   /* My courses: shows what you enrolled in on the Courses page */
   var NAMES={BIO:'Biology',CHE:'Chemistry',MTH:'Mathematics',PHY:'Physics'},en=[];
   SH.ready.then(function(data){
