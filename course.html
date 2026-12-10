@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course – StudyHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF8F3;--side:#fff;--panel:#F5F0E8;--well:#fff;--line:#E9E2D6;--ink:#14120F;--muted:#6B655C;--orange:#FF5B1F;--soft:#FFEDE5}
+:root[data-theme=dark]{--bg:#0C0B0A;--side:#161412;--panel:#1C1A17;--well:#11100E;--line:#2B2824;--ink:#F5F1EA;--muted:#9C958A;--soft:#2D1A12}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:232px 1fr;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:8px;color:var(--orange);font-size:19px;font-weight:700;padding:0 8px 8px}
+.logo svg{width:21px;height:28px}
+aside p{font-size:12px;color:var(--muted);margin:18px 10px 6px}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--muted);font-weight:500;margin-bottom:2px}
+nav a:hover{color:var(--ink);background:var(--panel)}
+nav a.on{background:var(--soft);color:var(--ink);box-shadow:inset 3px 0 var(--orange)}
+.main{padding:16px 20px 32px;min-width:0;max-width:1280px;width:100%;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.search{flex:1;max-width:380px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--muted)}
+.search input{border:0;background:none;outline:0;width:100%;min-width:0}
+.search:focus-within{border-color:var(--orange)}
+.icon{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--well);display:grid;place-items:center;cursor:pointer;flex:none}
+.push{margin-left:auto}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+#menu{display:none}
+.title{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.title p{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:10px;background:var(--orange);color:#fff;font-weight:600;border:0;cursor:pointer}
+.exam{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 18px;border:1px solid var(--orange);background:var(--soft);border-radius:14px;margin-bottom:16px}
+.exam span{color:var(--muted);font-size:13px}.exam strong{display:block;font-size:15px}
+.count{display:flex;gap:8px}
+.count div{width:62px;text-align:center;background:var(--well);border:1px solid var(--line);border-radius:10px;padding:6px 0}
+.count b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.count small{font-size:11px;color:var(--muted)}
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:2fr 1fr}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px;display:flex;flex-direction:column;min-width:0}
+.panel h2{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:10px}
+.well{background:var(--well);border-radius:12px;flex:1;padding:16px}
+.stat b{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em}.stat span{font-size:12px;color:var(--muted)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:220px}
+.tile{width:42px;height:42px;border-radius:11px;background:var(--panel);display:grid;place-items:center;margin-bottom:12px;color:var(--muted)}
+.empty h3{font-size:15px}.empty p{color:var(--muted);max-width:300px;margin:4px 0 14px}
+.course{display:grid;grid-template-columns:1fr 160px auto;gap:16px;align-items:center}
+.course small{display:block;color:var(--muted)}
+.bar{height:6px;border-radius:9px;background:var(--panel)}
+.ghost{border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-weight:500}
+blockquote{font-style:italic;margin-top:14px;padding-left:12px;border-left:3px solid var(--orange)}
+blockquote cite{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:4px}
+.spark p{color:var(--muted);margin-top:6px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+@media (max-width:820px){
+  body{display:block}
+  aside{position:fixed;z-index:10;left:0;width:250px;transform:translateX(-100%);visibility:hidden;transition:.25s}
+  body.open aside{transform:none;visibility:visible;box-shadow:0 0 0 100vw rgba(0,0,0,.4)}
+  #menu{display:grid}.main{padding:14px}.name{display:none}
+}
+@media (max-width:520px){
+  .g4{gap:10px}.stat b{font-size:23px}.course{grid-template-columns:1fr auto}.course .bar{display:none}
+  .count{width:100%}.count div{flex:1}
+}
+aside{display:flex;flex-direction:column}
+.side-end{margin-top:auto;padding-top:16px;display:grid;gap:10px}
+.buddy{position:relative;background:#16120E;color:#F5F1EA;border-radius:14px;overflow:hidden;border:1px solid #2B2824}
+.buddy[hidden]{display:none}
+.art{display:block;width:100%;height:96px}
+.close{position:absolute;right:8px;top:8px;width:24px;height:24px;border:0;border-radius:7px;background:rgba(22,18,14,.75);color:#fff;font-size:11px;cursor:pointer}
+.buddy-body{padding:10px 12px 12px}
+.buddy-body strong{display:block;font-size:13px}
+.buddy-body span{display:block;font-size:12px;color:#B5AEA3;margin:3px 0 10px;line-height:1.45}
+.buddy-body button{width:100%;height:34px;border-radius:9px;border:1px solid #3A3630;background:#26231F;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.buddy-body button:hover{background:var(--orange);border-color:var(--orange)}
+.user{border:1px solid var(--line);border-radius:12px;background:var(--well)}
+.user summary{display:flex;align-items:center;gap:10px;padding:8px;cursor:pointer;list-style:none}
+.user summary::-webkit-details-marker{display:none}
+.user i{width:34px;height:34px;border-radius:9px;background:var(--orange);color:#fff;font-style:normal;font-weight:600;display:grid;place-items:center}
+.user span{flex:1;line-height:1.3}.user small{display:block;color:var(--muted);font-size:12px}
+.user[open] summary .ic{transform:rotate(180deg)}
+.chips{display:flex;gap:8px}.chips span{display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);background:var(--well);border-radius:10px;font-size:13px}
+.chips i{width:8px;height:8px;border-radius:50%;background:var(--orange)}.chips i.y{background:#EAB308}
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--well);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg em{font-style:normal;font-size:11px;background:var(--soft);border-radius:6px;padding:1px 6px;margin-left:4px}
+.tabs{margin-bottom:12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.tools .search{margin-right:auto;flex:1 1 220px}
+.tools select{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--ink);padding:0 10px;font:inherit}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cover{position:relative;height:128px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:700;letter-spacing:-.02em}
+.cover span{position:absolute;top:10px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.95);color:#14120F;letter-spacing:0}
+.cover span:first-child{left:10px}.cover span:last-child{right:10px}
+.info{padding:12px 10px 8px}.info small{display:block;color:var(--muted);font-size:12px}.info h3{font-size:16px;margin:2px 0 4px}
+.pbar{height:6px;border-radius:99px;background:var(--panel);margin:10px 0 4px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--orange);border-radius:99px}
+.info .act{display:flex;gap:8px;margin-top:12px;align-items:center}.info .act>*{height:38px;border-radius:10px;font-weight:600;font-size:14px}
+.info .act .go{flex:1;display:grid;place-items:center;background:var(--orange);color:#fff;text-decoration:none}.info .act .go:hover{background:#E04A12}.info .act .go:active{transform:translateY(1px)}
+.info .act .det{display:grid;place-items:center;padding:0 14px;border:1px solid var(--line);color:var(--ink);text-decoration:none}.info .act .det:hover{border-color:var(--orange)}
+.info .act .un{padding:0 12px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;width:auto;margin:0}.info .act .un:hover{border-color:#D93A1A;color:#D93A1A;background:none}
+.info .act .enr{flex:1;width:auto;margin:0}
+.info button{width:100%;height:38px;margin-top:12px;border-radius:10px;border:1px solid var(--orange);background:none;color:var(--ink);font-weight:600;cursor:pointer}
+.info button:hover,.info button.done{background:var(--orange);color:#fff}
+.nothing{background:var(--well);border:1px solid var(--line);border-radius:16px;min-height:320px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
+.pager div{display:flex;gap:6px}
+.pager button{min-width:34px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--well);color:var(--ink);cursor:pointer}
+.pager button[aria-current]{background:var(--orange);border-color:var(--orange);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
+@media (max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+header h1{font-size:20px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{border:0;background:none;padding:0 0 10px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--orange)}
+.tabs em{font-style:normal;font-size:11px;background:var(--panel);border-radius:99px;padding:2px 7px;margin-left:4px}
+.tools .search{max-width:340px}
+.cards{grid-template-columns:repeat(4,1fr)}
+.cover{height:104px;font-size:24px}
+@media (max-width:1200px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1040px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}.tools .search{flex-basis:100%;max-width:none}.tools select{flex:1;min-width:0}header h1{font-size:18px}}
+.buddy{background:var(--well);color:var(--ink);border-color:var(--line)}
+.buddy-body span{color:var(--muted)}
+.buddy-body button{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.buddy-body button:hover{color:#fff}
+:root[data-theme=dark] .art{filter:brightness(.6) saturate(.85)}
+.ic3d{width:22px;height:22px;flex:none;margin:-2px -2px -2px -2px;stroke:none;fill:none;overflow:visible}
+.sb-bob{animation:sbBob 2.4s ease-in-out infinite}.sb-shadow{animation:sbShadow 2.4s ease-in-out infinite;transform-origin:16px 29px}
+.sb-eyes{animation:sbBlink 4.5s infinite;transform-origin:16px 17px}
+.sb-spark{animation:sbTwinkle 2.4s ease-in-out infinite;transform-origin:27px 9px}
+nav a:hover .sb-bob{animation-duration:.9s}
+@keyframes sbBob{50%{transform:translateY(-1.6px)}}
+@keyframes sbShadow{50%{transform:scaleX(.8);opacity:.1}}
+@keyframes sbBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes sbTwinkle{50%{transform:scale(.55) rotate(25deg);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.sb-bob,.sb-shadow,.sb-eyes,.sb-spark{animation:none}}
+.side-top{position:relative;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px 8px 8px}
+.side-top .logo{padding:0;white-space:nowrap}
+.collapse{width:32px;height:32px;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--well);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.collapse:hover{color:var(--ink);background:var(--panel)}
+@media (max-width:820px){.collapse{display:none}}
+@media (min-width:821px){
+  body{transition:grid-template-columns .25s ease}
+  html.collapsed body{grid-template-columns:68px 1fr}
+  html.collapsed aside{padding:16px 10px;overflow-x:hidden}
+  html.collapsed .side-top{justify-content:center;padding:0 0 8px}
+  html.collapsed .logo-text{display:none}
+  html.collapsed .collapse{position:absolute;left:50%;top:0;margin-left:-16px;opacity:0}
+  html.collapsed .side-top:hover .collapse,html.collapsed .collapse:focus-visible{opacity:1}
+  html.collapsed .side-top:hover .logo-mark{opacity:0}
+  html.collapsed aside nav p{font-size:0;margin:10px 8px;border-top:1px solid var(--line)}
+  html.collapsed aside nav a{justify-content:center;gap:0;padding:10px;font-size:0}
+  html.collapsed .buddy,html.collapsed .user summary span,html.collapsed .user summary .ic,html.collapsed .user .pop{display:none}
+  html.collapsed .user summary{justify-content:center;padding:6px}
+}
+
+/* ---- Course page ---- */
+.sm-hero{text-align:center;padding:28px 18px}.sm-ic{width:64px;height:64px;border-radius:18px;background:var(--soft);color:var(--orange);display:grid;place-items:center;margin:0 auto 12px}.sm-ic .ic{width:32px;height:32px}
+.sm-hero h2{display:block;text-align:center;font-size:28px;letter-spacing:-.02em;padding:0;margin:4px 0 6px}.sm-p{color:var(--muted);max-width:52ch;margin:0 auto 18px}
+.sm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:460px;margin:0 auto 20px}.sm-stats div{background:var(--panel);border-radius:14px;padding:12px}.sm-stats b{display:block;font-size:22px}.sm-stats small{color:var(--muted);font-size:12px}
+.sm-act{justify-content:center}.sm-h{font-size:17px;margin:20px 2px 10px}#sBody{display:grid;gap:14px}
+.sm-l{padding:6px 0 14px}.sm-l+.sm-l{border-top:1px solid var(--line);padding-top:14px}.sm-lh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sm-lh b{color:var(--orange);min-width:32px}.sm-lh span{flex:1;font-weight:600}
+.sm-go{border:1px solid var(--line);background:var(--well);color:var(--ink);border-radius:9px;height:32px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer}.sm-go:hover{border-color:var(--orange);color:var(--orange)}
+[hidden]{display:none!important}
+.cr-back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:12px;padding:4px 6px 4px 0;border-radius:8px}
+.cr-back:hover{color:var(--orange)}.cr-back .ic{width:16px;height:16px}.cr-back:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.cr-hero{display:grid;grid-template-columns:260px 1fr;gap:22px;padding:14px}
+.cr-cover{border-radius:14px;min-height:190px;display:grid;place-items:center;color:#fff;font-size:40px;font-weight:700;letter-spacing:-.02em;position:relative}
+.cr-cover span{position:absolute;top:10px;left:10px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.95);color:#14120F;letter-spacing:0}
+.cr-eye{font-size:12px;font-weight:600;color:var(--orange);text-transform:uppercase;letter-spacing:.06em}
+.cr-info h2{font-size:26px;letter-spacing:-.02em;line-height:1.2;margin:4px 0 4px;padding:0}.cr-sub{color:var(--muted);margin-bottom:12px}
+.cr-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.cr-meta span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;background:var(--panel)}.cr-meta .ic{width:14px;height:14px;color:var(--orange)}
+.cr-prog{max-width:420px;margin-bottom:14px}.cr-prog small{color:var(--muted)}
+.pbar{height:6px;border-radius:99px;background:var(--panel);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--orange);border-radius:99px;transition:width .3s}
+.cr-act{display:flex;gap:10px;flex-wrap:wrap}.cr-act .btn{height:44px;padding:0 22px;font-size:15px}.cr-act .btn:disabled{opacity:.5;cursor:default}.cr-act .btn:hover:not(:disabled){background:#E04A12}.cr-act .btn:active{transform:translateY(1px)}
+.cr-ghost{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}.cr-ghost:hover{border-color:#D93A1A;color:#D93A1A}
+.cr-cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.cr-h3{font-size:15px;margin:18px 0 8px}.cr-learn{list-style:none;display:grid;gap:8px}.cr-learn li{display:flex;gap:10px;align-items:flex-start}.cr-learn .ic{width:18px;height:18px;color:var(--orange);flex:none;margin-top:2px}
+.ol-t{font-weight:600;padding:10px 0 6px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}.ol-t:first-child{border-top:0;padding-top:0}.ol-t small{color:var(--muted);font-weight:400}
+.ol-l{display:flex;gap:10px;padding:5px 0;color:var(--muted)}.ol-l b{color:var(--ink);font-weight:500;min-width:30px}.ol-l span{flex:1}
+.ln-top{display:flex;align-items:center;gap:16px;margin-bottom:12px}.ln-ct{flex:1;min-width:0}.ln-ct b{display:block;font-size:16px}.ln-ct small{color:var(--muted)}
+.ln-pr{display:flex;align-items:center;gap:10px;width:240px}.ln-pr .pbar{flex:1}.ln-pr span{font-weight:600;font-size:13px;min-width:38px;text-align:right}
+.ln-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.ln-main{display:grid;gap:14px;min-width:0}
+.ln-player{padding:0!important;aspect-ratio:16/9;background:#0B0A09;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center}
+.ln-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ln-soon{text-align:center;color:#C9C2B7;padding:20px}.ln-soon .tile{background:#1C1A17;color:#F5F1EA;margin:0 auto 12px}.ln-soon h3{color:#fff;margin-bottom:4px}.ln-soon p{font-size:13px;color:#9C958A}
+.ln-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.ln-head>div{flex:1;min-width:200px}.ln-head h2{font-size:22px;letter-spacing:-.02em;padding:0;margin-top:2px}
+.ln-done{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.ln-done .ic{width:16px;height:16px;color:var(--muted)}.ln-done:hover{border-color:var(--orange)}.ln-done:active{transform:translateY(1px)}
+.ln-done[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#fff}.ln-done[aria-pressed=true] .ic{color:#fff}
+.ln-nav{display:flex;justify-content:space-between;gap:10px}
+.ln-tabs{display:flex;gap:4px;padding:6px 6px 2px}.ln-tabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;cursor:pointer}
+.ln-tabs button[aria-selected=true]{background:var(--well);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}.ln-tabs button:hover{color:var(--ink)}.ln-tabs button:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+.ln-body{padding:20px}.ln-body p{margin-bottom:12px;line-height:1.7;max-width:70ch}.ln-body p:last-child{margin-bottom:0}
+.kt{list-style:none;display:grid;gap:10px}.kt li{display:flex;gap:12px;padding:12px 14px;border-radius:12px;background:var(--panel);align-items:flex-start;line-height:1.5}.kt .ic{width:18px;height:18px;color:var(--orange);flex:none;margin-top:2px}
+.ln-out{position:sticky;top:12px;max-height:calc(100vh - 24px)}.ln-out .well{overflow-y:auto;padding:8px}
+.og-h{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;padding:10px;border-radius:10px;cursor:pointer}
+.og-h:hover{background:var(--panel)}.og-h:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+.og-h span{flex:1}.og-h small{color:var(--muted);font-weight:400}.og-h .ic{width:16px;height:16px;color:var(--muted);transition:transform .15s}.og-h[aria-expanded=true] .ic{transform:rotate(180deg)}
+.og-l{display:grid;gap:2px;padding:0 0 6px}
+.ls{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:9px 10px;border-radius:10px;cursor:pointer}
+.ls:hover{background:var(--panel)}.ls[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--orange)}.ls:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+.ls .ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}.ls .ck .ic{width:13px;height:13px;opacity:0}
+.ls.done .ck{background:var(--orange);border-color:var(--orange)}.ls.done .ck .ic{opacity:1}
+.ls b{font-weight:600;color:var(--muted);min-width:28px;font-size:13px}.ls span{flex:1;min-width:0}.ls small{display:block;color:var(--muted);font-size:12px}
+.ln-win{margin:8px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600;display:flex;gap:10px;align-items:center}.ln-win .ic{color:var(--orange)}
+@media (max-width:1000px){.ln-grid,.cr-cols{grid-template-columns:1fr}.ln-out{position:static;max-height:none}.cr-hero{grid-template-columns:1fr}.cr-cover{min-height:120px}}
+@media (max-width:560px){.ln-top{flex-wrap:wrap}.ln-pr{width:100%}.ln-head h2{font-size:19px}.ln-done{width:100%;justify-content:center}.ln-body{padding:14px}.cr-info h2{font-size:22px}.cr-act .btn,.cr-ghost{flex:1}}
+@media (prefers-reduced-motion:reduce){.pbar i,.og-h .ic{transition:none}}
+.qz-btn{height:42px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.qz-btn:hover:not(:disabled){border-color:var(--orange)}.qz-btn:disabled{opacity:.45;cursor:default}.qz-btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}.qz-btn.pri:hover{background:#E04A12}.qz-btn:active:not(:disabled){transform:translateY(1px)}
+.qz-btn:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.qz-pill{margin-left:auto;font-size:12px;font-weight:600;background:var(--soft);color:var(--orange);border-radius:99px;padding:2px 9px}
+.panel>h2{display:flex;align-items:center}
+/* ---- shared: StudyBuddy card button (same on every page) ---- */
+.buddy-body button{transition:background .15s,border-color .15s,color .15s,transform .1s}
+.buddy-body button:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.buddy-body button:active{background:#E04A12;border-color:#E04A12;color:#fff;transform:translateY(1px)}
+.buddy-body button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* ---- shared: account popover ---- */
+.user{position:relative}
+.user>.pop{position:absolute;left:0;right:0;bottom:calc(100% + 8px);border:1px solid var(--line);border-radius:14px;background:var(--well);box-shadow:0 18px 40px -16px rgba(0,0,0,.45);padding:6px;z-index:30;transform-origin:bottom center;animation:popIn .14s ease-out}
+@keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.98)}}
+.pop .pl{font-size:11px;color:var(--muted);padding:6px 8px 4px;letter-spacing:.02em}
+.pop .pi{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;text-decoration:none}
+.pop .pi:hover,.pop .pi:focus-visible{background:var(--panel);outline:0}.pop .pi:focus-visible{box-shadow:inset 0 0 0 2px var(--orange)}
+.pop .pi:active{background:var(--soft)}
+.pop .pt{width:30px;height:30px;border-radius:8px;background:var(--panel);color:var(--muted);display:grid;place-items:center;flex:none}.pop .pi:hover .pt{background:var(--soft);color:var(--orange)}
+.pop .pt .ic{width:16px;height:16px}
+.pop .px{flex:1;min-width:0;line-height:1.3}.pop .px b{display:block;font-size:13.5px;font-weight:600}.pop .px small{display:block;font-size:12px;color:var(--muted)}
+.pop hr{border:0;border-top:1px solid var(--line);margin:6px 2px}
+.pop .pf{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);padding:8px 8px 4px;border-top:1px solid var(--line);margin-top:6px}.pop .pf .ic{width:13px;height:13px;flex:none}
+@media (prefers-reduced-motion:reduce){.user>.pop{animation:none}}
+
+/* ---- shared: custom dropdowns ---- */
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.dd{position:relative;display:inline-flex;min-width:0}
+.dd>select{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.dd-t{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:38px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.dd-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.dd-t.ph span{color:var(--muted)}
+.dd-t .ic{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .15s}
+.dd-t:hover{border-color:var(--orange)}.dd-t[aria-expanded=true]{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,91,31,.14)}.dd-t[aria-expanded=true] .ic{transform:rotate(180deg)}
+.dd-t:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.set .dd{max-width:170px}.set .dd-t{background:var(--panel)}
+.chip .dd-t{border:0;background:none;height:auto;padding:0;font-size:13px;gap:6px;box-shadow:none}.chip .dd{max-width:170px}
+.tools .dd{flex:none}
+@media (max-width:560px){.tools .dd{flex:1}}
+.dd-l{position:fixed;z-index:80;min-width:150px;max-height:260px;overflow-y:auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--well);box-shadow:0 18px 40px -16px rgba(0,0,0,.45);animation:popIn .12s ease-out}
+.dd-o{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.dd-o span{flex:1;white-space:nowrap}.dd-o .ic{width:15px;height:15px;color:var(--orange);visibility:hidden;flex:none}
+.dd-o[aria-selected=true] .ic{visibility:visible}.dd-o[aria-selected=true]{font-weight:600}
+.dd-o:hover,.dd-o.fo{background:var(--panel)}.dd-o:active{background:var(--soft)}
+.dd-o.mut span{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.dd-l{animation:none}}
+.buddy .bm3{position:absolute;left:50%;top:14px;width:70px;height:70px;margin:0 0 0 -35px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(120,40,0,.25))}
+
+/* ---- shared: confirmation dialog ---- */
+.cf{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:rgba(10,8,6,.5);animation:cfFade .15s}
+.cf[hidden]{display:none}
+@keyframes cfFade{from{opacity:0}}
+.cf-box{width:min(400px,100%);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);animation:cfPop .18s ease-out}
+@keyframes cfPop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.cf-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--orange);margin-bottom:12px}.cf-ic .ic{width:22px;height:22px}
+.cf.danger .cf-ic{background:#FDE7E1;color:#D93A1A}:root[data-theme=dark] .cf.danger .cf-ic{background:#3A1A12;color:#FF8A68}
+.cf-box h3{font-size:18px;letter-spacing:-.01em;margin-bottom:6px}.cf-box p{color:var(--muted);margin-bottom:18px;line-height:1.5}
+.cf-row{display:flex;gap:10px}.cf-row button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.cf-row button:hover{border-color:var(--orange)}.cf-row button:active{transform:translateY(1px)}
+.cf-row .cf-ok{background:var(--orange);border-color:var(--orange);color:#fff}.cf-row .cf-ok:hover{background:#E04A12;border-color:#E04A12}
+.cf.danger .cf-ok{background:#D93A1A;border-color:#D93A1A}.cf.danger .cf-ok:hover{background:#B82E12;border-color:#B82E12}
+.cf-row button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cf,.cf-box{animation:none}}
+/* ---- shared: notification + settings drawers ---- */
+.icon{position:relative}
+.dot{position:absolute;top:6px;right:7px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;border:2px solid var(--bg);box-sizing:content-box}
+.dot[hidden]{display:none}
+.scrim{position:fixed;inset:0;background:rgba(10,8,6,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:var(--bg);border-left:1px solid var(--line);z-index:61;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);visibility:hidden;box-shadow:-20px 0 50px -30px rgba(0,0,0,.5)}
+.drawer.on{transform:none;visibility:visible}
+.dr-head{display:flex;align-items:center;gap:10px;padding:16px 16px 12px}.dr-head h2{flex:1;font-size:17px;letter-spacing:-.01em}
+.dr-head .x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.dr-head .x:hover{border-color:var(--orange)}
+.dr-link{border:0;background:none;color:var(--orange);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px}
+.dr-body{flex:1;overflow-y:auto;padding:0 12px 16px}
+.nt{display:flex;gap:12px;width:100%;text-align:left;border:0;background:var(--well);color:var(--ink);font:inherit;padding:12px;border-radius:12px;cursor:pointer;margin-bottom:8px;position:relative}
+.nt:hover{background:var(--panel)}
+.nt .ti{width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--orange);display:grid;place-items:center;flex:none}
+.nt b{display:block;font-size:14px;font-weight:600}.nt span{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}.nt small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.nt.unread:after{content:"";position:absolute;top:14px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.nt.unread{padding-right:28px}
+.set{background:var(--well);border-radius:14px;padding:6px 14px;margin-bottom:12px}
+.set h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:10px 0 4px}
+.sr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.sr:first-of-type{border-top:0}
+.sr>div{flex:1;min-width:0}.sr b{display:block;font-size:14px;font-weight:500}.sr small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.set input[type=text],.set input[type=date],.set select{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0 10px;font:inherit;font-size:14px;max-width:170px;min-width:0}
+.set input:focus,.set select:focus{outline:2px solid var(--orange);outline-offset:1px}
+.dseg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel)}
+.dseg button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;cursor:pointer}
+.dseg button.on{background:var(--orange);color:#fff}
+.sw{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s;border:0}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw:checked{background:var(--orange)}.sw:checked:after{transform:translateX(18px)}
+.sw:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.dr-foot{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.dr-foot a,.dr-foot button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;font-weight:600;font-size:13px;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.dr-foot a:hover,.dr-foot button:hover{border-color:var(--orange)}
+.dr-foot .danger{color:#D93A1A}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.drawer,.scrim,.toast{transition:none}}
+</style>
+<script>try{if(localStorage.getItem('sidebar')==='collapsed')document.documentElement.classList.add('collapsed')}catch(e){}</script>
+</head>
+<body>
+<aside id="side">
+  <div class="side-top"><a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 24 32" fill="none" aria-hidden="true"><path d="M12.0782 1.24946C12.2557 1.49935 12.327 1.66438 12.2864 1.97831C12.1006 2.42603 11.5737 2.68113 11.1801 2.92217C11.0677 2.99141 10.9552 3.06117 10.8428 3.13041C10.7871 3.16477 10.7314 3.19913 10.6746 3.23401C10.456 3.36937 10.2389 3.50681 10.0218 3.64425C9.59593 3.91393 9.16851 4.181 8.74109 4.44755C8.42144 4.64746 8.10178 4.84842 7.78317 5.04989C7.35732 5.31957 6.9299 5.58664 6.50248 5.85319C6.14274 6.07809 5.78404 6.30404 5.42586 6.5305C5.14786 6.70647 4.86829 6.88139 4.58873 7.05527C4.37736 7.18699 4.16651 7.31922 3.95567 7.45198C3.80261 7.54725 3.64903 7.642 3.49493 7.73623C3.4007 7.79506 3.30595 7.85388 3.21172 7.91323C3.16799 7.93926 3.12478 7.96582 3.07948 7.99289C2.81397 8.16052 2.68695 8.28287 2.60313 8.59002C2.6453 8.8092 2.69059 8.89979 2.86447 9.03775C3.42881 9.39384 3.98378 9.58803 4.64651 9.59219C4.68868 9.59323 4.73085 9.59427 4.77406 9.59532C5.28478 9.59896 5.65545 9.42352 6.07506 9.14655C6.162 9.08981 6.24946 9.03358 6.3364 8.97736C6.3817 8.94768 6.42699 8.91853 6.47332 8.88833C6.65762 8.76859 6.84348 8.65093 7.02933 8.5338C7.47862 8.24955 7.92426 7.96061 8.36885 7.66907C8.75723 7.41449 9.14925 7.1672 9.54647 6.9272C9.87862 6.72573 10.2045 6.51488 10.5294 6.30195C10.8563 6.08798 11.1853 5.87766 11.5154 5.66837C11.8548 5.45284 12.1932 5.23627 12.5306 5.01762C12.8789 4.79115 13.2298 4.56833 13.5817 4.34707C13.791 4.21536 13.9992 4.08313 14.2064 3.94777C14.2465 3.92122 14.2871 3.89519 14.3288 3.86759C14.4058 3.81762 14.4829 3.76712 14.5594 3.71662C14.8463 3.52868 15.0654 3.45007 15.4101 3.48807C15.5824 3.55835 15.6954 3.61718 15.8266 3.74837C15.8219 3.84885 15.8219 3.84885 15.7745 3.95662C15.6735 4.03939 15.6735 4.03939 15.5402 4.12009C15.4902 4.1508 15.4403 4.18152 15.3892 4.21276C15.3622 4.2289 15.3622 4.2289 15.2247 4.31115C15.1097 4.38143 14.9951 4.45119 14.8806 4.52148C14.8207 4.55792 14.7614 4.59384 14.7015 4.62976C14.4277 4.79688 14.1559 4.96712 13.8842 5.13788C13.7795 5.20295 13.6749 5.26855 13.5708 5.33362C13.2673 5.52365 12.9648 5.71471 12.6623 5.90577C12.276 6.15046 11.8882 6.39202 11.5003 6.6341C11.1411 6.859 10.7824 7.08443 10.4242 7.31141C10.1415 7.48998 9.85779 7.66751 9.57354 7.84399C7.28443 9.26942 7.28443 9.26942 6.90803 10.5616C6.81536 10.9827 6.81328 11.3925 6.81588 11.822C6.81588 11.8902 6.8164 11.9589 6.8164 12.0292C6.81692 12.178 6.81745 12.3275 6.81797 12.4769C6.81901 12.72 6.82005 12.9626 6.82057 13.2057C6.82161 13.5129 6.82265 13.82 6.82369 14.1272C6.82578 14.7301 6.82734 15.3329 6.82838 15.9358C6.82838 16.0311 6.8289 16.1258 6.8289 16.2206C6.82942 16.3648 6.82942 16.5085 6.82994 16.6527C6.83098 17.1946 6.83202 17.7366 6.83306 18.2785C6.83358 18.328 6.83358 18.378 6.83358 18.429C6.83567 19.2323 6.83827 20.0361 6.84139 20.8399C6.84452 21.6651 6.8466 22.4908 6.84712 23.3159C6.84816 23.8251 6.8492 24.3342 6.85233 24.8429C6.85389 25.1917 6.85493 25.54 6.85441 25.8888C6.85441 26.0897 6.85493 26.2912 6.85649 26.4921C6.85857 26.7103 6.85805 26.9279 6.85701 27.1455C6.85753 27.1778 6.85753 27.1778 6.86014 27.3397C6.85857 27.4995 6.85493 27.6443 6.82005 27.8004C6.6269 27.9847 6.42022 28.0488 6.16617 28.1227C6.1089 28.1394 6.05215 28.156 5.99332 28.1737C4.8964 28.4658 3.69224 28.2331 2.70725 27.6963C1.96382 27.2611 1.37293 26.6884 1.12721 25.8414C1.04807 25.4301 1.06786 25.0048 1.06682 24.5872C1.06578 24.4732 1.06473 24.3592 1.06369 24.2452C1.06109 23.9271 1.05953 23.6095 1.05849 23.2915C1.05745 23.0884 1.0564 22.8854 1.05536 22.6823C1.05016 21.8155 1.04651 20.9487 1.04391 20.0819C1.04235 19.5707 1.04079 19.0589 1.0387 18.5477C1.0335 17.1988 1.02933 15.8494 1.02725 14.5005C1.02673 14.3755 1.02673 14.2506 1.02673 14.1256C1.02621 14.0637 1.02621 14.0017 1.02621 13.9382C1.02517 13.5009 1.02413 13.0631 1.02256 12.6258C1.02048 12.0859 1.01944 11.546 1.01944 11.0062C1.01944 10.7261 1.01892 10.446 1.01788 10.1664C1.01632 9.90664 1.01632 9.64738 1.01684 9.38759C1.01684 9.29336 1.01632 9.19913 1.0158 9.1049C1.01007 8.28755 1.14543 7.72009 1.72278 7.1141C1.93675 6.90273 2.17623 6.75436 2.43393 6.60182C2.53181 6.54299 2.62968 6.48365 2.72703 6.4243C2.77597 6.39462 2.82543 6.36495 2.87593 6.33475C3.0925 6.20304 3.30647 6.06768 3.52096 5.9318C3.60269 5.87974 3.68443 5.8282 3.76617 5.77614C3.84686 5.72512 3.92807 5.67358 4.00877 5.62256C4.16807 5.52156 4.32738 5.42057 4.48721 5.32009C4.50699 5.30707 4.50699 5.30707 4.60903 5.24304C4.94274 5.03219 5.27801 4.82291 5.61276 4.61414C6.01675 4.36217 6.41918 4.10863 6.82005 3.8525C7.27402 3.56304 7.73007 3.2767 8.18664 2.99141C8.54326 2.76911 8.89883 2.54525 9.25389 2.32087C9.65476 2.06733 10.0567 1.8164 10.4596 1.56547C10.8803 1.3036 10.8803 1.3036 11.0672 1.1771C11.3806 0.968332 11.7898 1.00894 12.0782 1.24946ZM18.742 3.64425C18.9325 3.73952 19.0309 3.82022 19.1553 3.99254C19.2417 4.26273 19.2136 4.49545 19.109 4.75731C18.9434 4.9692 18.7258 5.08686 18.4978 5.22586C18.4473 5.25709 18.3963 5.28885 18.3442 5.32113C18.2364 5.38829 18.1287 5.45493 18.0209 5.52156C17.8095 5.65172 17.5987 5.78343 17.3879 5.91566C17.2832 5.98074 17.1791 6.04634 17.0745 6.11141C16.7267 6.3285 16.3805 6.54716 16.0348 6.7679C15.5814 7.05735 15.1253 7.34369 14.6687 7.62846C14.1856 7.92989 13.7046 8.23341 13.2235 8.53796C12.7425 8.84252 12.2609 9.14655 11.7778 9.44746C11.5669 9.57918 11.3561 9.71141 11.1447 9.84365C10.9828 9.94464 10.8204 10.0456 10.658 10.1461C10.5544 10.2107 10.4508 10.2758 10.3472 10.3408C10.2993 10.37 10.2509 10.3997 10.2014 10.4304C9.77033 10.7011 9.77033 10.7011 9.63133 10.9328C9.62768 11.1483 9.65371 11.2581 9.78439 11.4305C10.3518 11.8823 10.9979 12.1322 11.7268 12.1432C11.7809 12.1447 11.8345 12.1458 11.8902 12.1473C12.3406 12.1062 12.6925 11.9396 13.0642 11.6908C13.1512 11.6345 13.2381 11.5778 13.325 11.5216C13.3469 11.507 13.3469 11.507 13.4573 11.4346C13.6608 11.3013 13.867 11.1728 14.0726 11.0436C14.8041 10.5819 15.535 10.1185 16.2602 9.64738C16.7517 9.32876 17.2457 9.01432 17.7387 8.69883C17.9064 8.59159 18.074 8.48434 18.2417 8.3771C19.8613 7.33952 19.8613 7.33952 20.6307 6.85484C20.6526 6.84078 20.6526 6.84078 20.7645 6.7705C20.8463 6.71896 20.9285 6.66742 21.0102 6.61588C21.2476 6.46647 21.4809 6.31289 21.7115 6.15462C21.9416 6.01146 22.1759 6.00885 22.4383 6.03905C22.6705 6.10985 22.7829 6.21709 22.9157 6.42065C23.0568 6.72052 23.0396 7.0256 23.037 7.3515C23.0375 7.42126 23.0375 7.4905 23.038 7.56026C23.0385 7.7508 23.038 7.94135 23.0375 8.13189C23.037 8.33805 23.0375 8.54369 23.038 8.74933C23.0385 9.15228 23.038 9.55523 23.0375 9.95818C23.0364 10.4278 23.037 10.8968 23.037 11.3664C23.0375 12.2041 23.0364 13.0412 23.0354 13.8789C23.0338 14.6915 23.0338 15.5037 23.0344 16.3164C23.0349 17.2014 23.0349 18.0864 23.0338 18.9715C23.0338 19.0657 23.0338 19.1599 23.0338 19.2547C23.0338 19.301 23.0338 19.3473 23.0338 19.3952C23.0333 19.7222 23.0338 20.0491 23.0338 20.3766C23.0338 20.7748 23.0338 21.1736 23.0328 21.5724C23.0323 21.7754 23.0318 21.979 23.0323 22.182C23.0328 22.3684 23.0323 22.5548 23.0312 22.7412C23.0312 22.8401 23.0318 22.939 23.0323 23.0379C23.0292 23.4544 23.001 23.8397 22.6887 24.1499C22.4008 24.4191 22.0598 24.6096 21.724 24.8121C21.5178 24.9387 21.3164 25.0714 21.1138 25.2042C20.5552 25.5686 19.9935 25.9278 19.4312 26.287C19.1496 26.4672 18.8674 26.6473 18.5858 26.8274C18.5311 26.8623 18.477 26.8972 18.4207 26.9331C18.1125 27.1304 17.8054 27.3282 17.4993 27.5271C17.1624 27.7453 16.824 27.9603 16.4846 28.1737C16.192 28.358 15.9005 28.5444 15.6089 28.7313C15.3882 28.8734 15.1669 29.0145 14.9457 29.1556C14.841 29.2227 14.7364 29.2899 14.6318 29.3571C13.464 30.1078 12.4468 30.4795 11.0453 30.1931C10.0686 29.9761 9.11072 29.4846 8.52764 28.648C8.18092 28.1003 8.10595 27.613 8.10491 26.9789C8.10491 26.9456 8.10491 26.9456 8.10334 26.7774C8.10178 26.5931 8.10126 26.4088 8.10074 26.2251C8.0997 26.0257 8.09814 25.8263 8.0971 25.6269C8.09397 25.1912 8.09189 24.7549 8.09033 24.3186C8.08929 24.0458 8.08773 23.773 8.08617 23.5002C8.08096 22.4423 8.07627 21.3845 8.07263 20.3266C8.07107 19.8195 8.06898 19.313 8.0669 18.8064C8.06638 18.7554 8.06638 18.7049 8.06638 18.6528C8.06586 18.5503 8.06534 18.4477 8.06482 18.3457C8.06066 17.3925 8.05753 16.4392 8.05545 15.486C8.05493 15.3892 8.05493 15.2923 8.05441 15.1955C8.05441 15.1476 8.05441 15.0997 8.05441 15.0508C8.05337 14.7155 8.05233 14.3797 8.05076 14.0444C8.0492 13.6347 8.04764 13.225 8.04764 12.8153C8.04764 12.606 8.04712 12.3967 8.04608 12.1874C8.04452 11.9948 8.04452 11.8027 8.04504 11.6106C8.04504 11.5085 8.044 11.4065 8.04295 11.305C8.0466 10.712 8.20174 10.1925 8.59011 9.73536C8.93788 9.39228 9.36894 9.15436 9.78543 8.90499C10.0655 8.73631 10.3414 8.56139 10.6174 8.3849C10.7147 8.32295 10.8121 8.26048 10.9094 8.19853C10.9328 8.18343 10.9328 8.18343 11.0531 8.10638C11.2676 7.96998 11.4826 7.8341 11.6976 7.69874C11.7377 7.67323 11.7783 7.64772 11.8194 7.62117C11.9808 7.51965 12.1417 7.41814 12.3026 7.31662C12.7836 7.0131 13.2646 6.70907 13.7441 6.40347C14.2241 6.09788 14.7046 5.79332 15.1862 5.48981C15.3054 5.41484 15.4241 5.33935 15.5433 5.26386C16.0613 4.9364 16.5804 4.61102 17.1005 4.28668C17.1499 4.25597 17.1994 4.22473 17.2499 4.19297C17.2983 4.16278 17.3467 4.13258 17.3967 4.10187C17.5982 3.97484 17.7981 3.84573 17.998 3.7161C18.2521 3.56356 18.4613 3.58282 18.742 3.64425Z" fill="#FF5B1F"/></svg><span class="logo-text">StudyHub</span></a><button type="button" class="collapse" id="collapse" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
+  <nav aria-label="Dashboard">
+    <p>Study</p><a href="dashboard.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a><a href="courses.html" class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/></svg>Courses</a><a href="quizzes.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Quizzes</a><a href="library.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.5 5l3-1 3 15-3 1z"/></svg>Library</a><a href="studybuddy.html"><svg class="ic3d" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="sbBody" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#FFC9A8"/><stop offset=".45" stop-color="#FF6A2E"/><stop offset="1" stop-color="#B93A0A"/></radialGradient><radialGradient id="sbBall" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFF3C4"/><stop offset="1" stop-color="#F5A524"/></radialGradient></defs><ellipse class="sb-shadow" cx="16" cy="29.2" rx="8" ry="1.6" fill="#000" opacity=".18"/><g class="sb-bob"><path d="M16 7V3.6" stroke="#B93A0A" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="3.2" r="2.2" fill="url(#sbBall)"/><circle cx="16" cy="17.5" r="11.5" fill="url(#sbBody)"/><rect x="7.2" y="12.2" width="17.6" height="10.6" rx="5.3" fill="#2A1209"/><g class="sb-eyes"><ellipse cx="12.4" cy="17" rx="2.1" ry="2.5" fill="#fff"/><ellipse cx="19.6" cy="17" rx="2.1" ry="2.5" fill="#fff"/><circle cx="12.9" cy="16.4" r=".9" fill="#2A1209"/><circle cx="20.1" cy="16.4" r=".9" fill="#2A1209"/></g><path d="M13.4 21c1.5 1.3 3.7 1.3 5.2 0" stroke="#FFB38A" stroke-width="1.3" stroke-linecap="round" fill="none"/><ellipse cx="10.6" cy="9.4" rx="4.2" ry="2.3" fill="#fff" opacity=".4" transform="rotate(-30 10.6 9.4)"/></g><path class="sb-spark" d="M27 6l.9 2.3 2.3.9-2.3.9L27 12.4l-.9-2.3-2.3-.9 2.3-.9z" fill="#FFD24A"/></svg>StudyBuddy</a>
+    <p>Tools</p><a href="cgpa.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1m3 0h1m3 0h0M8 16h1m3 0h1m3 0h0"/></svg>CGPA Calculator</a>
+    <p>Community</p><a href="forum.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>Forum</a><a href="motivation.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Motivation</a>
+  </nav>
+  <div class="side-end">
+    <div class="buddy" id="buddy">
+      <button class="close" id="buddy-x" type="button" aria-label="Dismiss">✕</button>
+      <svg class="art" viewBox="0 0 200 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB48A"/><stop offset="1" stop-color="#FFE3CF"/></linearGradient></defs>
+        <rect width="200" height="104" fill="url(#sky)"/>
+        <path d="M0 80C40 60 75 92 120 76s60-6 80-2v30H0z" fill="#E8793F" opacity=".55"/>
+        <path d="M150 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM46 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>
+      </svg>
+      <svg class="ic3d bm3" viewBox="0 0 32 32" aria-hidden="true"><ellipse class="sb-shadow" cx="16" cy="29.2" rx="8" ry="1.6" fill="#000" opacity=".18"/><g class="sb-bob"><path d="M16 7V3.6" stroke="#B93A0A" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="3.2" r="2.2" fill="url(#sbBall)"/><circle cx="16" cy="17.5" r="11.5" fill="url(#sbBody)"/><rect x="7.2" y="12.2" width="17.6" height="10.6" rx="5.3" fill="#2A1209"/><g class="sb-eyes"><ellipse cx="12.4" cy="17" rx="2.1" ry="2.5" fill="#fff"/><ellipse cx="19.6" cy="17" rx="2.1" ry="2.5" fill="#fff"/><circle cx="12.9" cy="16.4" r=".9" fill="#2A1209"/><circle cx="20.1" cy="16.4" r=".9" fill="#2A1209"/></g><path d="M13.4 21c1.5 1.3 3.7 1.3 5.2 0" stroke="#FFB38A" stroke-width="1.3" stroke-linecap="round" fill="none"/><ellipse cx="10.6" cy="9.4" rx="4.2" ry="2.3" fill="#fff" opacity=".4" transform="rotate(-30 10.6 9.4)"/></g><path class="sb-spark" d="M27 6l.9 2.3 2.3.9-2.3.9L27 12.4l-.9-2.3-2.3-.9 2.3-.9z" fill="#FFD24A"/></svg>
+      <div class="buddy-body">
+        <strong>Meet StudyBuddy AI</strong>
+        <span>Get quick answers, understand tough topics and revise faster.</span>
+        <button type="button">Chat with StudyBuddy</button>
+      </div>
+    </div>
+    <details class="user">
+      <summary><i>G</i><span><b>Guest</b><small>Student</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="pop" role="menu" aria-label="Account menu"><p class="pl">Account</p><button class="pi" type="button" data-pop="set" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></span><span class="px"><b>Settings</b><small>Profile and exam date</small></span></button><button class="pi" type="button" data-pop="notif" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></span><span class="px"><b>Notifications</b><small>Reminders and replies</small></span></button><hr><a class="pi" href="login.html" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="px"><b>Log in</b><small>Pick up your progress</small></span></a><a class="pi" href="signup.html" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0114 0M19 8v6M16 11h6"/></svg></span><span class="px"><b>Create account</b><small>It is free</small></span></a><p class="pf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Your progress is saved on this device</p></div>
+    </details>
+  </div>
+</aside>
+<div class="main">
+  <header>
+    <button class="icon" id="menu" aria-label="Open menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <h1>Course</h1>
+    <button class="icon push" id="theme" aria-label="Switch light or dark mode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/></svg></button>
+    <button class="icon" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></button>
+    <button class="icon" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5l1.2 2.8 3-.6 1.1 2.9 2.9 1.1-.6 3 2.1 1.9-2.1 1.9.6 3-2.9 1.1-1.1 2.9-3-.6-1.2 2.6-1.2-2.6-3 .6-1.1-2.9-2.9-1.1.6-3L2.3 13.6l2.1-1.9-.6-3 2.9-1.1 1.1-2.9 3 .6z"/></svg></button>
+  </header>
+  <main>
+    <a class="cr-back" href="courses.html" id="crBack"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All courses</span></a>
+
+    <div id="vDetails" hidden>
+      <section class="panel"><div class="well cr-hero">
+        <div class="cr-cover" id="dCover"></div>
+        <div class="cr-info">
+          <p class="cr-eye" id="dEye"></p><h2 id="dTitle"></h2><p class="cr-sub" id="dSub"></p>
+          <div class="cr-meta" id="dMeta"></div>
+          <div class="cr-prog" id="dProg" hidden><div class="pbar"><i id="dBar"></i></div><small id="dPct"></small></div>
+          <div class="cr-act"><button type="button" class="btn" id="dGo"></button><button type="button" class="qz-btn" id="dSum" hidden>View summary</button><button type="button" class="cr-ghost" id="dUn" hidden>Unenroll</button></div>
+        </div>
+      </div></section>
+      <div class="cr-cols">
+        <div class="cr-left">
+          <section class="panel"><h2>About this course</h2><div class="well"><p id="dAbout"></p><h3 class="cr-h3">What you will learn</h3><ul class="cr-learn" id="dLearn"></ul></div></section>
+        </div>
+        <section class="panel"><h2>Course outline</h2><div class="well" id="dOutline"></div></section>
+      </div>
+    </div>
+
+    <div id="vLearn" hidden>
+      <div class="ln-top"><div class="ln-ct"><b id="lCourse"></b><small id="lPos"></small></div><div class="ln-pr"><div class="pbar"><i id="lBar"></i></div><span id="lPct"></span></div></div>
+      <div class="ln-grid">
+        <div class="ln-main">
+          <section class="panel"><div class="well ln-player" id="lPlayer"></div></section>
+          <div class="ln-head"><div><p class="cr-eye" id="lTopic"></p><h2 id="lTitle"></h2></div>
+            <button type="button" class="ln-done" id="lDone" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Mark as complete</span></button></div>
+          <div class="ln-nav"><button type="button" class="qz-btn" id="lPrev">← Previous</button><button type="button" class="qz-btn pri" id="lNext">Next lesson →</button></div>
+          <section class="panel"><div class="ln-tabs" role="tablist" aria-label="Lesson content"><button type="button" role="tab" id="tN" aria-selected="true" aria-controls="pN">Topic notes</button><button type="button" role="tab" id="tK" aria-selected="false" aria-controls="pK" tabindex="-1">Key takeaways</button></div>
+            <div class="well ln-body"><div id="pN" role="tabpanel" aria-labelledby="tN"></div><div id="pK" role="tabpanel" aria-labelledby="tK" hidden></div></div></section>
+        </div>
+        <section class="panel ln-out"><h2>Course content <span class="qz-pill" id="lCount"></span></h2><div class="well" id="lOutline"></div></section>
+      </div>
+    </div>
+
+    <div id="vSummary" hidden>
+      <section class="panel"><div class="well sm-hero"><div class="sm-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3"/></svg></div>
+        <p class="cr-eye" id="sEye"></p><h2 id="sTitle">Course complete</h2><p class="sm-p" id="sSub"></p>
+        <div class="sm-stats"><div><b id="sL"></b><small>Lessons</small></div><div><b id="sT"></b><small>Topics</small></div><div><b id="sM"></b><small>Study time</small></div></div>
+        <div class="cr-act sm-act"><a class="btn" href="quizzes.html" id="sQuiz">Test yourself with a quiz</a><a class="qz-btn" href="studybuddy.html">Ask StudyBuddy</a><button type="button" class="qz-btn" id="sRev">Review lessons</button></div></div></section>
+      <h3 class="sm-h">Course summary</h3><div id="sBody"></div>
+    </div>
+
+    <div id="vMissing" hidden><section class="panel"><div class="well"><div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><h3>Course not found</h3><p>This course is not in the catalogue.</p><a class="btn" href="courses.html">Browse courses</a></div></div></section></div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="dNotif" role="dialog" aria-modal="true" aria-labelledby="dnT" aria-hidden="true">
+  <div class="dr-head"><h2 id="dnT">Notifications</h2><button type="button" class="dr-link" id="nRead">Mark all read</button><button type="button" class="x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dr-body" id="nList"></div>
+</div>
+<div class="drawer" id="dSet" role="dialog" aria-modal="true" aria-labelledby="dsT" aria-hidden="true">
+  <div class="dr-head"><h2 id="dsT">Settings</h2><button type="button" class="x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dr-body">
+    <div class="set"><h3>Profile</h3>
+      <div class="sr"><div><b>Display name</b><small>Shown in the sidebar</small></div><input type="text" id="sName" maxlength="30" placeholder="Your name" autocomplete="name"></div>
+      <div class="sr"><div><b>Level</b></div><select id="sLevel"><option>100 Level</option><option>200 Level</option><option>300 Level</option><option>400 Level</option><option>500 Level</option></select></div>
+    </div>
+    <div class="set"><h3>Exams</h3>
+      <div class="sr"><div><b>Exam start date</b><small>Used by the dashboard countdown</small></div><input type="date" id="sExam"></div>
+    </div>
+    <div class="set"><h3>Appearance</h3>
+      <div class="sr"><div><b>Theme</b></div><div class="dseg" role="group" aria-label="Theme"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
+    </div>
+    <div class="set"><h3>Notifications</h3>
+      <label class="sr"><div><b>Exam reminders</b><small>Countdown milestones</small></div><input type="checkbox" class="sw" data-n="exam"></label>
+      <label class="sr"><div><b>Forum replies</b><small>When someone answers in your groups</small></div><input type="checkbox" class="sw" data-n="forum"></label>
+      <label class="sr"><div><b>Daily study reminder</b><small>A nudge to start a focus session</small></div><input type="checkbox" class="sw" data-n="daily"></label>
+      <label class="sr"><div><b>New library materials</b><small>Past questions and notes</small></div><input type="checkbox" class="sw" data-n="lib"></label>
+    </div>
+  </div>
+  <div class="dr-foot"><button type="button" class="danger" id="sReset">Reset my data</button><a href="login.html">Log out</a></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement;
+  try{if(localStorage.getItem('theme')==='dark')root.dataset.theme='dark'}catch(e){}
+  $('theme').onclick=function(){
+    var t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;
+    try{localStorage.setItem('theme',t)}catch(e){}
+  };
+  function menu(o){document.body.classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o)}
+  $('menu').onclick=function(e){e.stopPropagation();menu(true)};
+  document.addEventListener('click',function(e){if(!$('side').contains(e.target))menu(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
+  $('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};
+
+  /* ---- Course content. Add a course by copying one block. Each lesson:
+     video: paste a YouTube link or the 11-character video ID (leave '' to show "Video coming soon"),
+     mins: length in minutes, notes: paragraphs for Topic notes, key: bullets for Key takeaways. ---- */
+  var CONTENT={
+   'MTH 101':{title:'Elementary Mathematics I',about:'An introduction to the calculus you will use throughout your degree. You will work with functions, learn how limits describe behaviour near a point, and use differentiation to measure rates of change.',learn:['Describe functions, their domains and ranges','Evaluate limits and test continuity','Differentiate from first principles','Apply the product, quotient and chain rules'],
+    topics:[
+     {title:'Functions and limits',subs:[
+      {id:'1.1',title:'Functions and their graphs',mins:12,video:'',notes:['A function assigns to every input x in its domain exactly one output f(x) in its range. If a vertical line meets a graph more than once, the graph is not a function.','Common families are polynomial, rational, trigonometric, exponential and logarithmic functions. Learn the shape of each graph, because it helps you spot errors quickly.','Two functions can be composed: (f∘g)(x) = f(g(x)). A function has an inverse only if it is one-to-one, meaning different inputs always give different outputs.'],key:['The domain is the set of allowed inputs and the range is the set of outputs','Use the vertical line test to check a graph','Composition applies one function after another','Only one-to-one functions have inverses']},
+      {id:'1.2',title:'Limits of a function',mins:15,video:'',notes:['The limit of f(x) as x approaches a is L if f(x) gets as close to L as you like when x gets close enough to a. The value of f at a itself does not matter.','Limit laws let you split a limit across sums, products and quotients, as long as the denominator’s limit is not zero.','When direct substitution gives 0/0, simplify first by factorising or rationalising. Remember the standard result: the limit of sin x / x as x approaches 0 is 1.','A two-sided limit exists only when the left-hand and right-hand limits are equal.'],key:['A limit describes behaviour near a point, not at it','0/0 is a signal to simplify, not an answer','sin x / x → 1 as x → 0','Left and right limits must agree']},
+      {id:'1.3',title:'Continuity',mins:10,video:'',notes:['A function is continuous at a if three things hold: f(a) is defined, the limit as x approaches a exists, and the limit equals f(a).','Discontinuities are removable (a single missing point), jump (the left and right limits differ) or infinite (the function blows up).','The Intermediate Value Theorem says a continuous function on [a, b] takes every value between f(a) and f(b).'],key:['Continuity needs three conditions to hold at the point','Know removable, jump and infinite discontinuities','The Intermediate Value Theorem needs continuity on a closed interval']}]},
+     {title:'Differentiation',subs:[
+      {id:'2.1',title:'The derivative from first principles',mins:14,video:'',notes:['The derivative measures the instantaneous rate of change of f, and geometrically it is the slope of the tangent line: f′(x) = lim (h → 0) [f(x + h) − f(x)] / h.','Example: for f(x) = x², [f(x + h) − f(x)] / h = (2xh + h²) / h = 2x + h, so f′(x) = 2x.','If a function is differentiable at a point it is also continuous there, but the reverse is not always true.'],key:['The derivative is the slope of the tangent','Write the difference quotient, simplify, then let h → 0','Differentiable implies continuous']},
+      {id:'2.2',title:'Rules of differentiation',mins:18,video:'',notes:['Power rule: d/dx xⁿ = n·xⁿ⁻¹. Constants come out of the derivative and sums are differentiated term by term. For example d/dx (3x² + 2x) = 6x + 2.','Product rule: (uv)′ = u′v + uv′. Quotient rule: (u/v)′ = (u′v − uv′) / v².','Chain rule: if y = f(g(x)) then dy/dx = f′(g(x)) · g′(x). For example d/dx e²ˣ = 2e²ˣ.'],key:['Power rule: bring down the power, then reduce it by one','Use the product rule when two functions multiply','Use the chain rule for a function inside a function']}]}]},
+   'PHY 101':{title:'General Physics I (Mechanics)',about:'Start from measurement and vectors, then describe motion and explain it with Newton’s laws, work and energy. Mechanics is the base for most later physics and engineering courses.',learn:['Use SI units and dimensional analysis','Add and resolve vectors','Solve problems with the equations of motion','Apply Newton’s laws and the work-energy idea'],
+    topics:[
+     {title:'Units and motion',subs:[
+      {id:'1.1',title:'Units, dimensions and measurement',mins:10,video:'',notes:['The SI system has seven base units. In mechanics the main ones are the metre (length), kilogram (mass) and second (time). Derived units come from combining these, for example the newton is kg·m/s².','Dimensional analysis checks whether an equation makes sense: both sides must have the same dimensions. It cannot find numerical constants, but it quickly exposes mistakes.','Always write the unit with every answer and convert to SI units before you calculate.'],key:['Convert to SI units first','Both sides of an equation must have the same dimensions','The newton is kg·m/s²']},
+      {id:'1.2',title:'Scalars and vectors',mins:14,video:'',notes:['A scalar has magnitude only (mass, speed, time, energy). A vector has magnitude and direction (displacement, velocity, force).','Vectors add head to tail. A vector at angle θ to the x-axis resolves into components Fx = F cos θ and Fy = F sin θ.','The magnitude of a resultant is √(x² + y²) and its direction is tan⁻¹(y / x).'],key:['Velocity is a vector and speed is a scalar','Resolve into x and y components before adding','Resultant magnitude = √(x² + y²)']},
+      {id:'1.3',title:'Motion in a straight line',mins:16,video:'',notes:['For constant acceleration: v = u + at, s = ut + ½at² and v² = u² + 2as, where u is initial velocity, v final velocity, a acceleration, t time and s displacement.','Example: starting from rest with a = 5 m/s² for 4 s gives v = 0 + 5 × 4 = 20 m/s.','Free fall is the same motion with a = g ≈ 9.8 m/s² downwards, ignoring air resistance.'],key:['The three equations only work for constant acceleration','List u, v, a, t, s and pick the equation with your unknown','Near Earth, g ≈ 9.8 m/s²']}]},
+     {title:'Newton’s laws and energy',subs:[
+      {id:'2.1',title:'Newton’s laws of motion',mins:15,video:'',notes:['First law: a body stays at rest or moves at constant velocity unless a resultant force acts on it. Second law: F = ma. Third law: when A pushes on B, B pushes back on A with an equal and opposite force.','The action and reaction forces in the third law act on different bodies, so they never cancel each other.','Draw a free-body diagram first, then apply F = ma along each axis.'],key:['F = ma links force, mass and acceleration','Action and reaction act on different bodies','Start every problem with a free-body diagram']},
+      {id:'2.2',title:'Work, energy and power',mins:14,video:'',notes:['Work is force times distance moved in the direction of the force: W = Fd cos θ, measured in joules. Kinetic energy is ½mv² and gravitational potential energy is mgh.','The work-energy theorem says the net work done on a body equals the change in its kinetic energy.','Power is the rate of doing work, P = W / t, measured in watts (1 W = 1 J/s). Example: 10 N moving a body 5 m does 50 J.'],key:['Work = force × distance in the direction of the force','KE = ½mv² and PE = mgh','Power is work per unit time']}]}]},
+   'BIO 101':{title:'General Biology I',about:'Explore what makes something alive and how cells work. You will study cell structure, how substances cross the membrane, and how cells divide.',learn:['List the characteristics of living things','Compare prokaryotic and eukaryotic cells','Explain diffusion, osmosis and active transport','Describe mitosis and meiosis'],
+    topics:[
+     {title:'The cell',subs:[
+      {id:'1.1',title:'Characteristics of living things',mins:9,video:'',notes:['Living organisms share seven characteristics: movement, respiration, sensitivity, growth, reproduction, excretion and nutrition (often remembered as MRS GREN).','Not every organism shows every characteristic obviously. Plants move by growth, for example, rather than by locomotion.','Viruses are borderline: they reproduce only inside a host cell, so many biologists do not class them as fully living.'],key:['Learn the seven characteristics of life','Plants show movement through growth','Viruses need a host to reproduce']},
+      {id:'1.2',title:'Cell structure',mins:15,video:'',notes:['The cell is the basic unit of life. Prokaryotic cells (bacteria) have no nucleus. Eukaryotic cells (plants, animals, fungi) have a nucleus and membrane-bound organelles.','Key organelles: the nucleus holds DNA, mitochondria release energy by respiration, ribosomes make proteins, the endoplasmic reticulum and Golgi body process and package them, and chloroplasts (plants only) carry out photosynthesis.','Plant cells also have a cellulose cell wall and a large central vacuole.'],key:['Prokaryotes lack a nucleus; eukaryotes have one','Mitochondria are the site of respiration','Only plant cells have chloroplasts and a cell wall']},
+      {id:'1.3',title:'Cell membrane and transport',mins:13,video:'',notes:['The cell membrane is a phospholipid bilayer with proteins embedded in it. It is selectively permeable.','Diffusion is the net movement of particles from a region of high concentration to low concentration. Osmosis is the diffusion of water across a selectively permeable membrane.','Active transport moves substances against a concentration gradient and needs energy from ATP.'],key:['Diffusion moves particles down a concentration gradient','Osmosis is the diffusion of water','Active transport needs ATP']}]},
+     {title:'Cell division',subs:[
+      {id:'2.1',title:'Mitosis and the cell cycle',mins:14,video:'',notes:['The cell cycle has interphase (growth and DNA replication) followed by mitosis and cytokinesis. Mitosis has four stages: prophase, metaphase, anaphase and telophase.','Mitosis produces two genetically identical diploid daughter cells. It is used for growth, repair and, in some organisms, asexual reproduction.'],key:['Mitosis gives two identical daughter cells','Order of stages: prophase, metaphase, anaphase, telophase','DNA is copied during interphase']},
+      {id:'2.2',title:'Meiosis',mins:14,video:'',notes:['Meiosis makes gametes. One diploid cell divides twice to produce four genetically different haploid cells.','Variation comes from crossing over between homologous chromosomes and from independent assortment of chromosomes.','Fertilisation restores the diploid number when two gametes fuse.'],key:['Meiosis gives four different haploid cells','Crossing over creates variation','Fertilisation restores the diploid number']}]}]},
+   'CHE 101':{title:'General Chemistry I',about:'Build the foundations of chemistry: how atoms are put together, how the periodic table is organised, how atoms bond, and how to count particles with the mole.',learn:['Describe the structure of the atom','Write electronic configurations','Explain trends in the periodic table','Use the mole concept in calculations'],
+    topics:[
+     {title:'Atomic structure and the periodic table',subs:[
+      {id:'1.1',title:'Atoms and subatomic particles',mins:11,video:'',notes:['An atom has a nucleus of protons (positive) and neutrons (neutral), with electrons (negative) around it. The atomic number is the number of protons. The mass number is protons plus neutrons.','Isotopes are atoms of the same element with different numbers of neutrons, for example carbon-12 and carbon-14.','In a neutral atom the number of electrons equals the number of protons.'],key:['Atomic number = number of protons','Mass number = protons + neutrons','Isotopes differ in neutrons']},
+      {id:'1.2',title:'Electronic configuration',mins:13,video:'',notes:['Electrons fill energy levels from the lowest upward. In shell notation the first shell holds 2 electrons, the second 8 and the third 8 for the first 20 elements.','In subshell notation, fill in the order 1s, 2s, 2p, 3s, 3p, 4s, 3d. Carbon (6 electrons) is 1s² 2s² 2p².','Elements in the same group have the same number of outer electrons, which is why they react alike.'],key:['Fill the lowest energy level first','Carbon is 1s² 2s² 2p²','Same group means same number of outer electrons']},
+      {id:'1.3',title:'The periodic table',mins:12,video:'',notes:['Elements are arranged by increasing atomic number. Columns are groups and rows are periods. Group 1 is the alkali metals, Group 17 the halogens and Group 18 the noble gases.','Across a period atomic radius generally decreases and electronegativity increases. Down a group atomic radius increases.'],key:['Groups are columns and periods are rows','Group 1 alkali metals, Group 17 halogens, Group 18 noble gases','Atomic radius falls across a period and rises down a group']}]},
+     {title:'Bonding and the mole',subs:[
+      {id:'2.1',title:'Ionic and covalent bonds',mins:14,video:'',notes:['An ionic bond forms when electrons are transferred from a metal to a non-metal, giving oppositely charged ions that attract each other, as in sodium chloride (NaCl).','A covalent bond forms when two non-metal atoms share pairs of electrons, as in water (H₂O) and methane (CH₄).','Ionic compounds usually have high melting points and conduct electricity when molten or dissolved.'],key:['Ionic bonds transfer electrons','Covalent bonds share electrons','Ionic compounds conduct when molten or dissolved']},
+      {id:'2.2',title:'The mole concept',mins:15,video:'',notes:['One mole of a substance contains 6.022 × 10²³ particles (Avogadro’s number). The molar mass in g/mol is the relative formula mass.','Use n = m / M, where n is moles, m is mass in grams and M is molar mass. For water, M = 2(1) + 16 = 18 g/mol, so 36 g is 2 mol.','The number of particles is N = n × 6.022 × 10²³.'],key:['n = m / M','1 mol = 6.022 × 10²³ particles','Water has a molar mass of 18 g/mol']}]}]}
+  };
+  var NAMES={BIO:'Biology',CHE:'Chemistry',MTH:'Mathematics',PHY:'Physics'},SCHOOL={BIO:'School of Life Sciences',CHE:'School of Physical Sciences',MTH:'School of Physical Sciences',PHY:'School of Physical Sciences'};
+  var COLORS={BIO:'#2F5D50',CHE:'#7A2E4D',MTH:'#C2410C',PHY:'#1F3F7A'};
+  function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+  function lw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var IC={ok:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',dn:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',
+    clock:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    list:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    lvl:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'};
+  var code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/\s+/g,' ').trim(),pre=code.slice(0,3);
+  var data=CONTENT[code],valid=/^(BIO|CHE|MTH|PHY) [1-3]0[12]$/.test(code);
+  var enrolled=ls('enrolled',[]),prog=ls('progress',{}),done=prog[code]||{};
+  var lessons=[];if(data)data.topics.forEach(function(t,ti){t.subs.forEach(function(s){lessons.push({t:ti,s:s})})});
+  function isEn(){return enrolled.indexOf(code)>-1}
+  function nDone(){return lessons.filter(function(l){return done[l.s.id]}).length}
+  function sync(){prog[code]=done;lw('progress',prog);var cp=ls('cp',{});cp[code]={done:nDone(),total:lessons.length};lw('cp',cp)}
+  function pct(){return lessons.length?Math.round(nDone()/lessons.length*100):0}
+  function ytId(v){v=(v||'').trim();if(/^[\w-]{11}$/.test(v))return v;var m=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:''}
+  function view(v){['vDetails','vLearn','vSummary','vMissing'].forEach(function(x){$(x).hidden=x!==v});window.scrollTo(0,0)}
+  function titleOf(){return data?data.title:NAMES[pre]+' ('+code+')'}
+  var cur=null,open={};
+
+  /* ---- details ---- */
+  function details(){
+    view('vDetails');document.title=code+' – StudyHub';$('crBack').href='courses.html';$('crBack').lastChild.textContent='All courses';
+    var lvl=code[4]*100,mins=lessons.reduce(function(a,l){return a+l.s.mins},0);
+    $('dCover').style.background='linear-gradient(135deg,'+COLORS[pre]+',#16120E)';$('dCover').innerHTML='<span>'+lvl+' Level</span>'+pre;
+    $('dEye').textContent=code;$('dTitle').textContent=titleOf();$('dSub').textContent=SCHOOL[pre]+' · '+NAMES[pre];
+    $('dMeta').innerHTML=data?'<span>'+IC.list+data.topics.length+' topics</span><span>'+IC.play+lessons.length+' lessons</span><span>'+IC.clock+(mins>=60?Math.floor(mins/60)+' h '+mins%60+' min':mins+' min')+'</span><span>'+IC.lvl+lvl+' Level · 3 units</span>':'<span>'+IC.lvl+lvl+' Level · 3 units</span>';
+    $('dAbout').textContent=data?data.about:'The lessons for this course are being prepared. Enroll now and they will appear here as soon as they are added.';
+    $('dLearn').innerHTML=data?data.learn.map(function(x){return '<li>'+IC.ok+'<span>'+esc(x)+'</span></li>'}).join(''):'<li>'+IC.clock+'<span>Learning outcomes will be added with the lessons</span></li>';
+    $('dOutline').innerHTML=data?data.topics.map(function(t,i){return '<div class="ol-t"><span>Topic '+(i+1)+': '+esc(t.title)+'</span><small>'+t.subs.length+' lessons</small></div>'+t.subs.map(function(s){return '<div class="ol-l"><b>'+s.id+'</b><span>'+esc(s.title)+'</span><small>'+s.mins+' min</small></div>'}).join('')}).join(''):'<div class="empty" style="min-height:160px"><span class="tile">'+IC.list+'</span><h3>Outline coming soon</h3><p>Topics and lessons will show here.</p></div>';
+    var en=isEn(),p=pct();
+    $('dProg').hidden=!(en&&data);$('dBar').style.width=p+'%';$('dPct').textContent=p+'% complete · '+nDone()+' of '+lessons.length+' lessons';
+    var g=$('dGo');g.disabled=false;
+    if(!en){g.textContent='Enroll to start learning'}
+    else if(!data){g.textContent='Lessons coming soon';g.disabled=true}
+    else g.textContent=p===100?'Review course':p>0?'Continue learning':'Start learning';
+    $('dUn').hidden=!en;$('dSum').hidden=!(en&&data&&p===100)}
+  $('dGo').onclick=function(){
+    if(!isEn())return sbConfirm({title:'Enroll in '+code+'?',text:'The course will be added to My courses and you can start learning right away.',ok:'Enroll',icon:'book'}).then(function(y){if(y){enrolled.push(code);lw('enrolled',enrolled);details()}});
+    var next=lessons.find(function(l){return !done[l.s.id]})||lessons[0];learn(next.s.id,true)};
+  $('dUn').onclick=function(){sbConfirm({title:'Unenroll from '+code+'?',text:'The course will leave My courses. Your progress is kept if you enroll again.',ok:'Unenroll',danger:true,icon:'out'}).then(function(y){if(y){enrolled.splice(enrolled.indexOf(code),1);lw('enrolled',enrolled);details()}})};
+
+  /* ---- learning ---- */
+  function learn(id,push){
+    var l=lessons.find(function(x){return x.s.id===id})||lessons[0];cur=l;open[l.t]=true;
+    if(push)history.pushState(null,'','#learn='+l.s.id);
+    view('vLearn');document.title=l.s.id+' '+l.s.title+' – StudyHub';
+    $('crBack').href='?c='+encodeURIComponent(code);$('crBack').lastChild.textContent='Course details';
+    $('lCourse').textContent=code+' · '+data.title;paintLesson();
+    var ls_=ls('cl',{});ls_[code]=l.s.id;lw('cl',ls_)}
+  function paintLesson(){
+    var l=cur,s=l.s,i=lessons.indexOf(l),id=ytId(s.video);
+    $('lPos').textContent='Lesson '+(i+1)+' of '+lessons.length;$('lTopic').textContent='Topic '+(l.t+1)+': '+data.topics[l.t].title;$('lTitle').textContent=s.id+'  '+s.title;
+    $('lPlayer').innerHTML=id?'<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1" title="'+esc(s.id+' '+s.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+      :'<div class="ln-soon"><span class="tile">'+IC.play+'</span><h3>Video coming soon</h3><p>The lecture video for this lesson has not been added yet. You can read the notes below.</p></div>';
+    $('pN').innerHTML=s.notes.map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
+    $('pK').innerHTML='<ul class="kt">'+s.key.map(function(k){return '<li>'+IC.ok+'<span>'+esc(k)+'</span></li>'}).join('')+'</ul>';
+    $('lPrev').disabled=i===0;var last=i===lessons.length-1;$('lNext').textContent=last?'Finish course ✓':'Next lesson →';
+    paintDone();outline()}
+  function paintDone(){var d=!!done[cur.s.id],b=$('lDone');b.setAttribute('aria-pressed',d);b.lastChild.textContent=d?'Completed':'Mark as complete';
+    var p=pct();$('lBar').style.width=p+'%';$('lPct').textContent=p+'%'}
+  function outline(){
+    var win=pct()===100?'<div class="ln-win">'+IC.ok+'<span>You have completed this course. Well done!</span></div>':'';
+    $('lCount').textContent=nDone()+'/'+lessons.length;
+    $('lOutline').innerHTML=win+data.topics.map(function(t,ti){var n=t.subs.filter(function(s){return done[s.id]}).length,o=!!open[ti];
+      return '<button type="button" class="og-h" data-t="'+ti+'" aria-expanded="'+o+'" aria-controls="og'+ti+'"><span>Topic '+(ti+1)+': '+esc(t.title)+'</span><small>'+n+'/'+t.subs.length+'</small>'+IC.dn+'</button>'
+       +'<div class="og-l" id="og'+ti+'"'+(o?'':' hidden')+'>'+t.subs.map(function(s){return '<button type="button" class="ls'+(done[s.id]?' done':'')+'" data-id="'+s.id+'"'+(s.id===cur.s.id?' aria-current="true"':'')+'><i class="ck">'+IC.ok+'</i><b>'+s.id+'</b><span>'+esc(s.title)+'<small>'+s.mins+' min'+(done[s.id]?' · completed':'')+'</small></span></button>'}).join('')+'</div>'}).join('')}
+  $('lOutline').onclick=function(e){var h=e.target.closest('.og-h'),b=e.target.closest('.ls');
+    if(h){open[+h.dataset.t]=h.getAttribute('aria-expanded')!=='true';outline();var n=document.querySelector('.og-h[data-t="'+h.dataset.t+'"]');n&&n.focus()}
+    else if(b){history.pushState(null,'','#learn='+b.dataset.id);learn(b.dataset.id,false);$('lTitle').scrollIntoView({block:'nearest'})}};
+  $('lDone').onclick=function(){var id=cur.s.id;if(done[id])delete done[id];else done[id]=1;sync();paintDone();outline()};
+  $('lPrev').onclick=function(){var i=lessons.indexOf(cur);if(i>0)learn(lessons[i-1].s.id,true)};
+  $('lNext').onclick=function(){var i=lessons.indexOf(cur);if(i<lessons.length-1)learn(lessons[i+1].s.id,true);else{done[cur.s.id]=1;sync();history.pushState(null,'','#summary');summary()}};
+  function tab(k){var n=k==='n';$('tN').setAttribute('aria-selected',n);$('tK').setAttribute('aria-selected',!n);$('tN').tabIndex=n?0:-1;$('tK').tabIndex=n?-1:0;$('pN').hidden=!n;$('pK').hidden=n}
+  $('tN').onclick=function(){tab('n')};$('tK').onclick=function(){tab('k')};
+  document.querySelector('.ln-tabs').addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=$('tN').getAttribute('aria-selected')==='true';tab(n?'k':'n');($(n?'tK':'tN')).focus()}});
+
+  /* ---- course summary ---- */
+  function summary(){
+    view('vSummary');document.title=code+' summary – StudyHub';$('crBack').href='?c='+encodeURIComponent(code);$('crBack').lastChild.textContent='Course details';
+    var mins=lessons.reduce(function(a,l){return a+l.s.mins},0),all=pct()===100;
+    $('sEye').textContent=code+' · '+data.title;$('sTitle').textContent=all?'Course complete':'Course summary';
+    $('sSub').textContent=all?'Well done! You finished every lesson. Here is everything you covered, ready for revision.':'You have completed '+nDone()+' of '+lessons.length+' lessons. Here is a summary of the whole course.';
+    $('sL').textContent=lessons.length;$('sT').textContent=data.topics.length;$('sM').textContent=mins>=60?Math.floor(mins/60)+' h '+mins%60+' m':mins+' min';
+    $('sBody').innerHTML=data.topics.map(function(t,ti){return '<section class="panel"><h2>Topic '+(ti+1)+': '+esc(t.title)+'</h2><div class="well">'+t.subs.map(function(s){return '<div class="sm-l"><div class="sm-lh"><b>'+s.id+'</b><span>'+esc(s.title)+'</span><button type="button" class="sm-go" data-id="'+s.id+'">Open lesson</button></div><ul class="kt">'+s.key.map(function(k){return '<li>'+IC.ok+'<span>'+esc(k)+'</span></li>'}).join('')+'</ul></div>'}).join('')+'</div></section>'}).join('')}
+  $('sBody').onclick=function(e){var b=e.target.closest('.sm-go');if(b){history.pushState(null,'','#learn='+b.dataset.id);learn(b.dataset.id,false)}};
+  $('sRev').onclick=function(){history.pushState(null,'','#learn='+lessons[0].s.id);learn(lessons[0].s.id,false)};
+  $('dSum').onclick=function(){history.pushState(null,'','#summary');summary()};
+
+  /* ---- routing: ?c=CODE shows details, #learn=1.2 shows a lesson ---- */
+  function route(){
+    if(!valid){view('vMissing');return}
+    if(location.hash==='#summary'&&data&&isEn()){summary();return}
+    var m=location.hash.match(/^#learn(?:=([\d.]+))?$/);
+    if(m&&data&&isEn())learn(m[1]||(ls('cl',{})[code])||lessons[0].s.id,false);else details()}
+  window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
+  if(data)sync();route();
+})();
+</script>
+<script>
+/* Sidebar collapse: remembers your choice on every page */
+(function(){
+  var root=document.documentElement,t=document.getElementById('collapse');
+  function set(c){
+    root.classList.toggle('collapsed',c);
+    t.setAttribute('aria-expanded',!c);
+    t.setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar');t.title=c?'Expand sidebar':'Collapse sidebar';
+    [].forEach.call(document.querySelectorAll('#side nav a'),function(a){if(c)a.title=a.textContent.trim();else a.removeAttribute('title')});
+    try{localStorage.setItem('sidebar',c?'collapsed':'open')}catch(e){}
+  }
+  t.onclick=function(e){e.stopPropagation();set(!root.classList.contains('collapsed'))};
+  set(root.classList.contains('collapsed'));
+})();
+</script>
+
+<script>
+/* Shared: notifications + settings side panels, exam date, saved name, StudyBuddy card button */
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement;
+  function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+  function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var DEFAULT_EXAM='2027-02-22';
+  function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2200)}
+
+  /* open / close */
+  var openEl=null,opener=null;
+  function show(d,btn){hide(true);openEl=d;opener=btn;d.classList.add('on');d.setAttribute('aria-hidden','false');$('scrim').classList.add('on');
+    setTimeout(function(){var x=d.querySelector('[data-close]');x&&x.focus()},60)}
+  function hide(quiet){if(!openEl)return;openEl.classList.remove('on');openEl.setAttribute('aria-hidden','true');$('scrim').classList.remove('on');
+    var o=opener;openEl=opener=null;if(!quiet&&o)o.focus()}
+  $('scrim').onclick=function(){hide()};
+  [].forEach.call(document.querySelectorAll('[data-close]'),function(b){b.onclick=function(){hide()}});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape')hide();
+    if(e.key==='Tab'&&openEl){var f=[].filter.call(openEl.querySelectorAll('button,input,select,a[href]'),function(x){return !x.disabled});
+      if(!f.length)return;var a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+  });
+  var bell=document.querySelector('header [aria-label="Notifications"]'),gear=document.querySelector('header [aria-label="Settings"]');
+  bell.id='bell';gear.id='gear';bell.setAttribute('aria-haspopup','dialog');gear.setAttribute('aria-haspopup','dialog');
+  var dot=document.createElement('span');dot.className='dot';dot.id='bdot';dot.hidden=true;bell.append(dot);
+  bell.onclick=function(e){e.stopPropagation();renderN();show($('dNotif'),bell)};
+  gear.onclick=function(e){e.stopPropagation();loadS();show($('dSet'),gear)};
+
+  /* notifications */
+  var ICON={
+    exam:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>',
+    forum:'<path d="M4 5h16v11H9l-5 4z"/>',
+    daily:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    lib:'<path d="M4 5h4v15H4zM10 5h4v15h-4zM16.5 6l3.5-1 3 14-3.5 1z"/>',
+    tip:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/>'};
+  function examDate(){return get('exam-end',DEFAULT_EXAM)}
+  function daysLeft(){var d=new Date(examDate()+(examDate().length<=10?'T09:00:00':''));return Math.max(0,Math.ceil((d-new Date())/864e5))}
+  function seed(){
+    var n=[{id:'n1',k:'exam',t:'Exams are coming up',x:'__EXAM__',a:'Today'},
+      {id:'n2',k:'forum',t:'New reply in MTH 101',x:'Tunde answered your question about limits.',a:'2h ago'},
+      {id:'n3',k:'lib',t:'New past questions added',x:'PHY 101 (2023/2024 session) is now in the Library.',a:'Yesterday'},
+      {id:'n4',k:'daily',t:'Time for a focus session',x:'A 25-minute session today keeps your streak going.',a:'Yesterday'},
+      {id:'n5',k:'tip',t:'Try a quiz with StudyBuddy',x:'Ask StudyBuddy to quiz you on a course you are enrolled in.',a:'2 days ago'},
+      {id:'n6',k:'tip',t:'Welcome to StudyHub',x:'Enroll in your courses to see them on your dashboard.',a:'3 days ago'}];
+    return n.map(function(i){i.read=false;return i});
+  }
+  var notifs;try{notifs=JSON.parse(get('notifs','null'))}catch(e){notifs=null}
+  if(!Array.isArray(notifs)){notifs=seed();put('notifs',JSON.stringify(notifs))}
+  function saveN(){put('notifs',JSON.stringify(notifs))}
+  function allowed(n){return get('nt-'+n.k,'1')==='1'||n.k==='tip'}
+  function badge(){var c=notifs.filter(function(n){return !n.read&&allowed(n)}).length;dot.hidden=!c;dot.textContent=c>9?'9+':c;bell.setAttribute('aria-label',c?'Notifications, '+c+' unread':'Notifications')}
+  function renderN(){
+    var l=$('nList');l.textContent='';var list=notifs.filter(allowed);
+    $('nRead').style.display=list.length?'':'none';
+    if(!list.length){l.innerHTML='<div class="empty"><span class="tile">'+'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg>'+'</span><h3>You are all caught up</h3><p>New notifications will show up here.</p></div>';return}
+    list.forEach(function(n){
+      var b=document.createElement('button');b.type='button';b.className='nt'+(n.read?'':' unread');
+      var x=n.x==='__EXAM__'?(daysLeft()+' days to go until exams start. Make a revision plan with StudyBuddy.'):n.x;
+      b.innerHTML='<span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n.k]+'</svg></span><span><b></b><span></span><small></small></span>';
+      var p=b.querySelectorAll('b,span span,small');p[0].textContent=n.t;p[1].textContent=x;p[2].textContent=n.a;
+      b.onclick=function(){n.read=true;saveN();badge();renderN()};
+      l.append(b);
+    });
+  }
+  $('nRead').onclick=function(){notifs.forEach(function(n){n.read=true});saveN();badge();renderN()};
+  badge();
+
+  /* settings */
+  function applyName(){var n=get('name','');if(!n)return;var b=document.querySelector('.user summary b'),i=document.querySelector('.user summary i');
+    if(b)b.textContent=n;if(i)i.textContent=n.charAt(0).toUpperCase()}
+  applyName();
+  function setTheme(t){root.dataset.theme=t;put('theme',t);[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===t)})}
+  function loadS(){
+    $('sName').value=get('name','');$('sLevel').value=get('level','100 Level');$('sExam').value=examDate().slice(0,10);
+    setTheme(root.dataset.theme==='dark'?'dark':'light');
+    [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.checked=get('nt-'+c.dataset.n,'1')==='1'});
+  }
+  $('sName').oninput=function(){put('name',this.value.trim());if(this.value.trim())applyName()};
+  $('sName').onchange=function(){if(!this.value.trim()){try{localStorage.removeItem('name')}catch(e){}toast('Name cleared. Reload to see Guest again.')}else toast('Saved')};
+  $('sLevel').onchange=function(){put('level',this.value);toast('Saved')};
+  $('sExam').onchange=function(){if(!this.value)return;put('exam-end',this.value);window.EXAM_END=this.value+'T09:00:00+01:00';renderN();toast('Exam date updated')};
+  [].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.onclick=function(){setTheme(b.dataset.th)}});
+  [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.onchange=function(){put('nt-'+c.dataset.n,c.checked?'1':'0');badge();toast(c.checked?'Turned on':'Turned off')}});
+  $('sReset').onclick=function(){
+    };
+  var th=$('theme');if(th)th.addEventListener('click',function(){setTimeout(function(){[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===root.dataset.theme)})},0)});
+
+  /* account popover */
+  var ud=document.querySelector('details.user');
+  if(ud){[].forEach.call(ud.querySelectorAll('[data-pop]'),function(b){b.onclick=function(){ud.open=false;(b.dataset.pop==='set'?gear:bell).click()}});
+    document.addEventListener('click',function(e){if(ud.open&&!ud.contains(e.target))ud.open=false});
+    ud.addEventListener('keydown',function(e){if(e.key==='Escape'&&ud.open){ud.open=false;ud.querySelector('summary').focus();e.stopPropagation()}})}
+  /* StudyBuddy card button */
+  var bb=document.querySelector('.buddy-body button');
+  if(bb)bb.onclick=function(){var t=$('t');if(t&&document.querySelector('.chat')){t.focus();document.querySelector('.chat').scrollIntoView({block:'nearest'})}else location.href='studybuddy.html'};
+})();
+</script>
+<script>
+/* Shared: styled dropdowns that replace the browser's own select menu (the real <select> stays in sync) */
+(function(){
+  var CH='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',OK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var list=null,cur=null;
+  function close(f){if(!list)return;list.remove();list=null;if(cur){cur.t.setAttribute('aria-expanded','false');if(f)cur.t.focus()}cur=null}
+  function open(d){close();cur=d;var s=d.s,t=d.t,l=document.createElement('div');l.className='dd-l';l.setAttribute('role','listbox');l.id='ddl';
+    [].forEach.call(s.options,function(o,i){var b=document.createElement('button');b.type='button';b.className='dd-o'+(o.value===''&&i===0&&s.dataset.ph?' mut':'');b.setAttribute('role','option');
+      b.setAttribute('aria-selected',i===s.selectedIndex);b.dataset.i=i;b.innerHTML='<span></span>'+OK;b.firstChild.textContent=o.textContent;
+      b.onclick=function(){pick(d,i)};l.append(b)});
+    document.body.append(l);list=l;t.setAttribute('aria-expanded','true');
+    var r=t.getBoundingClientRect(),h=Math.min(260,l.scrollHeight),below=innerHeight-r.bottom,up=below<h+16&&r.top>below;
+    l.style.minWidth=Math.max(150,r.width)+'px';l.style.left=Math.min(r.left,innerWidth-l.offsetWidth-8)+'px';
+    l.style.top=up?Math.max(8,r.top-h-6)+'px':(r.bottom+6)+'px';
+    var sel=l.children[s.selectedIndex]||l.children[0];sel&&(sel.classList.add('fo'),sel.scrollIntoView({block:'nearest'}));
+  }
+  function pick(d,i){var s=d.s;s.selectedIndex=i;close(true);sync(d);s.dispatchEvent(new Event('change',{bubbles:true}));s.dispatchEvent(new Event('input',{bubbles:true}))}
+  function sync(d){var s=d.s,o=s.options[s.selectedIndex];d.lab.textContent=o?o.textContent:'';d.t.classList.toggle('ph',!!s.dataset.ph&&s.selectedIndex===0)}
+  function build(s){
+    if(s.closest('.dd')||s.hasAttribute('data-k'))return;
+    var w=document.createElement('div');w.className='dd';s.parentNode.insertBefore(w,s);w.append(s);
+    var t=document.createElement('button');t.type='button';t.className='dd-t';t.setAttribute('aria-haspopup','listbox');t.setAttribute('aria-expanded','false');
+    var lab=document.createElement('span');t.append(lab);t.insertAdjacentHTML('beforeend',CH);
+    var al=s.getAttribute('aria-label');if(al)t.setAttribute('aria-label',al);w.append(t);
+    if(s.options[0]&&s.options[0].value===''&&/^(status|level|all)/i.test(s.options[0].textContent.trim())&&s.id==='status')s.dataset.ph='';
+    var d={s:s,t:t,lab:lab};sync(d);
+    t.onclick=function(e){e.preventDefault();e.stopPropagation();cur===d&&list?close(true):open(d)};
+    t.onkeydown=function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open(d)}};
+    s.addEventListener('change',function(){sync(d)});
+    var desc=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+    Object.defineProperty(s,'value',{get:function(){return desc.get.call(s)},set:function(v){desc.set.call(s,v);sync(d)}});
+  }
+  document.addEventListener('keydown',function(e){
+    if(!list)return;var os=[].slice.call(list.children),i=os.findIndex(function(o){return o.classList.contains('fo')});
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var n=Math.max(0,Math.min(os.length-1,i+(e.key==='ArrowDown'?1:-1)));os.forEach(function(o){o.classList.remove('fo')});os[n].classList.add('fo');os[n].scrollIntoView({block:'nearest'})}
+    else if(e.key==='Enter'||e.key===' '){if(i>-1){e.preventDefault();os[i].click()}}
+    else if(e.key==='Tab')close();
+    else if(e.key.length===1){var k=e.key.toLowerCase(),m=os.find(function(o,j){return j>i&&o.textContent.trim().toLowerCase().indexOf(k)===0})||os.find(function(o){return o.textContent.trim().toLowerCase().indexOf(k)===0});
+      if(m){os.forEach(function(o){o.classList.remove('fo')});m.classList.add('fo');m.scrollIntoView({block:'nearest'})}}
+  },true);
+  document.addEventListener('click',function(e){if(list&&!list.contains(e.target))close()});
+  addEventListener('resize',function(){close()});document.addEventListener('scroll',function(e){if(list&&!list.contains(e.target))close()},true);
+  [].forEach.call(document.querySelectorAll('select'),build);
+})();
+</script>
+<script>
+/* Shared: confirmation dialog. sbConfirm({title,text,ok,cancel,danger,icon}) returns a Promise that resolves true or false. */
+(function(){
+  var ICONS={warn:'<path d="M12 4l9 16H3zM12 10v4M12 17v.5"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',join:'<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0114 0M19 8v6M16 11h6"/>',book:'<path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/>'};
+  var box,res,last;
+  function make(){box=document.createElement('div');box.className='cf';box.hidden=true;
+    box.innerHTML='<div class="cf-box" role="alertdialog" aria-modal="true" aria-labelledby="cfT" aria-describedby="cfP"><div class="cf-ic"></div><h3 id="cfT"></h3><p id="cfP"></p><div class="cf-row"><button type="button" class="cf-no"></button><button type="button" class="cf-ok"></button></div></div>';
+    document.body.append(box);
+    box.querySelector('.cf-no').onclick=function(){done(false)};box.querySelector('.cf-ok').onclick=function(){done(true)};
+    box.addEventListener('mousedown',function(e){if(e.target===box)done(false)});
+    box.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}
+      if(e.key==='Tab'){var b=[box.querySelector('.cf-no'),box.querySelector('.cf-ok')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+2)%2].focus()}},true)}
+  function done(v){if(!res)return;var r=res;res=null;box.hidden=true;if(last&&last.focus&&document.contains(last))last.focus();r(v)}
+  window.sbConfirm=function(o){
+    if(!box)make();if(res)done(false);last=document.activeElement;
+    box.classList.toggle('danger',!!o.danger);
+    box.querySelector('.cf-ic').innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[o.icon]||ICONS.warn)+'</svg>';
+    box.querySelector('h3').textContent=o.title;box.querySelector('p').textContent=o.text||'';
+    box.querySelector('.cf-no').textContent=o.cancel||'Cancel';box.querySelector('.cf-ok').textContent=o.ok||'Confirm';
+    box.hidden=false;box.querySelector('.cf-no').focus();
+    return new Promise(function(ok){res=ok})};
+  /* log out */
+  var lo=document.querySelector('.dr-foot a[href="login.html"]');
+  if(lo)lo.addEventListener('click',function(e){e.preventDefault();sbConfirm({title:'Log out?',text:'You will need to log in again to see your account. Your progress on this device is kept.',ok:'Log out',icon:'out'}).then(function(y){if(y)location.href='login.html'})});
+  /* reset data */
+  var rs=document.getElementById('sReset');
+  if(rs)rs.onclick=function(){sbConfirm({title:'Reset all your data?',text:'This clears your enrolled courses, progress, chats, goals, CGPA and settings on this device. It cannot be undone.',ok:'Reset data',danger:true,icon:'trash'}).then(function(y){if(y){try{localStorage.clear()}catch(e){}location.reload()}})};
+})();
+</script>
+</body>
+</html>

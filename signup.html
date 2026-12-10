@@ -40,7 +40,7 @@ select:disabled{opacity:.5;cursor:not-allowed}
 <p class="sub">Free to start. No credit card required</p>
 <form id="form">
 <span class="chip" id="chip">Step 1 of 2 · Account details</span>
-<fieldset id="s1"><label>Full name<span class="field"><input id="" type="text" placeholder="Alex Johnson" autocomplete="name" required></span></label><label>Email<span class="field"><input id="" type="email" placeholder="you@example.com" autocomplete="email" required></span></label><label>Password<span class="field"><input class="pw" id="p1" type="password" placeholder="Min. 8 characters" autocomplete="new-password" required minlength="8"><button class="show" type="button" data-for="p1" aria-label="Show or hide password">Show</button></span></label><label>Confirm password<span class="field"><input class="pw" id="p2" type="password" placeholder="••••••••" autocomplete="new-password" required ><button class="show" type="button" data-for="p2" aria-label="Show or hide confirm password">Show</button></span></label></fieldset>
+<fieldset id="s1"><label>Full name<span class="field"><input id="name" type="text" placeholder="Alex Johnson" autocomplete="name" required></span></label><label>Email<span class="field"><input id="email" type="email" placeholder="you@example.com" autocomplete="email" required></span></label><label>Password<span class="field"><input class="pw" id="p1" type="password" placeholder="Min. 8 characters" autocomplete="new-password" required minlength="8"><button class="show" type="button" data-for="p1" aria-label="Show or hide password">Show</button></span></label><label>Confirm password<span class="field"><input class="pw" id="p2" type="password" placeholder="••••••••" autocomplete="new-password" required ><button class="show" type="button" data-for="p2" aria-label="Show or hide confirm password">Show</button></span></label></fieldset>
 <fieldset id="s2" hidden disabled><label>Faculty<span class="field"><select id="faculty" required><option value="">Select your faculty</option></select></span></label><label>Department<span class="field"><select id="department" required disabled><option value="">Select your department</option></select></span></label><label>Level<span class="field"><select id="level" required disabled><option value="">Select your level</option></select></span></label><p style="margin-bottom:14px"><a href="#" id="back">← Back</a></p></fieldset>
 <button class="btn" id="next" type="submit">Continue</button>
 <p id="msg" role="status"></p>
@@ -50,16 +50,37 @@ select:disabled{opacity:.5;cursor:not-allowed}
 <p class="fine">By creating an account you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
 <p class="swap">Already have an account? <a href="login.html">Sign in</a></p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 document.querySelectorAll('.show').forEach(function(b){b.onclick=function(){
   var i=$(b.dataset.for),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';
 }});
-/* Front end only: nothing is sent or saved. Real authentication call goes here, before the redirect. */
-function signup(){
-  window.location.replace("dashboard.html");
+/* Shown after Supabase accepts the sign-up */
+function done(title,text,href,label){var m=document.querySelector('main');
+  [].slice.call(m.children,1).forEach(function(e){e.remove()});
+  m.insertAdjacentHTML('beforeend','<h1 tabindex="-1"></h1><p class="sub"></p><a class="btn"></a>');
+  var h=m.querySelector('h1'),l=m.querySelector('a.btn');
+  h.textContent=title;m.querySelector('.sub').textContent=text;l.href=href;l.textContent=label;h.focus()}
+/* Create the account. The extra details go into the profiles table (see supabase-setup.sql). */
+function createAccount(){
+  var m=$('msg'),b=$('next');
+  if(!window.db){m.textContent='Could not reach the server. Check your internet and reload.';return}
+  var name=$('name').value.trim(),level=$('level').value;
+  b.disabled=true;b.textContent='Creating account…';m.textContent='';
+  function fail(t){b.disabled=false;b.textContent='Create account';m.textContent=t}
+  db.auth.signUp({email:$('email').value.trim(),password:$('p1').value,
+    options:{data:{full_name:name,faculty:$('faculty').value,department:$('department').value,level:level}}
+  }).then(function(r){
+    if(r.error)return fail(r.error.message);
+    /* no session means Supabase wants the email confirmed first */
+    if(!r.data.session)return done('Check your email','If this address is new, we sent it a confirmation link. Open it, then log in.','login.html','Go to log in');
+    try{localStorage.setItem('name',name.slice(0,30));localStorage.setItem('level',level)}catch(e){}
+    window.location.replace('dashboard.html');
+  }).catch(function(){fail('Something went wrong. Please try again.')});
 }
-$('google').onclick=signup;
+$('google').onclick=function(){$('msg').textContent='Google sign-up is not set up yet. Please use your email.'};
 var step=1;
 function go(n){step=n;[1,2].forEach(function(k){$('s'+k).hidden=$('s'+k).disabled=k!==n});
   $('chip').textContent='Step '+n+' of 2 · '+(n===1?'Account details':'Your studies');
@@ -74,16 +95,7 @@ $('next').onclick=function(){
     $('msg').textContent=bad.id==='p2'&&bad.value?'Passwords do not match.':bad.id==='p1'&&bad.value?'Password needs at least 8 characters.':'Please check: '+name+'.';}
 };
 $('back').onclick=function(e){e.preventDefault();go(1)};
-$('form').onsubmit=function(e){
-  e.preventDefault();
-  if(step===1){go(2);return;}
-  var bad=[].filter.call($('s'+step).querySelectorAll('input,select'),function(i){return !i.checkValidity()})[0];
-  if(bad){var name=bad.closest('label').firstChild.textContent;
-    $('msg').textContent=bad.id==='p2'&&bad.value?'Passwords do not match.':bad.id==='p1'&&bad.value?'Password needs at least 8 characters.':'Please check: '+name+'.';
-    return;}
-  $('msg').textContent='';
-  signup();
-};
+$('form').onsubmit=function(e){e.preventDefault();step===1?go(2):createAccount()};
 /* Step 2: Faculty > Department > Level */
 var DATA={
   "Agriculture and Agricultural Technology": [
