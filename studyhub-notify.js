@@ -49,11 +49,37 @@
       });
     }).catch(function(){if(state==='loading')state='error'}).then(function(){badge();if(list.closest('.on'))render()});
   }
+  /* the on/off switches are saved on the student's account, so every device matches */
+  var KEYS=['exam','forum','daily','lib'],touched=false,saving=Promise.resolve();
+  function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function owner(){try{return localStorage.getItem('nt-owner')}catch(e){return null}}
+  function paintSwitches(){[].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.checked=on(c.dataset.n)})}
+  function say(text){
+    var t=document.getElementById('toast');if(!t)return;
+    t.textContent=text;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},3000);
+  }
+  function savePrefs(){
+    var prefs={};KEYS.forEach(function(k){prefs[k]=on(k)});
+    saving=saving.then(function(){return db.auth.updateUser({data:{notif_prefs:prefs}})})
+      .then(function(r){if(r.error)throw r.error})
+      .catch(function(){say('Could not save to your account. Check your internet.')});
+  }
+  function loadPrefs(){
+    db.auth.getUser().then(function(r){
+      var user=r.data&&r.data.user;if(!user||touched)return;
+      var saved=(user.user_metadata||{}).notif_prefs,last=owner();
+      put('nt-owner',user.id);
+      /* nothing saved yet: keep this device's choices, unless they belong to another student */
+      if(!saved&&(!last||last===user.id))return savePrefs();
+      KEYS.forEach(function(k){put('nt-'+k,saved&&saved[k]===false?'0':'1')});
+      paintSwitches();badge();if(list.closest('.on'))render();
+    }).catch(function(){});
+  }
   /* keep the page's own open/close behaviour, then show the real list */
   bell.onclick=function(e){open.call(this,e);render();load()};
   all.onclick=function(){mark(shown())};
-  [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.addEventListener('change',function(){setTimeout(badge)})});
+  [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.addEventListener('change',function(){touched=true;put('nt-'+c.dataset.n,c.checked?'1':'0');badge();savePrefs()})});
   try{localStorage.removeItem('notifs')}catch(e){}
-  badge();load();
+  badge();load();loadPrefs();
   setInterval(function(){if(!document.hidden)load()},60000);
 })();
