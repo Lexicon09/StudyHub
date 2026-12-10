@@ -355,16 +355,10 @@ nav a:hover .sb-bob{animation-duration:.9s}
   $('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};
 
   /* ---- Courses: replace this sample list with your real data ---- */
-  var LS='School of Life Sciences',PS='School of Physical Sciences',C=[];
-  [['BIO',LS,'Biology',['101','102','201','202','301','302'],[10,12,8,6,5,4]],
-   ['CHE',PS,'Chemistry',['101','102','201','202','301','302'],[13,14,7,0,6,3]],
-   ['MTH',PS,'Mathematics',['101','102','201','202','301','302'],[11,9,10,8,7,5]],
-   ['PHY',PS,'Physics',['101','102','201','202','301','302'],[12,10,9,7,6,4]]
-  ].forEach(function(g){g[3].forEach(function(n,i){C.push({code:g[0]+' '+n,school:g[1],dept:g[2],level:n[0]*100,topics:g[4][i]})})});
-  var COLORS={BIO:'#2F5D50',CHE:'#7A2E4D',MTH:'#C2410C',PHY:'#1F3F7A'};
+  var C=[],COLORS={};
   var ICO={book:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/></svg>',search:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'};
   /* lessons available per course: update when you add a course to course.html */
-  var LESSONS={'MTH 101':5,'PHY 101':5,'BIO 101':5,'CHE 101':5};
+  var LESSONS={};
   var enrolled=[],cp={},view='all',page=1,PER=8;
   function pct(c){var p=cp[c];return p&&p.total?Math.round(p.done/p.total*100):0}
   function draw(){
@@ -406,7 +400,9 @@ nav a:hover .sb-bob{animation-duration:.9s}
     if(b.classList.contains('un'))sbConfirm({title:'Unenroll from '+code+'?',text:'The course will leave My courses and you will leave its course group. Your progress is kept if you enroll again.',ok:'Unenroll',danger:true,icon:'out'}).then(function(y){if(y)SH.unenroll(code).then(draw)});
     else sbConfirm({title:'Enroll in '+code+'?',text:'The course will be added to My courses and you can start learning right away.',ok:'Enroll',icon:'book'}).then(function(y){if(y)SH.enroll(code).then(draw)});
   };
-  SH.ready.then(function(d){enrolled=d.enrolled;cp=d.cp;draw()});
+  SH.ready.then(function(d){enrolled=d.enrolled;cp=d.cp;COLORS=d.colors;
+    C=d.catalog.map(function(c){return{code:c.code,school:c.school,dept:c.dept,level:c.level,topics:c.topics}});
+    d.catalog.forEach(function(c){if(c.lessons)LESSONS[c.code]=c.lessons});draw()});
 })();
 </script>
 <script>

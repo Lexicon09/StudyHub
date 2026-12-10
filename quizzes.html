@@ -458,66 +458,9 @@ nav a:hover .sb-bob{animation-duration:.9s}
   document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
   $('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};
 
-  /* ---- Question bank: SAMPLE questions. Replace with your lecturers' questions.
-     Key by a course code ('MTH 101') to give one course its own bank, or by prefix ('MTH') for every course in that subject.
-     Each question: q = text, o = four options, a = index of the correct option, e = explanation shown in the review. ---- */
-  var BANK={
-   MTH:[
-    {q:'What is the derivative of x³ with respect to x?',o:['3x²','x²','3x','x⁴/4'],a:0,e:'Power rule: d/dx xⁿ = n·xⁿ⁻¹, so d/dx x³ = 3x².'},
-    {q:'Evaluate ∫ 2x dx.',o:['x² + C','2x² + C','2 + C','x + C'],a:0,e:'∫ 2x dx = 2 · x²/2 + C = x² + C.'},
-    {q:'Solve x² − 5x + 6 = 0.',o:['x = 2 or x = 3','x = −2 or x = −3','x = 1 or x = 6','x = −1 or x = 6'],a:0,e:'x² − 5x + 6 = (x − 2)(x − 3), so x = 2 or x = 3.'},
-    {q:'What is the limit of sin x / x as x approaches 0?',o:['1','0','∞','Does not exist'],a:0,e:'This is a standard limit: sin x / x → 1 as x → 0.'},
-    {q:'What is the sum of the first 10 natural numbers?',o:['55','50','45','100'],a:0,e:'n(n + 1)/2 with n = 10 gives 10 × 11 / 2 = 55.'},
-    {q:'What is log₁₀ 1000?',o:['3','2','10','100'],a:0,e:'10³ = 1000, so log₁₀ 1000 = 3.'},
-    {q:'What is the gradient of the line through (1, 2) and (3, 6)?',o:['2','4','1/2','3'],a:0,e:'Gradient = (6 − 2) / (3 − 1) = 4 / 2 = 2.'},
-    {q:'What is d/dx of sin x?',o:['cos x','−cos x','−sin x','tan x'],a:0,e:'The derivative of sin x is cos x.'},
-    {q:'What is the determinant of the matrix [[2, 1], [3, 4]]?',o:['5','11','−5','8'],a:0,e:'det = (2 × 4) − (1 × 3) = 8 − 3 = 5.'},
-    {q:'What is the value of i², where i is the imaginary unit?',o:['−1','1','i','0'],a:0,e:'By definition i = √−1, so i² = −1.'},
-    {q:'What is d/dx of e²ˣ?',o:['2e²ˣ','e²ˣ','2xe²ˣ','e²'],a:0,e:'Chain rule: d/dx e²ˣ = e²ˣ · 2 = 2e²ˣ.'},
-    {q:'Evaluate ∫ cos x dx.',o:['sin x + C','−sin x + C','cos x + C','−cos x + C'],a:0,e:'The derivative of sin x is cos x, so ∫ cos x dx = sin x + C.'}],
-   PHY:[
-    {q:'What is the SI unit of force?',o:['Newton','Joule','Watt','Pascal'],a:0,e:'Force is measured in newtons (N), where 1 N = 1 kg·m/s².'},
-    {q:'A body starts from rest and accelerates at 5 m/s² for 4 s. What is its final velocity?',o:['20 m/s','9 m/s','1.25 m/s','80 m/s'],a:0,e:'v = u + at = 0 + 5 × 4 = 20 m/s.'},
-    {q:'What is the approximate acceleration due to gravity on Earth?',o:['9.8 m/s²','98 m/s²','0.98 m/s²','3 × 10⁸ m/s²'],a:0,e:'Near the Earth’s surface g is about 9.8 m/s².'},
-    {q:'A current of 2 A flows through a 6 Ω resistor. What is the voltage across it?',o:['12 V','3 V','8 V','4 V'],a:0,e:'Ohm’s law: V = IR = 2 × 6 = 12 V.'},
-    {q:'What is the kinetic energy of a 2 kg mass moving at 3 m/s?',o:['9 J','6 J','18 J','12 J'],a:0,e:'KE = ½mv² = ½ × 2 × 3² = 9 J.'},
-    {q:'What is the approximate speed of light in a vacuum?',o:['3 × 10⁸ m/s','3 × 10⁶ m/s','3 × 10⁵ m/s','3 × 10¹⁰ m/s'],a:0,e:'The speed of light is about 3 × 10⁸ m/s.'},
-    {q:'What is the SI unit of power?',o:['Watt','Joule','Newton','Volt'],a:0,e:'Power is measured in watts (W), where 1 W = 1 J/s.'},
-    {q:'What is the momentum of a 5 kg object moving at 4 m/s?',o:['20 kg·m/s','9 kg·m/s','1.25 kg·m/s','40 kg·m/s'],a:0,e:'Momentum p = mv = 5 × 4 = 20 kg·m/s.'},
-    {q:'Which of these is a vector quantity?',o:['Velocity','Speed','Mass','Temperature'],a:0,e:'Velocity has both magnitude and direction. Speed, mass and temperature are scalars.'},
-    {q:'A wave has a period of 0.5 s. What is its frequency?',o:['2 Hz','0.5 Hz','5 Hz','0.2 Hz'],a:0,e:'f = 1 / T = 1 / 0.5 = 2 Hz.'},
-    {q:'How much work is done by a 10 N force moving an object 5 m in its own direction?',o:['50 J','2 J','15 J','0.5 J'],a:0,e:'Work = force × distance = 10 × 5 = 50 J.'},
-    {q:'Newton’s third law says that:',o:['Every action has an equal and opposite reaction','Force equals mass times acceleration','A body stays at rest unless a force acts on it','Energy cannot be created or destroyed'],a:0,e:'For every action force there is an equal force in the opposite direction.'}],
-   CHE:[
-    {q:'What is the atomic number of carbon?',o:['6','12','8','14'],a:0,e:'Carbon has 6 protons, so its atomic number is 6.'},
-    {q:'What is the pH of pure water at 25 °C?',o:['7','1','14','0'],a:0,e:'Pure water is neutral, with a pH of 7 at 25 °C.'},
-    {q:'What is the chemical formula of common table salt?',o:['NaCl','KCl','NaOH','CaCl₂'],a:0,e:'Table salt is sodium chloride, NaCl.'},
-    {q:'What is Avogadro’s number, approximately?',o:['6.022 × 10²³','6.022 × 10²⁰','3.0 × 10⁸','9.8 × 10²³'],a:0,e:'One mole contains about 6.022 × 10²³ particles.'},
-    {q:'Which of these is a noble gas?',o:['Neon','Nitrogen','Oxygen','Chlorine'],a:0,e:'Neon is in Group 18, the noble gases.'},
-    {q:'An ionic bond is formed by:',o:['Transfer of electrons','Sharing of electrons','Sharing of protons','Overlap of nuclei'],a:0,e:'In ionic bonding one atom transfers electrons to another, producing oppositely charged ions.'},
-    {q:'The mass number of an atom is the number of:',o:['Protons plus neutrons','Protons only','Neutrons plus electrons','Electrons only'],a:0,e:'Mass number = protons + neutrons.'},
-    {q:'Which alkane has two carbon atoms?',o:['Ethane','Methane','Propane','Butane'],a:0,e:'Ethane is C₂H₆.'},
-    {q:'Group 1 elements are known as:',o:['Alkali metals','Halogens','Noble gases','Alkaline earth metals'],a:0,e:'Lithium, sodium, potassium and the rest of Group 1 are the alkali metals.'},
-    {q:'In chemistry, oxidation is:',o:['Loss of electrons','Gain of electrons','Gain of protons','Loss of neutrons'],a:0,e:'Remember OIL RIG: Oxidation Is Loss, Reduction Is Gain of electrons.'},
-    {q:'What is the approximate molar mass of water (H₂O)?',o:['18 g/mol','16 g/mol','10 g/mol','20 g/mol'],a:0,e:'2 × 1 (hydrogen) + 16 (oxygen) = 18 g/mol.'},
-    {q:'Which gas is produced when zinc reacts with dilute hydrochloric acid?',o:['Hydrogen','Oxygen','Carbon dioxide','Chlorine'],a:0,e:'Zn + 2HCl → ZnCl₂ + H₂.'}],
-   BIO:[
-    {q:'Which organelle is known as the powerhouse of the cell?',o:['Mitochondrion','Nucleus','Ribosome','Golgi body'],a:0,e:'Mitochondria produce most of the cell’s ATP through respiration.'},
-    {q:'What process do plants use to make food from light?',o:['Photosynthesis','Respiration','Transpiration','Fermentation'],a:0,e:'Photosynthesis converts light, water and carbon dioxide into glucose and oxygen.'},
-    {q:'What does DNA stand for?',o:['Deoxyribonucleic acid','Diribonucleic acid','Deoxyribose nucleic amine','Dinitrogen acid'],a:0,e:'DNA is deoxyribonucleic acid, which carries genetic information.'},
-    {q:'What is the basic unit of life?',o:['The cell','The tissue','The organ','The atom'],a:0,e:'All living organisms are made of one or more cells.'},
-    {q:'Which organelle contains chlorophyll?',o:['Chloroplast','Mitochondrion','Vacuole','Lysosome'],a:0,e:'Chlorophyll is found in chloroplasts, where photosynthesis takes place.'},
-    {q:'Which blood cells carry oxygen around the body?',o:['Red blood cells','White blood cells','Platelets','Plasma cells'],a:0,e:'Red blood cells contain haemoglobin, which binds oxygen.'},
-    {q:'The study of heredity is called:',o:['Genetics','Ecology','Taxonomy','Physiology'],a:0,e:'Genetics is the study of genes and heredity.'},
-    {q:'Mitosis produces:',o:['Two identical daughter cells','Four different cells','One larger cell','Two cells with half the chromosomes'],a:0,e:'Mitosis results in two genetically identical diploid daughter cells.'},
-    {q:'Enzymes are best described as:',o:['Biological catalysts','Storage molecules','Genetic material','Cell membranes'],a:0,e:'Enzymes are proteins that speed up chemical reactions without being used up.'},
-    {q:'Mushrooms belong to which kingdom?',o:['Fungi','Plantae','Animalia','Protista'],a:0,e:'Mushrooms are fungi.'},
-    {q:'Diffusion is the movement of particles from:',o:['High to low concentration','Low to high concentration','Cold to hot regions','Inside to outside only'],a:0,e:'Particles move down their concentration gradient during diffusion.'},
-    {q:'In DNA, adenine pairs with:',o:['Thymine','Cytosine','Guanine','Uracil'],a:0,e:'Adenine pairs with thymine, and guanine pairs with cytosine.'}]
-  };
+  var BANK={};
   /* ---- CBT engine ---- */
-  var NAMES={BIO:'Biology',CHE:'Chemistry',MTH:'Mathematics',PHY:'Physics'};
-  var CODES=[];['BIO','CHE','MTH','PHY'].forEach(function(p){['101','102','201','202','301','302'].forEach(function(n){CODES.push(p+' '+n)})});
+  var NAMES={},CODES=[];
   function pool(code){return BANK[code]||BANK[code.slice(0,3)]||[]}
   function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
   function lw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -541,7 +484,7 @@ nav a:hover .sb-bob{animation-duration:.9s}
     v.forEach(function(x){h+='<option value="'+x+'">'+x+' questions</option>'});h+='<option value="'+n+'">All '+n+' questions</option>';
     s.innerHTML=h;s.value=String(Math.min(10,n));if(s.value!==String(Math.min(10,n)))s.selectedIndex=s.options.length-1;
     if(window.ddBuild)s.dispatchEvent(new Event('change'));else s.dispatchEvent(new Event('change'));
-    $('qNote').textContent='Sample questions for practice. Your lecturers’ real question bank can replace them.'}
+    $('qNote').textContent='Questions are picked at random from the course question bank.'}
   function hist(){var h=SH.data.results,b=$('qHist');
     if(!h.length){b.innerHTML='<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg></span><h3>No tests taken yet</h3><p>Your scores will show up here after your first test.</p></div>';return}
     b.innerHTML=h.slice(0,6).map(function(x,i){var cls=x.pct>=60?'good':x.pct<40?'low':'';
@@ -639,9 +582,18 @@ nav a:hover .sb-bob{animation-duration:.9s}
     $('rvList').innerHTML=h||'<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><h3>Nothing to show here</h3><p>No questions match this filter.</p></div>'}
 
   /* resume a test that was running when the page closed */
-  SH.ready.then(function(d){enrolled=d.enrolled;setup();hist();
+  /* questions come from the quiz_questions table */
+  function loadBank(d){
+    var q=window.db?db.from('quiz_questions').select('course_code,question,options,answer,explanation').order('position'):Promise.resolve({data:[]});
+    return q.then(function(r){
+      if(r.error)alert('Could not load the quiz questions. Check your internet and reload.');
+      (r.data||[]).forEach(function(x){(BANK[x.course_code]=BANK[x.course_code]||[]).push({q:x.question,o:x.options,a:x.answer,e:x.explanation})});
+      CODES=d.catalog.map(function(c){return c.code}).filter(function(c){return pool(c).length});
+    });
+  }
+  SH.ready.then(function(d){enrolled=d.enrolled;NAMES=d.names;return loadBank(d)}).then(function(){setup();hist();
   (function(){var r=ls('cbt-run',null);
-    if(r&&r.qs&&pool(r.code).length){run=r;if(Date.now()>=run.end)finish(true);else openExam()}})();
+    if(r&&r.qs&&pool(r.code).length&&r.qs.every(function(q){return pool(r.code)[q.i]})){run=r;if(Date.now()>=run.end)finish(true);else openExam()}})();
   });
 })();
 </script>

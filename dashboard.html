@@ -337,7 +337,7 @@ var EXAM_END=(function(){var d='2027-02-22';try{d=localStorage.getItem('exam-end
   /* My courses: shows what you enrolled in on the Courses page */
   var NAMES={BIO:'Biology',CHE:'Chemistry',MTH:'Mathematics',PHY:'Physics'},en=[];
   SH.ready.then(function(data){
-  en=data.enrolled;
+  NAMES=data.names;en=data.enrolled;
   $('st-courses').textContent=en.length;
   var box=$('my-courses');
   if(!en.length){

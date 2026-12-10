@@ -846,7 +846,7 @@ nav a:hover .sb-bob{animation-duration:.9s}
       });
   };
   SH.ready.then(function(d){
-    joined=d.groups;enrolled=d.enrolled;
+    joined=d.groups;enrolled=d.enrolled;NAMES=d.names;COLORS=d.colors;codes=d.catalog.map(function(c){return c.code});
     var asked=params.get('c'),valid=codes.indexOf(asked)>-1;
     cur=valid?asked:joined[0]||enrolled[0]||'MTH 101';
     if(valid)$('forum').classList.add('chatting');

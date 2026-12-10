@@ -16,7 +16,7 @@
   });
   function check(r){if(r.error)throw r.error;return r.data}
 
-  var data={enrolled:[],groups:[],progress:{},cp:{},cgpaRows:null,cgpa:null,goals:[],results:[],chats:[],loaded:false};
+  var data={enrolled:[],groups:[],progress:{},cp:{},cgpaRows:null,cgpa:null,goals:[],results:[],chats:[],catalog:[],names:{},colors:{},schools:{},loaded:false};
   function two(n){return String(n).padStart(2,'0')}
   function today(){var d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
   function when(iso){var d=new Date(iso);return d.toLocaleDateString([],{day:'numeric',month:'short'})+', '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
@@ -34,7 +34,8 @@
         db.from('cgpa_records').select('data,cgpa').maybeSingle(),
         db.from('daily_goals').select('goals').eq('day',today()).maybeSingle(),
         db.from('quiz_results').select('course_code,score,total,secs,created_at').order('created_at',{ascending:false}).limit(20),
-        db.from('studybuddy_chats').select('id,title,msgs,created_at').order('created_at',{ascending:false}).limit(30)
+        db.from('studybuddy_chats').select('id,title,msgs,created_at').order('created_at',{ascending:false}).limit(30),
+        db.from('courses').select('code,title,school,dept,level,topics,lessons,color').order('code')
       ]).then(function(res){
         data.enrolled=check(res[0]).map(function(x){return x.course_code});
         data.groups=check(res[1]).map(function(x){return x.course_code});
@@ -46,6 +47,8 @@
         var g=check(res[4]);data.goals=g?g.goals:[];
         data.results=check(res[5]).map(function(x){return{code:x.course_code,score:x.score,total:x.total,pct:Math.round(x.score/x.total*100),secs:x.secs,date:when(x.created_at)}});
         data.chats=check(res[6]).map(function(x){return{id:x.id,title:x.title,at:Date.parse(x.created_at),msgs:x.msgs}});
+        data.catalog=check(res[7]);
+        data.catalog.forEach(function(c){var p=c.code.slice(0,3);data.names[p]=c.dept;data.colors[p]=c.color;data.schools[p]=c.school});
         data.loaded=true;
         remember();
       });
