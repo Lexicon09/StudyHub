@@ -10,7 +10,7 @@
 /* Notifications and study timer: load after the page has set itself up */
 document.addEventListener('DOMContentLoaded',function(){
   if(!document.getElementById('nList'))return;
-  ['studyhub-notify.js','studyhub-study.js'].forEach(function(file){
+  ['studyhub-notify.js','studyhub-study.js','studyhub-search.js'].forEach(function(file){
     var s=document.createElement('script');s.src=file;document.body.appendChild(s);
   });
 });
