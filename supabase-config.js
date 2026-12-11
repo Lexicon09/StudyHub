@@ -7,8 +7,10 @@
   if(window.supabase)window.db=window.supabase.createClient(URL,KEY);
 })();
 
-/* Notifications: loads after the page has set up its bell */
+/* Notifications and study timer: load after the page has set itself up */
 document.addEventListener('DOMContentLoaded',function(){
   if(!document.getElementById('nList'))return;
-  var s=document.createElement('script');s.src='studyhub-notify.js';document.body.appendChild(s);
+  ['studyhub-notify.js','studyhub-study.js'].forEach(function(file){
+    var s=document.createElement('script');s.src=file;document.body.appendChild(s);
+  });
 });

@@ -64,13 +64,35 @@
       .then(function(r){if(r.error)throw r.error})
       .catch(function(){say('Could not save to your account. Check your internet.')});
   }
+  /* exam date: saved on the account too */
+  var dateBox=document.getElementById('sExam'),dateTouched=false;
+  function localDate(){try{return localStorage.getItem('exam-end')}catch(e){return null}}
+  function saveDate(date){
+    saving=saving.then(function(){return db.auth.updateUser({data:{exam_date:date}})})
+      .then(function(r){if(r.error)throw r.error})
+      .catch(function(){say('Could not save to your account. Check your internet.')});
+  }
+  function useDate(date){
+    if(date)put('exam-end',date);else try{localStorage.removeItem('exam-end')}catch(e){}
+    var d=date||'2027-02-22';
+    window.EXAM_END=d+'T09:00:00+01:00';
+    if(dateBox)dateBox.value=d;
+  }
+  if(dateBox)dateBox.addEventListener('change',function(){if(!this.value)return;dateTouched=true;saveDate(this.value)});
   function loadPrefs(){
     db.auth.getUser().then(function(r){
-      var user=r.data&&r.data.user;if(!user||touched)return;
-      var saved=(user.user_metadata||{}).notif_prefs,last=owner();
+      var user=r.data&&r.data.user;if(!user)return;
+      var meta=user.user_metadata||{},last=owner(),mine=!last||last===user.id;
       put('nt-owner',user.id);
       /* nothing saved yet: keep this device's choices, unless they belong to another student */
-      if(!saved&&(!last||last===user.id))return savePrefs();
+      if(!dateTouched){
+        if(meta.exam_date)useDate(meta.exam_date);
+        else if(!mine)useDate(null);
+        else if(localDate())saveDate(localDate());
+      }
+      if(touched)return;
+      var saved=meta.notif_prefs;
+      if(!saved&&mine)return savePrefs();
       KEYS.forEach(function(k){put('nt-'+k,saved&&saved[k]===false?'0':'1')});
       paintSwitches();badge();if(list.closest('.on'))render();
     }).catch(function(){});
