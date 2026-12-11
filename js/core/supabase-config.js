@@ -7,10 +7,12 @@
   if(window.supabase)window.db=window.supabase.createClient(URL,KEY);
 })();
 
+/* Notifications, study timer and search live next to this file (js/core/) */
+var SH_CORE=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 /* Notifications and study timer: load after the page has set itself up */
 document.addEventListener('DOMContentLoaded',function(){
   if(!document.getElementById('nList'))return;
-  ['studyhub-notify.js','studyhub-study.js','studyhub-search.js'].forEach(function(file){
-    var s=document.createElement('script');s.src=file;document.body.appendChild(s);
+  ['notify.js','study.js','search.js'].forEach(function(file){
+    var s=document.createElement('script');s.src=SH_CORE+file;document.body.appendChild(s);
   });
 });

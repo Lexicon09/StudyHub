@@ -1,0 +1,4 @@
+/* Dashboard page styles (loaded after ../app.css) */
+.bar{height:6px;border-radius:9px;background:var(--panel);overflow:hidden}.bar i{display:block;height:100%;background:var(--orange);border-radius:9px}
+.course+.course{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#my-courses .empty{min-height:150px}

@@ -1,58 +1,4 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign up – StudyHub</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=EB+Garamond:wght@500&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Outfit,system-ui,sans-serif;background:#FCFAF6;color:#14120F;line-height:1.5;padding:24px 16px 64px}
-a{color:#14120F;font-weight:500;text-decoration:none}a:hover{text-decoration:underline}
-.help{text-align:right;font-size:14px;color:#6B655C;padding-right:40px;margin-bottom:40px}
-main{max-width:534px;margin:auto;background:#fff;border:1px solid #EEE9E0;border-radius:28px;padding:34px 36px;box-shadow:0 12px 32px rgba(20,18,15,.05)}
-.logo{display:inline-flex;align-items:center}.logo-img{display:block;height:30px;width:auto}
-h1{font-size:27px;font-weight:500;margin-top:14px}h1 em{font-family:"EB Garamond",Georgia,serif;font-style:normal;color:#FF5B1F}
-.sub{color:#6B655C;font-size:14px;margin:4px 0 20px}
-.chip{display:inline-block;font-size:12px;font-weight:500;padding:4px 10px;border:1px solid #EEE9E0;border-radius:99px;background:#FCFAF6;margin-bottom:18px}
-label{display:block;font-size:13px;font-weight:500;margin-bottom:18px}
-.field{position:relative;display:block;margin-top:4px}
-input,select{width:100%;height:45px;padding:0 13px;font:inherit;font-size:16px;font-weight:400;background:#fff;color:inherit;border:1px solid #EDEAE4;border-radius:12px}
-.field input[type=password],.field .pw{padding-right:68px}
-.show{position:absolute;right:6px;top:0;height:45px;padding:0 9px;border:0;background:none;font:inherit;font-size:12px;color:#6B655C;cursor:pointer}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;border-radius:99px;border:1px solid #FF5B1F;background:#FF5B1F;color:#fff;font:600 14px Outfit,sans-serif;cursor:pointer}
-.alt-btn{background:#fff;border-color:#EDEAE4;color:#14120F}.alt-btn b{color:#4285F4;font-size:16px}
-.or{display:flex;align-items:center;gap:14px;font-size:12px;color:#6B655C;margin:18px 0}.or::before,.or::after{content:"";flex:1;border-top:1px solid #EEE9E0}
-.fine{text-align:center;font-size:11px;color:#6B655C;margin-top:18px}
-.swap{text-align:center;font-size:13px;color:#6B655C;margin-top:18px}.swap a{margin-left:4px}
-#msg{text-align:center;font-size:13px;margin-top:12px;color:#B3261E}
-fieldset{border:0}[hidden]{display:none!important}
-:focus-visible{outline:2px solid #2D6BFF;outline-offset:2px}
-select:disabled{opacity:.5;cursor:not-allowed}
-@media(max-width:560px){main{padding:28px 20px}.help{padding-right:0;margin-bottom:20px}}
-</style>
-</head>
-<body>
-<p class="help">Having trouble? <a href="#">Contact support</a></p>
-<main>
-<a class="logo" href="index.html"><img class="logo-img" src="images/Studyhub-Logo.svg" alt="StudyHub"></a>
-<h1>Create your <em>account</em></h1>
-<p class="sub">Free to start. No credit card required</p>
-<form id="form">
-<span class="chip" id="chip">Step 1 of 2 · Account details</span>
-<fieldset id="s1"><label>Full name<span class="field"><input id="name" type="text" placeholder="Alex Johnson" autocomplete="name" required></span></label><label>Email<span class="field"><input id="email" type="email" placeholder="you@example.com" autocomplete="email" required></span></label><label>Password<span class="field"><input class="pw" id="p1" type="password" placeholder="Min. 8 characters" autocomplete="new-password" required minlength="8"><button class="show" type="button" data-for="p1" aria-label="Show or hide password">Show</button></span></label><label>Confirm password<span class="field"><input class="pw" id="p2" type="password" placeholder="••••••••" autocomplete="new-password" required ><button class="show" type="button" data-for="p2" aria-label="Show or hide confirm password">Show</button></span></label></fieldset>
-<fieldset id="s2" hidden disabled><label>Faculty<span class="field"><select id="faculty" required><option value="">Select your faculty</option></select></span></label><label>Department<span class="field"><select id="department" required disabled><option value="">Select your department</option></select></span></label><label>Level<span class="field"><select id="level" required disabled><option value="">Select your level</option></select></span></label><p style="margin-bottom:14px"><a href="#" id="back">← Back</a></p></fieldset>
-<button class="btn" id="next" type="submit">Continue</button>
-<p id="msg" role="status"></p>
-</form>
-<div class="or">or sign up with</div>
-<button class="btn alt-btn" type="button" id="google"><b>G</b>Sign up with Google</button>
-<p class="fine">By creating an account you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
-<p class="swap">Already have an account? <a href="login.html">Sign in</a></p>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script>
+/* Signup page */
 var $=function(i){return document.getElementById(i)};
 document.querySelectorAll('.show').forEach(function(b){b.onclick=function(){
   var i=$(b.dataset.for),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';
@@ -187,6 +133,3 @@ $('department').onchange=function(){
   var top=this.value==='Medicine and Surgery'?6:5,levels=[];
   if(this.value)for(var i=1;i<=top;i++)levels.push(i*100+' Level');
   fill($('level'),'Select your level',levels);$('msg').textContent=''};
-</script>
-</body>
-</html>

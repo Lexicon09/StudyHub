@@ -1,0 +1,13 @@
+{
+  "name": "studyhub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StudyHub: past questions, handouts, tutors, CBT practice and study groups for students, all in one place.",
+  "scripts": {
+    "dev": "serve . --listen 5500",
+    "start": "serve . --listen 5500"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}

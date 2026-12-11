@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up – StudyHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=EB+Garamond:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/auth.css">
+<link rel="stylesheet" href="../css/pages/signup.css">
+</head>
+<body>
+<p class="help">Having trouble? <a href="#">Contact support</a></p>
+<main>
+<a class="logo" href="../index.html"><img class="logo-img" src="../assets/images/studyhub-logo.svg" alt="StudyHub"></a>
+<h1>Create your <em>account</em></h1>
+<p class="sub">Free to start. No credit card required</p>
+<form id="form">
+<span class="chip" id="chip">Step 1 of 2 · Account details</span>
+<fieldset id="s1"><label>Full name<span class="field"><input id="name" type="text" placeholder="Alex Johnson" autocomplete="name" required></span></label><label>Email<span class="field"><input id="email" type="email" placeholder="you@example.com" autocomplete="email" required></span></label><label>Password<span class="field"><input class="pw" id="p1" type="password" placeholder="Min. 8 characters" autocomplete="new-password" required minlength="8"><button class="show" type="button" data-for="p1" aria-label="Show or hide password">Show</button></span></label><label>Confirm password<span class="field"><input class="pw" id="p2" type="password" placeholder="••••••••" autocomplete="new-password" required ><button class="show" type="button" data-for="p2" aria-label="Show or hide confirm password">Show</button></span></label></fieldset>
+<fieldset id="s2" hidden disabled><label>Faculty<span class="field"><select id="faculty" required><option value="">Select your faculty</option></select></span></label><label>Department<span class="field"><select id="department" required disabled><option value="">Select your department</option></select></span></label><label>Level<span class="field"><select id="level" required disabled><option value="">Select your level</option></select></span></label><p style="margin-bottom:14px"><a href="#" id="back">← Back</a></p></fieldset>
+<button class="btn" id="next" type="submit">Continue</button>
+<p id="msg" role="status"></p>
+</form>
+<div class="or">or sign up with</div>
+<button class="btn alt-btn" type="button" id="google"><b>G</b>Sign up with Google</button>
+<p class="fine">By creating an account you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+<p class="swap">Already have an account? <a href="login.html">Sign in</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/core/supabase-config.js"></script>
+<script src="../js/pages/signup.js"></script>
+</body>
+</html>

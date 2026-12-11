@@ -1,0 +1,13 @@
+/* Library page styles (loaded after ../app.css) */
+header h1{font-size:20px}@media (max-width:560px){header h1{font-size:17px}}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:0 0 10px;border-bottom:2px solid transparent;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--orange)}
+select,.in{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--ink);padding:0 10px;font:inherit;min-width:0}
+.ghost{background:none;cursor:pointer}
+.tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;justify-content:space-between}.tools .search{flex:1 1 220px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.pdf{width:40px;height:40px;border-radius:10px;background:var(--soft);color:var(--orange);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.dl{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.dl .ic{width:16px;height:16px}.dl:hover{border-color:var(--orange);color:var(--orange)}.dl:active{transform:translateY(1px)}.dl.done{border-color:var(--orange);color:var(--orange)}
+.item div{flex:1;min-width:0}.item small{display:block;color:var(--muted)}
+#list{padding:4px 16px}
