@@ -12,33 +12,198 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
   $('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};
 
-  /* ---- Sample resources: replace with your own. Add url:'files/name.pdf' to make Download give the real file ---- */
-  var R=[];
-  var tab='';
+  var PAGE_SIZE=12;
+  var rows=[],page=0,total=0,tab='',reqId=0,searchTimer=null,readyOk=false;
   var DL='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
-  function fname(r,ext){return (r.code+' '+r.type).replace(/[^A-Za-z0-9]+/g,'-')+'.'+ext}
-  function draw(){
-    var q=$('q').value.trim().toLowerCase(),l=$('lvl').value;
-    var rows=R.filter(function(r){return(!tab||r.type===tab)&&(!l||r.code.split(' ')[1][0]===l)&&(r.code+' '+r.title).toLowerCase().indexOf(q)>-1});
-    $('list').innerHTML=rows.map(function(r){var i=R.indexOf(r);
-      return '<div class="item"><span class="pdf">PDF</span><div><b>'+r.code+' · '+r.type+'</b><small>'+r.title+(r.path?'':' · Sample file')+'</small></div><button type="button" class="ghost dl" data-i="'+i+'" aria-label="Download '+r.code+' '+r.type+'">'+DL+'Download</button></div>'}).join('')
-      ||'<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><h3>No matching resources</h3><p>Try another search, tab or level.</p></div>';
+
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
   }
-  $('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;tab=b.dataset.v;[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)});draw()};
-  /* Download: uses the real file when r.url is set, otherwise a small sample file so the button works while testing */
-  $('list').onclick=function(e){var b=e.target.closest('button.dl');if(!b)return;var r=R[+b.dataset.i],a=document.createElement('a'),u;
-    if(r.path){var ext=(r.path.split('.').pop()||'pdf').toLowerCase();
-      db.storage.from('library').createSignedUrl(r.path,120,{download:fname(r,ext)}).then(function(x){
+  function fmtSize(bytes){
+    if(!bytes||bytes<=0)return '';
+    if(bytes<1024)return bytes+' B';
+    if(bytes<1024*1024)return Math.round(bytes/1024)+' KB';
+    return (bytes/(1024*1024)).toFixed(1)+' MB';
+  }
+  function fname(r,ext){return (r.code+' '+r.title).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.'+ext}
+
+  function showLoading(){
+    $('list').setAttribute('aria-busy','true');
+    $('list').innerHTML='<div class="lib-state"><span class="lib-spin" aria-hidden="true"></span><h3>Loading library materials…</h3><p>Fetching PDFs for your current filters.</p></div>';
+    $('pager').hidden=true;
+  }
+
+  function showError(msg){
+    $('list').setAttribute('aria-busy','false');
+    $('list').innerHTML='<div class="lib-state"><h3>Could not load library</h3><p>'+esc(msg||'Check your internet connection and try again.')+'</p><button type="button" class="btn" id="libRetry">Retry</button></div>';
+    $('pager').hidden=true;
+    var retry=$('libRetry');
+    if(retry)retry.onclick=function(){loadPage(page)};
+  }
+
+  function drawList(){
+    $('list').setAttribute('aria-busy','false');
+    if(!rows.length){
+      $('list').innerHTML='<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><h3>No matching resources</h3><p>Try another search, course, tab or level.</p></div>';
+      $('pager').hidden=true;
+      return;
+    }
+    $('list').innerHTML=rows.map(function(r,i){
+      var size=fmtSize(r.size);
+      var meta=esc(r.title)+(size?' · '+size:'');
+      var typeLabel=r.type==='review'?'Needs review':r.type;
+      var codeLabel=r.code==='review'?'General':r.code;
+      return '<div class="item"><span class="pdf">PDF</span><div><b>'+esc(codeLabel)+' · '+esc(typeLabel)+'</b><small>'+meta+'</small></div><button type="button" class="ghost dl" data-i="'+i+'" aria-label="Download '+esc(r.title)+'">'+DL+'Download</button></div>';
+    }).join('');
+    drawPager();
+  }
+
+  function drawPager(){
+    var pager=$('pager');
+    if(total<=PAGE_SIZE){pager.hidden=true;pager.innerHTML='';return}
+    var start=page*PAGE_SIZE+1;
+    var end=Math.min(total,(page+1)*PAGE_SIZE);
+    var totalPages=Math.ceil(total/PAGE_SIZE);
+    pager.hidden=false;
+    pager.innerHTML='<span>Showing '+start+'–'+end+' of '+total+'</span><div class="pager-btns"><button type="button" class="ghost" id="pgPrev"'+(page<=0?' disabled':'')+'>Previous</button><button type="button" class="ghost" id="pgNext"'+(page+1>=totalPages?' disabled':'')+'>Next</button></div>';
+    $('pgPrev').onclick=function(){if(page>0)loadPage(page-1)};
+    $('pgNext').onclick=function(){if(page+1<totalPages)loadPage(page+1)};
+  }
+
+  function populateCourses(){
+    var sel=$('course');
+    if(!sel)return;
+    var catalog=(window.SH&&SH.data&&Array.isArray(SH.data.catalog))?SH.data.catalog:[];
+    var seen={},codes=[];
+    catalog.forEach(function(c){
+      if(c&&c.code&&!seen[c.code]){seen[c.code]=true;codes.push(c.code)}
+    });
+    ['BIO 101','CHE 101','MTS 101','PHY 101','PHY 103'].forEach(function(code){
+      if(!seen[code]){seen[code]=true;codes.push(code)}
+    });
+    codes.sort();
+    codes.forEach(function(code){
+      var opt=document.createElement('option');
+      opt.value=code;opt.textContent=code;
+      sel.appendChild(opt);
+    });
+    var rev=document.createElement('option');
+    rev.value='review';rev.textContent='Uncategorized';
+    sel.appendChild(rev);
+  }
+
+  function loadPage(targetPage){
+    if(!readyOk)return;
+    if(!window.db){showError('Database connection is unavailable.');return}
+    page=Math.max(0,targetPage||0);
+    var id=++reqId;
+    showLoading();
+
+    var qText=$('q').value.trim().replace(/[,()]/g,' ');
+    var course=$('course')?$('course').value:'';
+    var lvl=$('lvl').value;
+    var from=page*PAGE_SIZE;
+    var to=from+PAGE_SIZE-1;
+
+    var query=db
+      .from('library_resources')
+      .select('course_code,title,type,level,file_path,file_url,file_size',{count:'exact'});
+
+    if(tab)query=query.eq('type',tab);
+    if(course)query=query.eq('course_code',course);
+    if(lvl){
+      var lvlLabel=lvl+'00 Level';
+      query=query.or('level.eq.'+lvlLabel+',course_code.ilike.% '+lvl+'%');
+    }
+    if(qText){
+      query=query.or('course_code.ilike.%'+qText+'%,title.ilike.%'+qText+'%');
+    }
+
+    query
+      .order('course_code',{ascending:true})
+      .order('title',{ascending:true})
+      .range(from,to)
+      .then(function(r){
+        if(id!==reqId)return;
+        if(r.error){showError('Could not load the Library. Check your internet and try again.');return}
+        total=typeof r.count==='number'?r.count:(r.data?r.data.length:0);
+        rows=(r.data||[]).map(function(x){
+          return{
+            code:x.course_code,
+            title:x.title,
+            type:x.type,
+            level:x.level,
+            path:x.file_path,
+            url:x.file_url,
+            size:x.file_size
+          };
+        });
+        drawList();
+      },function(){
+        if(id!==reqId)return;
+        showError('Could not load the Library. Check your internet and try again.');
+      });
+  }
+
+  $('tabs').onclick=function(e){
+    var b=e.target.closest('button');if(!b)return;
+    tab=b.dataset.v;
+    [].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)});
+    loadPage(0);
+  };
+
+  $('list').onclick=function(e){
+    var b=e.target.closest('button.dl');if(!b)return;
+    var r=rows[+b.dataset.i];if(!r)return;
+    var ext=((r.url||r.path||'pdf').split('?')[0].split('.').pop()||'pdf').toLowerCase();
+    var downloadName=fname(r,ext);
+
+    function markDone(){
+      b.classList.add('done');
+      b.lastChild.textContent='Downloaded';
+      setTimeout(function(){b.classList.remove('done');b.lastChild.textContent='Download'},1800);
+    }
+
+    if(r.url){
+      fetch(r.url).then(function(res){
+        if(!res.ok)throw new Error('HTTP '+res.status);
+        return res.blob();
+      }).then(function(blob){
+        var u=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=u;a.download=downloadName;
+        document.body.append(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(u)},1000);
+        markDone();
+      }).catch(function(){
+        window.open(r.url,'_blank','noopener');
+        markDone();
+      });
+      return;
+    }
+
+    if(r.path){
+      db.storage.from('library').createSignedUrl(r.path,120,{download:downloadName}).then(function(x){
         if(x.error||!x.data){alert('Could not download this file. Check your internet and try again.');return}
-        location.assign(x.data.signedUrl)});}
-    else{u=URL.createObjectURL(new Blob([r.code+' - '+r.title+'\n'+r.type+'\n\nThis is a sample file. Add the real document to the Library to replace it.\n'],{type:'text/plain'}));a.href=u;a.download=fname(r,'txt')}
-    if(u){document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
-    b.classList.add('done');b.lastChild.textContent='Downloaded';setTimeout(function(){b.classList.remove('done');b.lastChild.textContent='Download'},1800)};
-  $('q').oninput=$('lvl').onchange=draw;draw();
+        location.assign(x.data.signedUrl);
+        markDone();
+      });
+    }
+  };
+
+  $('q').oninput=function(){
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(function(){loadPage(0)},250);
+  };
+  if($('course'))$('course').onchange=function(){loadPage(0)};
+  $('lvl').onchange=function(){loadPage(0)};
+
+  showLoading();
   SH.ready.then(function(){
-    if(!window.db)return;
-    db.from('library_resources').select('course_code,title,type,file_path').order('course_code').then(function(r){
-      if(r.error){alert('Could not load the Library. Check your internet and reload.');return}
-      R=r.data.map(function(x){return{code:x.course_code,title:x.title,type:x.type,path:x.file_path}});draw()});
+    readyOk=true;
+    populateCourses();
+    loadPage(0);
   });
 })();

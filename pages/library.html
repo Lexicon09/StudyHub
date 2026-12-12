@@ -53,8 +53,9 @@
   <main>
     <div class="tabs" id="tabs"><button type="button" data-v="" aria-pressed="true">All</button><button type="button" data-v="Past questions" aria-pressed="false">Past questions</button><button type="button" data-v="Handout" aria-pressed="false">Handouts</button><button type="button" data-v="Lecture notes" aria-pressed="false">Lecture notes</button></div>
     <div class="tools"><label class="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search by course code or title…" aria-label="Search library"></label>
+      <select id="course" aria-label="Course"><option value="">All courses</option></select>
       <select id="lvl" aria-label="Level"><option value="">All levels</option><option value="1">100 Level</option><option value="2">200 Level</option></select></div>
-    <section class="panel"><div class="well" id="list" aria-live="polite"></div></section>
+    <section class="panel"><div class="well" id="list" aria-live="polite"></div><div class="pager" id="pager" hidden></div></section>
   </main>
 </div>
 
