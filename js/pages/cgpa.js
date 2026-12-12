@@ -30,6 +30,7 @@
       return '<section class="panel" data-s="'+i+'"><h2><span class="hl">'+'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/></svg>'+'Semester '+(i+1)+'</span><span id="gpa'+i+'"></span></h2><div class="well"><div class="line head"><span>Course</span><span>Units</span><span>Grade</span><span></span></div>'+
       s.map(function(r,j){return '<div class="line" data-r="'+j+'"><input class="in" data-k="code" placeholder="MTH 101" aria-label="Course code" value="'+esc(r.code)+'"><input class="in" data-k="units" type="number" min="1" max="12" aria-label="Units" value="'+esc(r.units)+'"><select data-k="grade" aria-label="Grade"><option value="">–</option>'+Object.keys(G).map(function(g){return '<option'+(g===r.grade?' selected':'')+'>'+g+'</option>'}).join('')+'</select><button type="button" class="x" aria-label="Remove course">✕</button></div>'}).join('')+
       '<button type="button" class="link more">+ Add course</button>'+(data.length>1?' <button type="button" class="link drop">Remove semester</button>':'')+'</div></section>'}).join('');
+    if(window.sbDropdowns)sbDropdowns($('sems'));
     sums();
   }
   $('sems').oninput=function(e){var k=e.target.dataset.k;if(!k)return;data[e.target.closest('[data-s]').dataset.s][e.target.closest('[data-r]').dataset.r][k]=e.target.value;sums()};

@@ -100,7 +100,7 @@
       var row=el('div','hi'+(c===cur?' on':'')),b=el('button','hi-main'),x=el('button','hi-x','✕');
       b.type=x.type='button';x.setAttribute('aria-label','Delete chat');
       b.append(el('b','',c.title),el('small','',new Date(c.at).toLocaleDateString([],{day:'numeric',month:'short'})));
-      b.onclick=function(e){e.stopPropagation();cur=c;$('sb').classList.remove('showhist');draw()};
+      b.onclick=function(e){e.stopPropagation();cur=c;closeHist();draw()};
       x.onclick=function(e){e.stopPropagation();sbConfirm({title:'Delete this chat?',text:'“'+c.title+'” and its messages will be removed from your account.',ok:'Delete chat',danger:true,icon:'trash'}).then(function(y){if(y)SH.deleteChat(c.id).then(function(ok){if(ok){chats.splice(chats.indexOf(c),1);if(cur===c)cur=null;draw()}})})};
       row.append(b,x);h.append(row);
     });
@@ -115,7 +115,7 @@
     if(!cur){cur={id:uid(),title:(text||(fl[0].voice?'Voice note':fl[0].name)).slice(0,40),at:Date.now(),msgs:[]};chats.unshift(cur);
       while(chats.length>30)SH.deleteChat(chats.pop().id)}
     var chat=cur;chat.msgs.push({role:'user',text:text,course:$('course').value,files:fl.length?fl:undefined});save(chat);
-    $('sb').classList.remove('showhist');draw();busy=true;$('send').disabled=true;
+    closeHist();draw();busy=true;$('send').disabled=true;
     var wait=html('div','rb',MINI);wait.append(html('div','bub dots','<i></i><i></i><i></i>'));$('msgs').append(wait);scroll();
     function finish(){busy=false;$('send').disabled=false}
     askAI(chat.msgs).then(function(reply){
@@ -130,7 +130,17 @@
   $('f').onsubmit=function(e){e.preventDefault();var v=$('t').value;$('t').value='';grow();send(v)};
   $('t').oninput=grow;
   $('t').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};
-  $('new').onclick=function(){cur=null;$('sb').classList.remove('showhist');draw();$('t').focus()};
-  $('hbtn').onclick=function(){$('sb').classList.toggle('showhist')};
+  function openHist(){
+    $('sb').classList.add('showhist');
+    if(!(history.state&&history.state.sbHist))history.pushState({sbHist:true},'');
+  }
+  function closeHist(fromPop){
+    $('sb').classList.remove('showhist');
+    if(!fromPop&&history.state&&history.state.sbHist)history.back();
+  }
+  $('new').onclick=function(){cur=null;closeHist();draw();$('t').focus()};
+  $('hbtn').onclick=function(){if($('sb').classList.contains('showhist'))closeHist();else openHist()};
+  if($('histBack'))$('histBack').onclick=function(){closeHist()};
+  window.addEventListener('popstate',function(){if($('sb').classList.contains('showhist'))closeHist(true)});
   SH.ready.then(function(d){chats=JSON.parse(JSON.stringify(d.chats));draw()});
 })();

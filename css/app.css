@@ -167,7 +167,7 @@ html.collapsed .user summary{justify-content:center;padding:6px}
 @media (prefers-reduced-motion:reduce){.cf,.cf-box{animation:none}}
 /* ---- shared: notification + settings drawers ---- */
 .icon{position:relative}
-.dot{position:absolute;top:6px;right:7px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;border:2px solid var(--bg);box-sizing:content-box}
+.dot{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;border:2px solid var(--bg);box-sizing:content-box;pointer-events:none;z-index:1}
 .dot[hidden]{display:none}
 .scrim{position:fixed;inset:0;background:rgba(10,8,6,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 .scrim.on{opacity:1;pointer-events:auto}

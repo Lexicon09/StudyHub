@@ -60,11 +60,13 @@ main{flex:1;min-height:0}
 .chat.start .msgs{background:none;display:flex}
 .chat:not(.start) #f{margin-top:6px}
 .hist .well{overflow-y:auto;padding:6px}.hist .empty{min-height:160px}
+.hist-title{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.hist-back{display:none!important;align-items:center;gap:4px;height:30px;padding:0 10px 0 6px;font-size:13px;background:var(--well);color:var(--ink)}
 .hi{display:flex;align-items:center;border-radius:10px}.hi:hover{background:var(--panel)}.hi.on{background:var(--soft)}
 .hi-main{flex:1;min-width:0;border:0;background:none;text-align:left;padding:9px 8px;cursor:pointer;color:var(--ink)}
 .hi-main b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hi-main small{color:var(--muted);font-size:12px}
 .hi-x{border:0;background:none;color:var(--muted);cursor:pointer;padding:8px}
-@media (max-width:1000px){.sb{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}.hist{display:none}.sb.showhist .hist{display:flex}.sb.showhist .chat{display:none}.hbtn{display:inline-flex!important}}
+@media (max-width:1000px){.sb{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}.hist{display:none}.sb.showhist .hist{display:flex}.sb.showhist .chat{display:none}.hbtn,.hist-back{display:inline-flex!important}.hist h2{gap:10px}}
 @media (max-width:520px){.chat-head small{display:none}.welcome h3{font-size:24px}.hint{display:none}.chip{flex:1}.chip select{max-width:none;width:100%}.send{margin-left:auto}.demo{display:none}.chat-head .ghost{padding:0;width:34px;justify-content:center;font-size:0;gap:0}}
 @media (prefers-reduced-motion:reduce){.dots i,.welcome:before,.rec i{animation:none}}
 .chip .dd-t{border:0;background:none;height:auto;padding:0;font-size:13px;gap:6px;box-shadow:none}.chip .dd{max-width:170px}@media (max-width:520px){.chip .dd{max-width:none;flex:1}}
