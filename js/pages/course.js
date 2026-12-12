@@ -87,7 +87,9 @@
   function details(){
     view('vDetails');document.title=code+' – StudyHub';$('crBack').href='courses.html';$('crBack').lastChild.textContent='All courses';
     var lvl=code[4]*100,mins=lessons.reduce(function(a,l){return a+l.s.mins},0);
-    $('dCover').style.background='linear-gradient(135deg,'+COLORS[pre]+',#16120E)';$('dCover').innerHTML='<span>'+lvl+' Level</span>'+pre;
+    $('dCover').style.background='linear-gradient(135deg,'+COLORS[pre]+',#16120E)';
+    var thumb=window.SH_COURSE_THUMB?window.SH_COURSE_THUMB(code):'';
+    $('dCover').innerHTML=(thumb?'<img class="cover-img" src="'+esc(thumb)+'" alt="" width="480" height="360" fetchpriority="high">':pre)+'<span>'+lvl+' Level</span>';
     $('dEye').textContent=code;$('dTitle').textContent=titleOf();$('dSub').textContent=SCHOOL[pre]+' · '+NAMES[pre];
     $('dMeta').innerHTML=data?'<span>'+IC.list+data.topics.length+' topics</span><span>'+IC.play+lessons.length+' lessons</span><span>'+IC.clock+(mins>=60?Math.floor(mins/60)+' h '+mins%60+' min':mins+' min')+'</span><span>'+IC.lvl+lvl+' Level · 3 units</span>':'<span>'+IC.lvl+lvl+' Level · 3 units</span>';
     $('dAbout').textContent=data?data.about:'The lessons for this course are being prepared. Enroll now and they will appear here as soon as they are added.';

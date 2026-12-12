@@ -31,9 +31,29 @@
     MEE: { name: 'Mechanical Engineering', school: 'School of Engineering and Engineering Technology', color: '#3F4E66' }
   };
 
+  window.SH_COURSE_THUMB = function (code) {
+    var map = window.SH_COURSE_VIDEOS || {}, aliases = window.SH_COURSE_ALIASES || {};
+    var c = map[code] || map[aliases[code]];
+    if (!c) return '';
+    if (c.thumbnail) return c.thumbnail;
+    var topics = c.topics || [];
+    for (var i = 0; i < topics.length; i++) {
+      var subs = topics[i].subs || [];
+      for (var j = 0; j < subs.length; j++) {
+        var vids = subs[j].videos || [];
+        for (var k = 0; k < vids.length; k++) {
+          var m = String(vids[k]).match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/);
+          if (m) return 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg';
+        }
+      }
+    }
+    return '';
+  };
+
   window.SH_COURSE_VIDEOS = {
     'MTS 101': {
       title: 'Introductory Mathematics I',
+      thumbnail: 'https://i.ytimg.com/vi/N4ryThY-LHE/hqdefault.jpg',
       about: 'Foundational first-semester mathematics covering set theory, real numbers, mathematical induction, sequences and series, polynomials, trigonometry, and the binomial theorem.',
       learn: [
         'Perform set operations and represent relationships with Venn diagrams',
@@ -93,6 +113,7 @@
 
     'CHE 101': {
       title: 'General Chemistry I',
+      thumbnail: 'https://i.ytimg.com/vi/-KfG8kH-r3Y/hqdefault.jpg',
       about: 'Core first-semester general chemistry covering atomic theory, electronic configuration, thermochemistry, chemical kinetics, equilibrium, electrochemistry, radioactivity, and solutions.',
       learn: [
         'Explain atomic structure, quantum numbers, and electronic configuration',
@@ -133,6 +154,7 @@
 
     'PHY 101': {
       title: 'General Physics I (Mechanics)',
+      thumbnail: 'https://i.ytimg.com/vi/b1t41Q3xRM8/hqdefault.jpg',
       about: 'Introductory mechanics covering units and dimensions, vectors, kinematics, Newton\'s laws, work and energy, momentum, rotational dynamics, oscillations, and gravitation.',
       learn: [
         'Perform dimensional analysis and vector operations',
@@ -222,6 +244,7 @@
 
     'BIO 101': {
       title: 'General Biology I',
+      thumbnail: 'https://i.ytimg.com/vi/BkUxxIlamyE/hqdefault.jpg',
       about: 'Introduction to biology covering characteristics of life, classification, cell structure and division, microorganisms, plant and animal diversity, reproduction, genetics, evolution, and ecology.',
       learn: [
         'Describe the characteristics of living things and modern biological classification',
@@ -292,6 +315,7 @@
 
     'PHY 103': {
       title: 'General Physics III',
+      thumbnail: 'https://i.ytimg.com/vi/HALbtyDUjp0/hqdefault.jpg',
       about: 'Properties of matter, elasticity, hydrostatics, hydrodynamics, viscosity, surface tension, temperature, and the kinetic theory of gases.',
       learn: [
         'Apply Hooke\'s law and Young\'s, shear, and bulk moduli',
@@ -328,6 +352,7 @@
 
     'CHE 205': {
       title: 'Physical Chemistry',
+      thumbnail: 'https://i.ytimg.com/vi/robEY-idcLU/hqdefault.jpg',
       about: 'Kinetic theory of gases, behaviour of real gases, laws of thermodynamics, phase equilibria, and chemical reaction kinetics.',
       learn: [
         'Describe the kinetic theory of gases and real gas deviations',
@@ -355,6 +380,7 @@
 
     'CHE 203': {
       title: 'Organic Chemistry',
+      thumbnail: 'https://i.ytimg.com/vi/Efh5GkVbhEc/hqdefault.jpg',
       about: 'Nomenclature, isomerism, hybridisation, hydrocarbons, aromatic compounds, free radical substitution, alcohols, and haloalkanes.',
       learn: [
         'Name organic compounds and analyze isomerism and hybridisation',
@@ -395,6 +421,7 @@
 
     'ANA 203': {
       title: 'Gross Anatomy of the Upper Limb',
+      thumbnail: 'https://i.ytimg.com/vi/vIeuD0pQNr8/hqdefault.jpg',
       about: 'Detailed gross anatomy of the upper limb including osteology, joints, pectoral region, axilla, brachial plexus, cubital fossa, and anatomical snuff box.',
       learn: [
         'Identify bones and joints of the upper limb (shoulder, elbow, wrist)',
@@ -421,6 +448,7 @@
 
     'MTS 315': {
       title: 'Engineering Mathematics I',
+      thumbnail: 'https://i.ytimg.com/vi/FrF1QBP8ejo/hqdefault.jpg',
       about: 'Ordinary differential equations, Bernoulli equations, Laplace transforms, method of undetermined coefficients, and variation of parameters.',
       learn: [
         'Form and solve first-order ordinary differential equations and Bernoulli equations',
@@ -467,6 +495,7 @@
 
     'CHE 315': {
       title: 'Instrumental Methods of Analysis',
+      thumbnail: 'https://i.ytimg.com/vi/9gmNSJ5zLN0/hqdefault.jpg',
       about: 'Analytical process, figures of merit, electromagnetic radiation, UV-Vis and IR spectroscopy, flame photometry, AAS, luminescence, and sampling techniques.',
       learn: [
         'Understand the analytical process and evaluate figures of merit',
