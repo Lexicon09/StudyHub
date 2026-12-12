@@ -19,10 +19,4 @@
     box.querySelector('.cf-no').textContent=o.cancel||'Cancel';box.querySelector('.cf-ok').textContent=o.ok||'Confirm';
     box.hidden=false;box.querySelector('.cf-no').focus();
     return new Promise(function(ok){res=ok})};
-  /* log out */
-  var lo=document.querySelector('.dr-foot a[href="login.html"]');
-  if(lo)lo.addEventListener('click',function(e){e.preventDefault();sbConfirm({title:'Log out?',text:'You will need to log in again to see your account. Your progress on this device is kept.',ok:'Log out',icon:'out'}).then(function(y){if(y)location.href='login.html'})});
-  /* reset data */
-  var rs=document.getElementById('sReset');
-  if(rs)rs.onclick=function(){sbConfirm({title:'Reset all your data?',text:'This clears your enrolled courses, progress, chats, goals, CGPA and settings on this device. It cannot be undone.',ok:'Reset data',danger:true,icon:'trash'}).then(function(y){if(y){try{localStorage.clear()}catch(e){}location.reload()}})};
 })();

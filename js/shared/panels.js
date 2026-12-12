@@ -63,8 +63,8 @@
   $('nRead').onclick=function(){notifs.forEach(function(n){n.read=true});saveN();badge();renderN()};
   badge();
   /* settings */
-  function applyName(){var n=get('name','');if(!n)return;var b=document.querySelector('.user summary b'),i=document.querySelector('.user summary i');
-    if(b)b.textContent=n;if(i)i.textContent=n.charAt(0).toUpperCase()}
+  function applyName(){var n=get('name','');var b=document.querySelector('.user summary b'),i=document.querySelector('.user summary i');
+    if(b)b.textContent=n||'Guest';if(i)i.textContent=(n||'G').charAt(0).toUpperCase()}
   applyName();
   function setTheme(t){root.dataset.theme=t;put('theme',t);[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===t)})}
   function loadS(){
@@ -72,12 +72,12 @@
     setTheme(root.dataset.theme==='dark'?'dark':'light');
     [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.checked=get('nt-'+c.dataset.n,'1')==='1'});
   }
-  $('sName').oninput=function(){put('name',this.value.trim());if(this.value.trim())applyName()};
-  $('sName').onchange=function(){if(!this.value.trim()){try{localStorage.removeItem('name')}catch(e){}toast('Name cleared. Reload to see Guest again.')}else toast('Saved')};
-  $('sLevel').onchange=function(){put('level',this.value);toast('Saved')};
-  $('sExam').onchange=function(){if(!this.value)return;put('exam-end',this.value);window.EXAM_END=this.value+'T09:00:00+01:00';renderN();toast('Exam date updated')};
+  $('sName').oninput=function(){put('name',this.value.trim());applyName()};
+  $('sName').onchange=function(){if(!this.value.trim()){try{localStorage.removeItem('name')}catch(e){}applyName()}};
+  $('sLevel').onchange=function(){put('level',this.value)};
+  $('sExam').onchange=function(){if(!this.value)return;put('exam-end',this.value);window.EXAM_END=this.value+'T09:00:00+01:00';renderN()};
   [].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.onclick=function(){setTheme(b.dataset.th)}});
-  [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.onchange=function(){put('nt-'+c.dataset.n,c.checked?'1':'0');badge();toast(c.checked?'Turned on':'Turned off')}});
+  [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.onchange=function(){put('nt-'+c.dataset.n,c.checked?'1':'0');badge()}});
   $('sReset').onclick=function(){
     };
   var th=$('theme');if(th)th.addEventListener('click',function(){setTimeout(function(){[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===root.dataset.theme)})},0)});

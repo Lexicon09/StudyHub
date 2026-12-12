@@ -56,20 +56,20 @@
   function paintSwitches(){[].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.checked=on(c.dataset.n)})}
   function say(text){
     var t=document.getElementById('toast');if(!t)return;
-    t.textContent=text;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},3000);
+    t.textContent=text;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on')},2600);
   }
-  function savePrefs(){
+  function savePrefs(quiet){
     var prefs={};KEYS.forEach(function(k){prefs[k]=on(k)});
     saving=saving.then(function(){return db.auth.updateUser({data:{notif_prefs:prefs}})})
-      .then(function(r){if(r.error)throw r.error})
+      .then(function(r){if(r.error)throw r.error;if(!quiet)say('Saved')})
       .catch(function(){say('Could not save to your account. Check your internet.')});
   }
   /* exam date: saved on the account too */
   var dateBox=document.getElementById('sExam'),dateTouched=false;
   function localDate(){try{return localStorage.getItem('exam-end')}catch(e){return null}}
-  function saveDate(date){
+  function saveDate(date,quiet){
     saving=saving.then(function(){return db.auth.updateUser({data:{exam_date:date}})})
-      .then(function(r){if(r.error)throw r.error})
+      .then(function(r){if(r.error)throw r.error;if(!quiet)say('Saved')})
       .catch(function(){say('Could not save to your account. Check your internet.')});
   }
   function useDate(date){
@@ -79,20 +79,47 @@
     if(dateBox)dateBox.value=d;
   }
   if(dateBox)dateBox.addEventListener('change',function(){if(!this.value)return;dateTouched=true;saveDate(this.value)});
+  /* theme: saved on the account too */
+  var themeTouched=false;
+  function localTheme(){try{return localStorage.getItem('theme')}catch(e){return null}}
+  function useTheme(t){
+    var val=t==='dark'?'dark':'light';
+    document.documentElement.dataset.theme=val;
+    if(t)put('theme',val);else try{localStorage.removeItem('theme')}catch(e){}
+    [].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===val)});
+  }
+  function saveTheme(t,quiet){
+    var val=t==='dark'?'dark':'light';
+    saving=saving.then(function(){return db.auth.updateUser({data:{theme:val}})})
+      .then(function(r){if(r.error)throw r.error;if(!quiet)say('Saved')})
+      .catch(function(){say('Could not save to your account. Check your internet.')});
+  }
+  [].forEach.call(document.querySelectorAll('[data-th]'),function(b){
+    b.addEventListener('click',function(){themeTouched=true;saveTheme(b.dataset.th)});
+  });
+  var thBtn=document.getElementById('theme');
+  if(thBtn)thBtn.addEventListener('click',function(){
+    setTimeout(function(){themeTouched=true;saveTheme(document.documentElement.dataset.theme==='dark'?'dark':'light')},0);
+  });
   function loadPrefs(){
     db.auth.getUser().then(function(r){
       var user=r.data&&r.data.user;if(!user)return;
       var meta=user.user_metadata||{},last=owner(),mine=!last||last===user.id;
       put('nt-owner',user.id);
       /* nothing saved yet: keep this device's choices, unless they belong to another student */
+      if(!themeTouched){
+        if(meta.theme==='light'||meta.theme==='dark')useTheme(meta.theme);
+        else if(!mine)useTheme(null);
+        else if(localTheme())saveTheme(localTheme(),true);
+      }
       if(!dateTouched){
         if(meta.exam_date)useDate(meta.exam_date);
         else if(!mine)useDate(null);
-        else if(localDate())saveDate(localDate());
+        else if(localDate())saveDate(localDate(),true);
       }
       if(touched)return;
       var saved=meta.notif_prefs;
-      if(!saved&&mine)return savePrefs();
+      if(!saved&&mine)return savePrefs(true);
       KEYS.forEach(function(k){put('nt-'+k,saved&&saved[k]===false?'0':'1')});
       paintSwitches();badge();if(list.closest('.on'))render();
     }).catch(function(){});
