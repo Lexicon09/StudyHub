@@ -76,6 +76,10 @@
       <div class="ln-grid">
         <div class="ln-main">
           <section class="panel"><div class="well ln-player" id="lPlayer"></div></section>
+          <div class="ln-vbar" id="lVbar" hidden>
+            <div class="ln-vids" id="lVids" role="group" aria-label="Lesson videos"></div>
+            <a class="ln-yt" id="lYt" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+          </div>
           <div class="ln-head"><div><p class="cr-eye" id="lTopic"></p><h2 id="lTitle"></h2></div>
             <button type="button" class="ln-done" id="lDone" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Mark as complete</span></button></div>
           <div class="ln-nav"><button type="button" class="qz-btn" id="lPrev">← Previous</button><button type="button" class="qz-btn pri" id="lNext">Next lesson →</button></div>
@@ -126,6 +130,7 @@
   <div class="dr-foot"><button type="button" class="danger" id="sReset">Reset my data</button><a href="login.html">Log out</a></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<script src="../js/data/course-videos.js"></script>
 <script src="../js/pages/course.js"></script>
 <script src="../js/shared/sidebar.js"></script>
 

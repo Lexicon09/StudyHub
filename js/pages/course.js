@@ -31,7 +31,54 @@
   function nDone(){return lessons.filter(function(l){return done[l.s.id]}).length}
   function sync(){SH.saveProgress(code,done,lessons.length)}
   function pct(){return lessons.length?Math.round(nDone()/lessons.length*100):0}
-  function ytId(v){v=(v||'').trim();if(/^[\w-]{11}$/.test(v))return v;var m=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:''}
+  function ytEmbed(v){
+    v=(v||'').trim();if(!v)return null;
+    if(/^[\w-]{11}$/.test(v))return{src:'https://www.youtube-nocookie.com/embed/'+v+'?rel=0&modestbranding=1',kind:'video',url:'https://youtu.be/'+v};
+    var vid=(v.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/)||[])[1]||'';
+    var list=(v.match(/[?&]list=([A-Za-z0-9_-]+)/)||[])[1]||'';
+    if(vid&&list)return{src:'https://www.youtube-nocookie.com/embed/'+vid+'?list='+encodeURIComponent(list)+'&rel=0&modestbranding=1',kind:'playlist',url:v};
+    if(vid)return{src:'https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&modestbranding=1',kind:'video',url:v};
+    if(list)return{src:'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(list)+'&rel=0',kind:'playlist',url:v};
+    return null;
+  }
+  function localCourse(){
+    var map=window.SH_COURSE_VIDEOS||{},aliases=window.SH_COURSE_ALIASES||{};
+    return map[code]||map[aliases[code]]||null;
+  }
+  function findLocalVideos(title){
+    var lc=localCourse();if(!lc)return[];
+    var norm=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()};
+    var t=norm(title),best=[];
+    (lc.topics||[]).forEach(function(tp){
+      (tp.subs||[]).forEach(function(sub){
+        var st=norm(sub.title);
+        if(st===t||(t&&st&&(st.indexOf(t)>-1||t.indexOf(st)>-1)))best=sub.videos||[];
+      });
+    });
+    if(!best.length&&lc.playlist)best=[lc.playlist];
+    return best;
+  }
+  function lessonVideos(s){
+    var raw=[];
+    if(Array.isArray(s.videos))raw=s.videos;
+    else if(Array.isArray(s.video))raw=s.video;
+    else if(s.video)raw=[s.video];
+    if(!raw.length)raw=findLocalVideos(s.title);
+    return raw.map(ytEmbed).filter(Boolean);
+  }
+  function enrichContent(content){
+    if(!content)return localCourse();
+    var lc=localCourse();if(!lc)return content;
+    (content.topics||[]).forEach(function(tp){
+      (tp.subs||[]).forEach(function(s){
+        if(!s.video&&(!s.videos||!s.videos.length)){
+          var found=findLocalVideos(s.title);
+          if(found.length)s.videos=found;
+        }
+      });
+    });
+    return content;
+  }
   function view(v){['vDetails','vLearn','vSummary','vMissing'].forEach(function(x){$(x).hidden=x!==v});window.scrollTo(0,0)}
   function titleOf(){return data?data.title:NAMES[pre]+' ('+code+')'}
   var cur=null,open={};
@@ -69,11 +116,30 @@
     $('crBack').href='?c='+encodeURIComponent(code);$('crBack').lastChild.textContent='Course details';
     $('lCourse').textContent=code+' · '+data.title;paintLesson();
     var ls_=ls('cl',{});ls_[code]=l.s.id;lw('cl',ls_)}
-  function paintLesson(){
-    var l=cur,s=l.s,i=lessons.indexOf(l),id=ytId(s.video);
-    $('lPos').textContent='Lesson '+(i+1)+' of '+lessons.length;$('lTopic').textContent='Topic '+(l.t+1)+': '+data.topics[l.t].title;$('lTitle').textContent=s.id+'  '+s.title;
-    $('lPlayer').innerHTML=id?'<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1" title="'+esc(s.id+' '+s.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+  function renderPlayer(s,vids,idx){
+    var v=vids[idx];
+    $('lPlayer').innerHTML=v?'<iframe src="'+esc(v.src)+'" title="'+esc(s.id+' '+s.title+(vids.length>1?' ('+(v.kind==='playlist'?'Playlist ':'Video ')+(idx+1)+')':''))+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
       :'<div class="ln-soon"><span class="tile">'+IC.play+'</span><h3>Video coming soon</h3><p>The lecture video for this lesson has not been added yet. You can read the notes below.</p></div>';
+    var bar=$('lVbar'),box=$('lVids'),yt=$('lYt');
+    if(!v){bar.hidden=true;box.innerHTML='';return}
+    bar.hidden=false;yt.href=v.url;
+    if(vids.length>1){
+      var vc=0,pc=0;
+      box.hidden=false;
+      box.innerHTML=vids.map(function(item,k){
+        var lbl=item.kind==='playlist'?'Playlist '+(++pc):'Video '+(++vc);
+        return '<button type="button" class="ln-vid" data-vi="'+k+'" aria-pressed="'+(k===idx)+'">'+lbl+'</button>';
+      }).join('');
+    }else{box.hidden=true;box.innerHTML=''}
+  }
+  $('lVids').onclick=function(e){
+    var b=e.target.closest('button.ln-vid');if(!b||!cur)return;
+    renderPlayer(cur.s,lessonVideos(cur.s),+b.dataset.vi);
+  };
+  function paintLesson(){
+    var l=cur,s=l.s,i=lessons.indexOf(l),vids=lessonVideos(s);
+    $('lPos').textContent='Lesson '+(i+1)+' of '+lessons.length;$('lTopic').textContent='Topic '+(l.t+1)+': '+data.topics[l.t].title;$('lTitle').textContent=s.id+'  '+s.title;
+    renderPlayer(s,vids,0);
     $('pN').innerHTML=s.notes.map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
     $('pK').innerHTML='<ul class="kt">'+s.key.map(function(k){return '<li>'+IC.ok+'<span>'+esc(k)+'</span></li>'}).join('')+'</ul>';
     $('lPrev').disabled=i===0;var last=i===lessons.length-1;$('lNext').textContent=last?'Finish course ✓':'Next lesson →';
@@ -117,13 +183,20 @@
   window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
   SH.ready.then(function(d){
     enrolled=d.enrolled;done=Object.assign({},d.progress[code]);NAMES=d.names;SCHOOL=d.schools;COLORS=d.colors;
-    valid=d.catalog.some(function(c){return c.code===code});
-    if(!valid||!window.db){route();return}
-    db.from('course_content').select('title,about,learn,topics').eq('course_code',code).maybeSingle().then(function(r){
-      if(r.error)alert('Could not load the lessons. Check your internet and reload.');
-      data=r.data||null;lessons=[];
+    var meta=window.SH_COURSE_META||{};
+    if(meta[pre]){if(!NAMES[pre])NAMES[pre]=meta[pre].name;if(!SCHOOL[pre])SCHOOL[pre]=meta[pre].school;if(!COLORS[pre])COLORS[pre]=meta[pre].color}
+    var lc=localCourse();
+    valid=d.catalog.some(function(c){return c.code===code})||!!lc;
+    function applyData(content){
+      data=enrichContent(content);lessons=[];
       if(data)data.topics.forEach(function(t,ti){t.subs.forEach(function(s){lessons.push({t:ti,s:s})})});
       route();
+    }
+    if(!valid){route();return}
+    if(!window.db){applyData(null);return}
+    db.from('course_content').select('title,about,learn,topics').eq('course_code',code).maybeSingle().then(function(r){
+      if(r.error&&!lc)alert('Could not load the lessons. Check your internet and reload.');
+      applyData(r.data||null);
     });
   });
 })();
