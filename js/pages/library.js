@@ -89,9 +89,6 @@
       opt.value=code;opt.textContent=code;
       sel.appendChild(opt);
     });
-    var rev=document.createElement('option');
-    rev.value='review';rev.textContent='Uncategorized';
-    sel.appendChild(rev);
   }
 
   function loadPage(targetPage){
@@ -109,7 +106,11 @@
 
     var query=db
       .from('library_resources')
-      .select('course_code,title,type,level,file_path,file_url,file_size',{count:'exact'});
+      .select('course_code,title,type,level,file_path,file_url,file_size',{count:'exact'})
+      .neq('course_code','review')
+      .neq('type','review')
+      .or('level.is.null,level.neq.review')
+      .or('file_url.is.null,file_url.not.ilike.%test_pdf_upload.pdf%');
 
     if(tab)query=query.eq('type',tab);
     if(course)query=query.eq('course_code',course);
