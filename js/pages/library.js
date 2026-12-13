@@ -77,18 +77,39 @@
     if(!sel)return;
     var catalog=(window.SH&&SH.data&&Array.isArray(SH.data.catalog))?SH.data.catalog:[];
     var seen={},codes=[];
-    catalog.forEach(function(c){
-      if(c&&c.code&&!seen[c.code]){seen[c.code]=true;codes.push(c.code)}
-    });
-    ['BIO 101','CHE 101','MTS 101','PHY 101','PHY 103'].forEach(function(code){
+    function addCode(code){
+      if(!code||code==='review')return;
       if(!seen[code]){seen[code]=true;codes.push(code)}
-    });
-    codes.sort();
-    codes.forEach(function(code){
-      var opt=document.createElement('option');
-      opt.value=code;opt.textContent=code;
-      sel.appendChild(opt);
-    });
+    }
+    catalog.forEach(function(c){if(c)addCode(c.code)});
+    ['BIO 101','CHE 101','MTS 101','PHY 101','PHY 103'].forEach(addCode);
+
+    function renderOptions(){
+      var cur=sel.value;
+      sel.innerHTML='<option value="">All courses</option>';
+      codes.slice().sort().forEach(function(code){
+        var opt=document.createElement('option');
+        opt.value=code;opt.textContent=code;
+        sel.appendChild(opt);
+      });
+      if(cur&&seen[cur])sel.value=cur;
+    }
+    renderOptions();
+
+    if(window.db){
+      db.from('library_resources')
+        .select('course_code')
+        .neq('course_code','review')
+        .neq('type','review')
+        .or('level.is.null,level.neq.review')
+        .limit(2000)
+        .then(function(r){
+          if(r&&!r.error&&Array.isArray(r.data)){
+            r.data.forEach(function(row){addCode(row.course_code)});
+            renderOptions();
+          }
+        });
+    }
   }
 
   function loadPage(targetPage){

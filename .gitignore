@@ -19,6 +19,7 @@ desktop.ini
 
 # Generated Cloudinary PDF inventory
 pdf-list.csv
+generated/
 
 # Local YouTube links assets
 assets/youtube links/
