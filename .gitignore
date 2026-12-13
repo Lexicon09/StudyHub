@@ -23,3 +23,12 @@ generated/
 
 # Local YouTube links assets
 assets/youtube links/
+
+# Local Supabase course_content export
+course_content.csv
+course_content.csv.csv
+
+# Generated YouTube candidate search CSV and progress state
+video-candidates.csv
+video-search-progress.json
+added-videos.csv

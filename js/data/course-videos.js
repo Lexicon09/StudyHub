@@ -16,7 +16,6 @@
   var ANA203_PLAYLIST = ['https://youtube.com/playlist?list=PLR_asVAJZZp9tCdpD1yBZdPb0-i_z8CsO&si=Bj9sG9d1F84z9eWA'];
 
   window.SH_COURSE_ALIASES = {
-    'MTH 101': 'MTS 101',
     'MTH 201': 'MTS 201',
     'MTH 315': 'MTS 315'
   };
@@ -51,6 +50,45 @@
   };
 
   window.SH_COURSE_VIDEOS = {
+    'MTH 101': {
+      title: 'Elementary Mathematics I',
+      thumbnail: 'https://i.ytimg.com/vi/1EGFSefe5II/hqdefault.jpg',
+      about: 'Foundational calculus covering functions and their graphs, limits, continuity, differentiation from first principles, and rules of differentiation.',
+      learn: [
+        'Analyze functions and sketch their graphs',
+        'Evaluate limits of functions and determine continuity',
+        'Compute derivatives from first principles',
+        'Apply standard rules of differentiation'
+      ],
+      topics: [
+        {
+          title: 'Functions and limits',
+          subs: [
+            lesson('1.1', 'Functions and their graphs', 30, [
+              'https://www.youtube.com/watch?v=1EGFSefe5II'
+            ]),
+            lesson('1.2', 'Limits of a function', 20, [
+              'https://www.youtube.com/watch?v=YNstP0ESndU'
+            ]),
+            lesson('1.3', 'Continuity', 30, [
+              'https://www.youtube.com/watch?v=OEE5-M4aY4k'
+            ])
+          ]
+        },
+        {
+          title: 'Differentiation',
+          subs: [
+            lesson('2.1', 'The derivative from first principles', 15, [
+              'https://www.youtube.com/watch?v=2IIfjY7Sjns'
+            ]),
+            lesson('2.2', 'Rules of differentiation', 15, [
+              'https://www.youtube.com/watch?v=AdLAkD-r9Rs'
+            ])
+          ]
+        }
+      ]
+    },
+
     'MTS 101': {
       title: 'Introductory Mathematics I',
       thumbnail: 'https://i.ytimg.com/vi/N4ryThY-LHE/hqdefault.jpg',
@@ -126,27 +164,60 @@
         {
           title: 'Atomic Structure & Electronic Theory',
           subs: [
-            lesson('1.1', 'Atoms: Atomic Structures and Modern Electronic Theory of Atoms', 25, CHE101_PLAYLIST),
-            lesson('1.2', 'Aufbau Method, Hund\'s Rule, Pauli Exclusion Principles', 20, CHE101_PLAYLIST),
-            lesson('1.3', 'Atomic Spectra: Absorption and Emission Spectra', 20, CHE101_PLAYLIST)
+            lesson('1.1', 'Atoms: Atomic Structures and Modern Electronic Theory of Atoms', 25, [
+              'https://www.youtube.com/watch?v=4sLXUr2HWIs',
+              CHE101_PLAYLIST[0]
+            ]),
+            lesson('1.2', 'Aufbau Method, Hund\'s Rule, Pauli Exclusion Principles', 20, [
+              'https://www.youtube.com/watch?v=C6afrc1QS6Y',
+              CHE101_PLAYLIST[0]
+            ]),
+            lesson('1.3', 'Atomic Spectra: Absorption and Emission Spectra', 20, [
+              'https://www.youtube.com/watch?v=1uPyq63aRvg',
+              CHE101_PLAYLIST[0]
+            ])
           ]
         },
         {
           title: 'Chemical Kinetics & Equilibrium',
           subs: [
-            lesson('2.1', 'Reaction Rate, Factors, Rate Law & Rate Order', 25, CHE101_PLAYLIST),
-            lesson('2.2', 'Integrated Rate Law, Half-life & Arrhenius Equation', 25, CHE101_PLAYLIST),
-            lesson('2.3', 'Mechanism of Chemical Reactions', 20, CHE101_PLAYLIST),
-            lesson('2.4', 'Chemical Equilibrium: Concepts & Calculations (Kp, Kc)', 25, CHE101_PLAYLIST)
+            lesson('2.1', 'Reaction Rate, Factors, Rate Law & Rate Order', 25, [
+              'https://www.youtube.com/watch?v=wYqQCojggyM',
+              CHE101_PLAYLIST[0]
+            ]),
+            lesson('2.2', 'Integrated Rate Law, Half-life & Arrhenius Equation', 25, [
+              'https://www.youtube.com/watch?v=16fFjAcxJSc',
+              CHE101_PLAYLIST[0]
+            ]),
+            lesson('2.3', 'Mechanism of Chemical Reactions', 20, [
+              'https://www.youtube.com/watch?v=ShzW1LoQgoc',
+              CHE101_PLAYLIST[0]
+            ]),
+            lesson('2.4', 'Chemical Equilibrium: Concepts & Calculations (Kp, Kc)', 25, [
+              'https://www.youtube.com/watch?v=s0PnM_LlUp4',
+              CHE101_PLAYLIST[0]
+            ])
           ]
         },
         {
           title: 'Energetics, Electrochemistry, Radioactivity & Solutions',
           subs: [
-            lesson('3.1', 'Energetics & Thermodynamics: Heat, Work, Hess Law, Enthalpy, Entropy, Gibbs Free Energy', 30, CHE101_PLAYLIST),
-            lesson('3.2', 'Electrochemistry: Electrochemical Cells, Electrode Potential & Electrolysis', 25, CHE101_PLAYLIST),
-            lesson('3.3', 'Radioactivity: Decay, Half-life, Nuclear Fission & Fusion', 25, CHE101_PLAYLIST),
-            lesson('3.4', 'Solutions & Colligative Properties', 20, CHE101_PLAYLIST)
+            lesson('3.1', 'Energetics & Thermodynamics: Heat, Work, Hess Law, Enthalpy, Entropy, Gibbs Free Energy', 30, [
+              'https://www.youtube.com/watch?v=8N1BxHgsoOw',
+              CHE101_PLAYLIST[0]
+            ]),
+            lesson('3.2', 'Electrochemistry: Electrochemical Cells, Electrode Potential & Electrolysis', 25, [
+              'https://www.youtube.com/watch?v=9blB-uMTIAM',
+              CHE101_PLAYLIST[0]
+            ]),
+            lesson('3.3', 'Radioactivity: Decay, Half-life, Nuclear Fission & Fusion', 25, [
+              'https://www.youtube.com/watch?v=4mI9d0IUGxc',
+              CHE101_PLAYLIST[0]
+            ]),
+            lesson('3.4', 'Solutions & Colligative Properties', 20, [
+              'https://www.youtube.com/watch?v=c8dDLe37ONg',
+              CHE101_PLAYLIST[0]
+            ])
           ]
         }
       ]
@@ -172,7 +243,8 @@
             ]),
             lesson('1.2', 'Vectors: Definition, Addition, Product, Components & Unit Vectors', 30, [
               'https://www.youtube.com/playlist?list=PLd9C0mK68wgJNPZ0WmUqxfJanZQ_Ocg8C',
-              'https://www.youtube.com/playlist?list=PLZnG0S6egzS-o5tIiAUP1jXOvFUSqvFrP'
+              'https://www.youtube.com/playlist?list=PLZnG0S6egzS-o5tIiAUP1jXOvFUSqvFrP',
+              'https://www.youtube.com/watch?v=0iNrGpwZwog'
             ])
           ]
         },
@@ -181,7 +253,8 @@
           subs: [
             lesson('2.1', 'Displacement, Velocity, Acceleration, Free Fall & Projectiles', 35, [
               'https://www.youtube.com/playlist?list=PLuRfL8alk4ToX_yLpZXv49RsfyMcbvyfI',
-              'https://www.youtube.com/playlist?list=PL5MCSdEWewJFlHnvQ_jByEu-OUUFl8x_0'
+              'https://www.youtube.com/playlist?list=PL5MCSdEWewJFlHnvQ_jByEu-OUUFl8x_0',
+              'https://www.youtube.com/watch?v=-Py2zI29THg'
             ]),
             lesson('2.2', 'Fundamental Laws of Mechanics: Forces, Interactions & Friction', 30, [
               'https://www.youtube.com/playlist?list=PLmEdJE-iyFbETpGJhUCEuAR7MWrf32mSw',
@@ -263,10 +336,14 @@
               'https://youtu.be/7583hOuZQTQ?si=_1DhIuaGVgVpiVnE'
             ]),
             lesson('1.3', 'Cell Structure, Organisation & Functions of Organelles', 22, [
-              'https://youtu.be/t5DvF5OVr1Y?si=rDoDd0CEkZa6sljY'
+              'https://youtu.be/t5DvF5OVr1Y?si=rDoDd0CEkZa6sljY',
+              'https://www.youtube.com/watch?v=URUJD5NEXC8'
             ]),
             lesson('1.4', 'Difference between Plant and Animal Cell', 15, [
               'https://youtu.be/KiL1nBT-Oog?si=Og4SXxxOOcaAtysx'
+            ]),
+            lesson('1.5', 'The Cell: Cell Division, Mitosis and Meiosis, Characteristics, Differences and Similarities', 15, [
+              'https://www.youtube.com/watch?v=zrKdz93WlVk'
             ])
           ]
         },
@@ -280,13 +357,16 @@
               'https://youtu.be/b15Hy3jCPDs?si=kMNPcLj0Z2QeW2T1'
             ]),
             lesson('2.3', 'Varieties, Life Cycles & Function of Fungi', 20, [
-              'https://youtu.be/gIEm3QV58Dw?si=qmV0M731p5bC5t4y'
+              'https://youtu.be/gIEm3QV58Dw?si=qmV0M731p5bC5t4y',
+              'https://www.youtube.com/watch?v=H5dKKo9Pjos'
             ]),
             lesson('2.4', 'Non-Vascular Plants: Algae, Moss & Liverwort', 20, [
-              'https://youtu.be/wzi4q-nInkg?feature=shared'
+              'https://youtu.be/wzi4q-nInkg?feature=shared',
+              'https://www.youtube.com/watch?v=eN5ROvxpx8Q'
             ]),
             lesson('2.5', 'Vascular Plants: Gymnosperms & Angiosperms', 20, [
-              'https://youtu.be/SAM5mcHkSxU?si=aOCEsR-SqugCuBex'
+              'https://youtu.be/SAM5mcHkSxU?si=aOCEsR-SqugCuBex',
+              'https://www.youtube.com/watch?v=NRWRU1LGAbs'
             ])
           ]
         },
@@ -300,7 +380,8 @@
               'https://youtu.be/R8_ScKzLAfE?si=XXlSyQb3fMBzDLJE'
             ]),
             lesson('3.3', 'Introduction to Mendelian Genetics & Limitations', 25, [
-              'https://youtu.be/3f_eisNPpnc?si=EbMTuKGGGR17-hZ5'
+              'https://youtu.be/3f_eisNPpnc?si=EbMTuKGGGR17-hZ5',
+              'https://www.youtube.com/watch?v=-FJWTDqlvbU'
             ]),
             lesson('3.4', 'Evolution: Introduction & Factors', 18, [
               'https://youtu.be/dyiZaHIRM6w?si=CzV1XFllMkE71Anj'
@@ -329,7 +410,8 @@
           subs: [
             lesson('1.1', 'Elasticity: Hooke\'s Law, Young\'s, Shear & Bulk Moduli', 25, [
               'https://youtu.be/HALbtyDUjp0?si=8Rqr6mgI5ZUOUNDA',
-              'https://youtube.com/playlist?list=PLYVDsiuOZP5oV8wwEEI7TuP4OcRSmndy_&si=6lcd_39ZvTAtP9T9'
+              'https://youtube.com/playlist?list=PLYVDsiuOZP5oV8wwEEI7TuP4OcRSmndy_&si=6lcd_39ZvTAtP9T9',
+              'https://www.youtube.com/watch?v=OutxSSkTchQ'
             ])
           ]
         },
@@ -340,11 +422,17 @@
               'https://youtube.com/playlist?list=PL2ezV3TVIcZTeQIY60mWaTa_RZ3aIyboK&si=r9iUwGFEuNDjIAj0'
             ]),
             lesson('2.2', 'Hydrostatics, Buoyancy & Hydrodynamics (Bernoulli & Continuity)', 30, [
-              'https://youtube.com/playlist?list=PL2ezV3TVIcZQQ-VfnLhL38OP5C9GBsoqw&si=IDOUsfBe0vK8habp'
+              'https://youtube.com/playlist?list=PL2ezV3TVIcZQQ-VfnLhL38OP5C9GBsoqw&si=IDOUsfBe0vK8habp',
+              'https://www.youtube.com/watch?v=Qgl_l0H7Qgc'
             ]),
             lesson('2.3', 'Viscosity, Laminar Flow & Surface Tension', 30, [
-              'https://youtube.com/playlist?list=PL2ezV3TVIcZTlZdcFD41sUG3lbGURX-RG&si=Gaby5EyNv_0aWo85'
-            ])
+              'https://youtube.com/playlist?list=PL2ezV3TVIcZTlZdcFD41sUG3lbGURX-RG&si=Gaby5EyNv_0aWo85',
+              'https://www.youtube.com/watch?v=UeQu19VChjE'
+            ]),
+            lesson('2.4', 'Temperature: The Zeroth Law of Thermodynamics', 10, [
+              'https://www.youtube.com/watch?v=S2hsaTO0bO8'
+            ]),
+            lesson('2.5', 'Kinetic Theory of Gases', 20, [])
           ]
         }
       ]
@@ -365,12 +453,15 @@
           title: 'Gases, Thermodynamics & Kinetics',
           subs: [
             lesson('1.1', 'Kinetic Theory of Gases & Behaviour of Real Gases', 30, [
+              'https://www.youtube.com/watch?v=oRDuEvMvXwY',
               'https://youtube.com/playlist?list=PLVBTodANSR8k77chxAPxGKcagm0eBPuu2&si=wJcNC7JYbc9GY_85'
             ]),
             lesson('1.2', 'Laws of Thermodynamics, Entropy, Enthalpy & Free Energy', 30, [
+              'https://www.youtube.com/watch?v=lN66F9V7-_Q',
               'https://youtube.com/playlist?list=PLVBTodANSR8k77chxAPxGKcagm0eBPuu2&si=wJcNC7JYbc9GY_85'
             ]),
             lesson('1.3', 'Phase Equilibria & Rate Laws (Zero, First & Second Order)', 30, [
+              'https://www.youtube.com/watch?v=7I0Xg92_eA4',
               'https://youtube.com/playlist?list=PLVBTodANSR8k77chxAPxGKcagm0eBPuu2&si=wJcNC7JYbc9GY_85'
             ])
           ]
@@ -413,7 +504,8 @@
             ]),
             lesson('2.4', 'Haloalkanes', 25, [
               'https://youtube.com/playlist?list=PLrbbdKPpHzDSkm7FcajueoGJik1xvEXrf&si=gAlNFWg06FKMyqpg'
-            ])
+            ]),
+            lesson('2.5', 'Photochemistry and application of free radical chemistry in organic synthesis', 25, [])
           ]
         }
       ]
@@ -433,14 +525,23 @@
         {
           title: 'Osteology & Joints of the Upper Limb',
           subs: [
-            lesson('1.1', 'Osteology & Joints of the Upper Limb (Shoulder, Elbow, Wrist)', 35, ANA203_PLAYLIST)
+            lesson('1.1', 'Osteology & Joints of the Upper Limb (Shoulder, Elbow, Wrist)', 35, [
+              'https://www.youtube.com/watch?v=mGDUG-MYRPs',
+              ANA203_PLAYLIST[0]
+            ])
           ]
         },
         {
           title: 'Regions, Nerves & Vessels',
           subs: [
-            lesson('2.1', 'Pectoral Region, Mammary Gland & Axilla', 30, ANA203_PLAYLIST),
-            lesson('2.2', 'Brachial Plexus, Cubital Fossa & Anatomical Snuff Box', 30, ANA203_PLAYLIST)
+            lesson('2.1', 'Pectoral Region, Mammary Gland & Axilla', 30, [
+              'https://www.youtube.com/watch?v=MorKbtoXGmk',
+              ANA203_PLAYLIST[0]
+            ]),
+            lesson('2.2', 'Brachial Plexus, Cubital Fossa & Anatomical Snuff Box', 30, [
+              'https://www.youtube.com/watch?v=mdnTFA2588Q',
+              ANA203_PLAYLIST[0]
+            ])
           ]
         }
       ]
@@ -547,6 +648,54 @@
             ]),
             lesson('2.6', 'Sampling, Sampling Techniques and Methods in Analytical Chemistry', 20, [
               'https://youtu.be/-dkv9SCTxBs?si=OCmtdrBKBsEwluAd'
+            ])
+          ]
+        }
+      ]
+    },
+
+    'MEE 101': {
+      title: 'Engineering Drawing I',
+      thumbnail: 'https://i.ytimg.com/vi/0Q6QwvtjVm8/hqdefault.jpg',
+      about: 'Foundational engineering graphics covering drawing instruments, paper sizes, lettering, geometrical construction, tangency, pictorial drawing, orthographic projection, and surface development.',
+      learn: [
+        'Use standard engineering drawing instruments, paper layouts, and line types',
+        'Perform geometrical constructions, bisections, polygons, and tangency',
+        'Create isometric, oblique, perspective, and orthographic projections',
+        'Apply dimensioning and develop simple geometric surfaces'
+      ],
+      topics: [
+        {
+          title: 'Foundations & Geometrical Construction',
+          subs: [
+            lesson('1.1', 'Instruments for Engineering Drawing and their Uses', 15, [
+              'https://www.youtube.com/watch?v=0Q6QwvtjVm8'
+            ]),
+            lesson('1.2', 'Drawing Paper Sizes, Margins and Title Blocks', 15, [
+              'https://www.youtube.com/watch?v=OOMLwD0ogrk'
+            ]),
+            lesson('1.3', 'Lettering and Types of Line', 15, [
+              'https://www.youtube.com/watch?v=AK4p_xZLeFY'
+            ]),
+            lesson('1.4', 'Geometrical Construction: Bisection of Lines and Angles and their Applications', 20, [
+              'https://www.youtube.com/watch?v=Vb6Ftyc5-Y4'
+            ]),
+            lesson('1.5', 'Polygon, Tangency, Locus of Simple Mechanisms', 20, [
+              'https://www.youtube.com/watch?v=RvgKKN20Vws'
+            ])
+          ]
+        },
+        {
+          title: 'Projections, Dimensioning & Development',
+          subs: [
+            lesson('2.1', 'Pictorial Drawing: Isometric, Oblique and Perspectives', 20, [
+              'https://www.youtube.com/watch?v=8GO0u7mRxvI'
+            ]),
+            lesson('2.2', 'Orthographic Projection', 20, [
+              'https://www.youtube.com/watch?v=dKNnTxwSS-Q'
+            ]),
+            lesson('2.3', 'Dimensioning and Development of Simple Shapes', 35, [
+              'https://www.youtube.com/watch?v=FBR8o8jA4Q8'
             ])
           ]
         }
