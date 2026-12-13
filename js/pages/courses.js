@@ -12,25 +12,89 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
   $('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};
 
-  /* ---- Courses: replace this sample list with your real data ---- */
-  var C=[],COLORS={};
-  var ICO={book:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/></svg>',search:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'};
-  /* lessons available per course: update when you add a course to course.html */
-  var LESSONS={};
+  var C=[],COLORS={},FALLBACK_COLOR='#FF5B1F';
+  var ICO={
+    book:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/></svg>',
+    search:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    dots:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>'
+  };
+  var LESSONS={},HAS_VIDEO={};
   var enrolled=[],cp={},view='all',page=1,PER=8;
+
+  function isYt(u){return /(?:youtube\.com|youtu\.be)/i.test(String(u||''))}
+  function topicsHaveVideo(topics){
+    if(!Array.isArray(topics))return false;
+    for(var i=0;i<topics.length;i++){
+      var subs=topics[i]&&topics[i].subs;
+      if(!Array.isArray(subs))continue;
+      for(var j=0;j<subs.length;j++){
+        var s=subs[j];
+        if(!s)continue;
+        if(isYt(s.video))return true;
+        if(Array.isArray(s.videos)&&s.videos.some(isYt))return true;
+      }
+    }
+    return false;
+  }
+  function addLocalVideos(){
+    var map=window.SH_COURSE_VIDEOS||{},aliases=window.SH_COURSE_ALIASES||{};
+    Object.keys(map).forEach(function(code){
+      if(map[code]&&topicsHaveVideo(map[code].topics))HAS_VIDEO[code]=true;
+    });
+    Object.keys(aliases).forEach(function(a){
+      var target=aliases[a];
+      if(HAS_VIDEO[target])HAS_VIDEO[a]=true;
+      else if(HAS_VIDEO[a])HAS_VIDEO[target]=true;
+    });
+  }
+  function hasVideo(code){
+    if(HAS_VIDEO[code])return true;
+    var aliases=window.SH_COURSE_ALIASES||{};
+    return !!(aliases[code]&&HAS_VIDEO[aliases[code]]);
+  }
+
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
   function pct(c){var p=cp[c];return p&&p.total?Math.round(p.done/p.total*100):0}
+  function safeColor(c){
+    var col=(c&&c.color)||COLORS[(c.code||'').slice(0,3)]||FALLBACK_COLOR;
+    return /^#[0-9a-f]{3,8}$/i.test(col)?col:FALLBACK_COLOR;
+  }
+  function coverSvg(code,col){
+    return '<div class="cover" style="--cov:'+col+'">'+
+      '<svg class="cover-art" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true">'+
+        '<circle cx="276" cy="24" r="64" fill="currentColor" opacity=".12"/>'+
+        '<circle cx="44" cy="112" r="46" fill="currentColor" opacity=".08"/>'+
+        '<path d="M0 98Q110 68 220 96T320 78V120H0Z" fill="#000" opacity=".18"/>'+
+      '</svg>'+
+      '<span class="cover-code">'+esc(code)+'</span>'+
+    '</div>';
+  }
+  function closeMenus(restoreFocus){
+    var open=$('list').querySelector('.cmw.open');
+    if(!open)return;
+    open.classList.remove('open');
+    var btn=open.querySelector('.more-btn'),m=open.querySelector('.cmenu');
+    if(btn){btn.setAttribute('aria-expanded','false');if(restoreFocus)btn.focus()}
+    if(m)m.hidden=true;
+  }
   function draw(){
+    closeMenus(false);
     var q=$('q').value.trim().toLowerCase(),sort=$('sort').value,status=$('status').value,lvl=$('lvl').value;
 
     var items=C.filter(function(c){
       var mine=enrolled.indexOf(c.code)>-1;
       if(view==='mine'&&!mine)return false;
-      /* enrolled courses are in progress until every lesson is marked complete */
       if(status==='progress'&&(!mine||pct(c.code)===100))return false;
       if(status==='done'&&!(mine&&pct(c.code)===100))return false;
       if(lvl&&c.level!=lvl)return false;
-      return (c.code+' '+c.dept+' '+c.school).toLowerCase().indexOf(q)>-1;
+      return (c.code+' '+(c.title||'')+' '+(c.dept||'')+' '+(c.school||'')).toLowerCase().indexOf(q)>-1;
     }).sort(function(a,b){
+      var av=hasVideo(a.code)?0:1,bv=hasVideo(b.code)?0:1;
+      if(av!==bv)return av-bv;
       if(sort==='level')return a.level-b.level||a.code.localeCompare(b.code);
       return (sort==='za'?-1:1)*a.code.localeCompare(b.code);
     });
@@ -38,10 +102,19 @@
     var from=(page-1)*PER,shown=items.slice(from,from+PER);
     $('c-mine').textContent=enrolled.length;$('c-all').textContent=C.length;
     $('list').innerHTML=shown.length?'<div class="cards">'+shown.map(function(c){
-      var on=enrolled.indexOf(c.code)>-1,col=COLORS[c.code.slice(0,3)];
-      var thumb=window.SH_COURSE_THUMB?window.SH_COURSE_THUMB(c.code):'';
-      var coverHtml=thumb?'<img class="cover-img" src="'+thumb+'" alt="" width="480" height="360" loading="lazy">':c.code.slice(0,3);
-      return '<article class="panel"><div class="cover" style="background:linear-gradient(135deg,'+col+',#16120E)">'+coverHtml+'<span>'+c.level+'L</span><span>3 Units</span></div><div class="well info"><small>'+(LESSONS[c.code]?LESSONS[c.code]+' lessons':'Lessons coming soon')+'</small><h3>'+c.code+'</h3><small>'+c.school+'</small><small>'+c.dept+'</small>'+(on?'<div class="pbar" aria-label="'+pct(c.code)+'% complete"><i style="width:'+pct(c.code)+'%"></i></div><small>'+pct(c.code)+'% complete</small><div class="act"><a class="go" href="course.html?c='+encodeURIComponent(c.code)+'">'+(pct(c.code)===100?'Review course':pct(c.code)?'Continue':'View course')+'</a><button type="button" class="un" data-code="'+c.code+'" aria-label="Unenroll from '+c.code+'">Unenroll</button></div>':'<div class="act"><button type="button" class="enr" data-code="'+c.code+'">Enroll now</button><a class="det" href="course.html?c='+encodeURIComponent(c.code)+'">Details</a></div>')+'</div></article>';
+      var on=enrolled.indexOf(c.code)>-1,col=safeColor(c),p=pct(c.code);
+      var title=c.title||c.dept||'Course details';
+      var units=c.units||3;
+      var lessons=LESSONS[c.code]?LESSONS[c.code]+' lessons':'Lessons soon';
+      var meta=c.level+'L · '+units+' units · '+lessons;
+      var href='course.html?c='+encodeURIComponent(c.code);
+      var progressHtml=on
+        ?'<div class="pwrap"><div class="pbar" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+p+'% complete"><i style="width:'+p+'%"></i></div><small class="pmeta"><span>Progress</span><span>'+p+'%</span></small></div>'
+        :'';
+      var actionsHtml=on
+        ?'<div class="act"><a class="go" href="'+href+'">'+(p?'Continue':'Start')+'</a><div class="cmw"><button type="button" class="more-btn" aria-haspopup="menu" aria-expanded="false" aria-label="More options for '+esc(c.code)+'">'+ICO.dots+'</button><div class="cmenu" role="menu" hidden><a role="menuitem" href="'+href+'">Course details</a><button type="button" role="menuitem" class="un" data-code="'+esc(c.code)+'">Unenroll</button></div></div></div>'
+        :'<div class="act"><button type="button" class="enr" data-code="'+esc(c.code)+'">Enroll</button><a class="det" href="'+href+'">Details</a></div>';
+      return '<article class="panel ccard">'+coverSvg(c.code,col)+'<div class="well info"><h3>'+esc(c.code)+'</h3><p class="ctitle">'+esc(title)+'</p><small class="cmeta">'+esc(meta)+'</small>'+progressHtml+actionsHtml+'</div></article>';
     }).join('')+'</div>'
     :'<div class="nothing empty"><span class="tile">'+(view==='mine'&&!enrolled.length?ICO.book:ICO.search)+'</span>'+
       (view==='mine'&&!enrolled.length?'<h3>No courses yet</h3><p>Browse the course catalogue to get started.</p><button type="button" class="btn" id="browse">Browse courses →</button>':'<h3>No matching courses</h3><p>Try another search or filter.</p>')+'</div>';
@@ -54,13 +127,52 @@
   $('q').oninput=$('sort').onchange=$('status').onchange=$('lvl').onchange=function(){page=1;draw()};
   $('pager').onclick=function(e){var b=e.target.closest('button');if(b){page=+b.dataset.p;draw();$('tabs').scrollIntoView()}};
   $('list').onclick=function(e){
+    var mb=e.target.closest('.more-btn');
+    if(mb){
+      e.stopPropagation();
+      var wrap=mb.closest('.cmw'),m=wrap.querySelector('.cmenu'),was=wrap.classList.contains('open');
+      closeMenus(false);
+      if(!was){
+        wrap.classList.add('open');mb.setAttribute('aria-expanded','true');m.hidden=false;
+        var first=m.querySelector('[role="menuitem"]');if(first)first.focus();
+      }
+      return;
+    }
     var b=e.target.closest('button');if(!b)return;
     if(b.id==='browse')return show('all');
     var code=b.dataset.code;if(!code)return;
+    closeMenus(false);
     if(b.classList.contains('un'))sbConfirm({title:'Unenroll from '+code+'?',text:'The course will leave My courses and you will leave its course group. Your progress is kept if you enroll again.',ok:'Unenroll',danger:true,icon:'out'}).then(function(y){if(y)SH.unenroll(code).then(draw)});
     else sbConfirm({title:'Enroll in '+code+'?',text:'The course will be added to My courses and you can start learning right away.',ok:'Enroll',icon:'book'}).then(function(y){if(y)SH.enroll(code).then(draw)});
   };
-  SH.ready.then(function(d){enrolled=d.enrolled;cp=d.cp;COLORS=d.colors;
-    C=d.catalog.map(function(c){return{code:c.code,school:c.school,dept:c.dept,level:c.level,topics:c.topics}});
-    d.catalog.forEach(function(c){if(c.lessons)LESSONS[c.code]=c.lessons});draw()});
+  document.addEventListener('click',function(e){if(!e.target.closest('.cmw'))closeMenus(false)});
+  document.addEventListener('keydown',function(e){
+    var open=$('list').querySelector('.cmw.open');
+    if(!open)return;
+    var items=[].slice.call(open.querySelectorAll('[role="menuitem"]'));
+    if(e.key==='Escape'){e.preventDefault();closeMenus(true);return}
+    if(e.key==='Tab'){closeMenus(false);return}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      var idx=items.indexOf(document.activeElement);
+      var next=(idx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+      if(items[next])items[next].focus();
+    }
+  });
+  SH.ready.then(function(d){
+    enrolled=d.enrolled;cp=d.cp;COLORS=d.colors;
+    C=d.catalog.map(function(c){return{code:c.code,title:c.title,color:c.color,school:c.school,dept:c.dept,level:c.level,topics:c.topics}});
+    d.catalog.forEach(function(c){if(c.lessons)LESSONS[c.code]=c.lessons});
+    addLocalVideos();
+    if(!window.db)return draw();
+    return db.from('course_content').select('course_code,topics').then(function(r){
+      if(!r.error&&Array.isArray(r.data)){
+        r.data.forEach(function(row){
+          if(row&&row.course_code&&topicsHaveVideo(row.topics))HAS_VIDEO[row.course_code]=true;
+        });
+        addLocalVideos();
+      }
+      draw();
+    },function(){draw()});
+  });
 })();
