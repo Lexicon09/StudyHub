@@ -63,8 +63,11 @@
     var col=(c&&c.color)||COLORS[(c.code||'').slice(0,3)]||FALLBACK_COLOR;
     return /^#[0-9a-f]{3,8}$/i.test(col)?col:FALLBACK_COLOR;
   }
-  function coverSvg(code,col){
-    return '<div class="cover" style="--cov:'+col+'">'+
+  function coverHtml(code,col){
+    var thumb=window.SH_COURSE_THUMB?window.SH_COURSE_THUMB(code):'';
+    var img=thumb?'<img class="cover-img" src="'+esc(thumb)+'" alt="" loading="lazy" onerror="var p=this.parentNode;if(p)p.classList.remove(\'has-thumb\');this.remove()">':'';
+    return '<div class="cover'+(thumb?' has-thumb':'')+'" style="--cov:'+col+'">'+
+      img+
       '<svg class="cover-art" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true">'+
         '<circle cx="276" cy="24" r="64" fill="currentColor" opacity=".12"/>'+
         '<circle cx="44" cy="112" r="46" fill="currentColor" opacity=".08"/>'+
@@ -114,7 +117,7 @@
       var actionsHtml=on
         ?'<div class="act"><a class="go" href="'+href+'">'+(p?'Continue':'Start')+'</a><div class="cmw"><button type="button" class="more-btn" aria-haspopup="menu" aria-expanded="false" aria-label="More options for '+esc(c.code)+'">'+ICO.dots+'</button><div class="cmenu" role="menu" hidden><a role="menuitem" href="'+href+'">Course details</a><button type="button" role="menuitem" class="un" data-code="'+esc(c.code)+'">Unenroll</button></div></div></div>'
         :'<div class="act"><button type="button" class="enr" data-code="'+esc(c.code)+'">Enroll</button><a class="det" href="'+href+'">Details</a></div>';
-      return '<article class="panel ccard">'+coverSvg(c.code,col)+'<div class="well info"><h3>'+esc(c.code)+'</h3><p class="ctitle">'+esc(title)+'</p><small class="cmeta">'+esc(meta)+'</small>'+progressHtml+actionsHtml+'</div></article>';
+      return '<article class="panel ccard">'+coverHtml(c.code,col)+'<div class="well info"><h3>'+esc(c.code)+'</h3><p class="ctitle">'+esc(title)+'</p><small class="cmeta">'+esc(meta)+'</small>'+progressHtml+actionsHtml+'</div></article>';
     }).join('')+'</div>'
     :'<div class="nothing empty"><span class="tile">'+(view==='mine'&&!enrolled.length?ICO.book:ICO.search)+'</span>'+
       (view==='mine'&&!enrolled.length?'<h3>No courses yet</h3><p>Browse the course catalogue to get started.</p><button type="button" class="btn" id="browse">Browse courses →</button>':'<h3>No matching courses</h3><p>Try another search or filter.</p>')+'</div>';
