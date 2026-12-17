@@ -21,7 +21,7 @@
   function ico(d){var w=document.createElement('span');w.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';return w.firstChild}
   function empty(d,title,text){var b=el('div','empty'),t=el('span','tile');t.append(ico(d));b.append(t,el('h3','',title),el('p','',text));return b}
   function list(){
-    var q=$('q').value.trim().toLowerCase(),box=$('rooms');box.textContent='';
+    var qEl=document.querySelector('header .search input'),q=(qEl?qEl.value:'').trim().toLowerCase(),box=$('rooms');box.textContent='';
     [['Your groups',true],['Other groups',false]].forEach(function(g){
       var found=codes.filter(function(c){return (joined.indexOf(c)>-1)===g[1]&&(c+' '+NAMES[c.slice(0,3)]).toLowerCase().indexOf(q)>-1});
       if(!found.length)return;
@@ -279,14 +279,19 @@
     return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString([],{day:'numeric',month:'short'})+', '+t;
   }
   function paint(){
-    var mine=isMember(cur),m=$('msgs'),all=mine?(starOnly?stars:rows)[cur]:null;
+    var qEl=document.querySelector('header .search input'),q=(qEl?qEl.value:'').trim().toLowerCase();
+    var mine=isMember(cur),m=$('msgs'),raw=mine?(starOnly?stars:rows)[cur]:null;
+    var all=(raw&&q)?raw.filter(function(x){
+      var txt=((x.sender_name||'')+' '+(x.body||'')+' '+(x.files||[]).map(function(f){return f.name||''}).join(' ')).toLowerCase();
+      return txt.indexOf(q)>-1;
+    }):raw;
     /* stay where the reader is, unless they were already at the bottom */
     var bottom=shown!==cur||m.scrollHeight-m.scrollTop-m.clientHeight<80,top=m.scrollTop;
     shown=cur;m.textContent='';paintPins();
     var CHAT='<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>';
     if(!mine)m.append(empty(CHAT,'Members only','Join the group to see the conversation.'));
-    else if(!all)m.append(empty(CHAT,failed[cur]?'Could not load messages':'Loading messages…',failed[cur]||''));
-    else if(!all.length)m.append(starOnly?empty(STAR,'No starred messages','Long-press or right-click a message, then choose Star.'):empty(CHAT,'No messages yet','Start the conversation for '+cur+'.'));
+    else if(!raw)m.append(empty(CHAT,failed[cur]?'Could not load messages':'Loading messages…',failed[cur]||''));
+    else if(!all.length)m.append(q&&raw.length?empty(CHAT,'No matching posts','Try a different search.'):(starOnly?empty(STAR,'No starred messages','Long-press or right-click a message, then choose Star.'):empty(CHAT,'No messages yet','Start the conversation for '+cur+'.')));
     else all.forEach(function(x){
       var own=x.user_id===me,tagged=(x.mentions||[]).some(function(t){return t.id===me}),b=el('div','msg'+(own?' me':'')+(tagged?' tagged':''));if(!own)b.append(el('b','',x.sender_name));
       b.dataset.id=x.id;
@@ -349,7 +354,8 @@
   $('join-btn').onclick=askJoin;
   $('leave').onclick=function(){sbConfirm({title:'Leave '+cur+' group?',text:'You will stop seeing new messages for this course until you join again. Your earlier messages stay in the group.',ok:'Leave group',danger:true,icon:'out'}).then(function(y){if(y)member(false)})};
   $('back').onclick=function(){$('forum').classList.remove('chatting')};
-  $('q').oninput=list;
+  var qEl=document.querySelector('header .search input');
+  if(qEl){qEl.dataset.contextual='1';qEl.addEventListener('input',function(){list();paint()})}
 
   /* ---- attachments: pictures are made smaller before upload ---- */
   var pend=[],MAXF=10*1024*1024,MAXN=5;

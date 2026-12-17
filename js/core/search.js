@@ -61,6 +61,7 @@
     if(typeof to==='string')location.href=to;else setTimeout(to);
   }
   function show(){
+    if(input.dataset.contextual==='1')return close();
     var words=input.value.toLowerCase().split(/\s+/).filter(Boolean);
     if(!words.length)return close();
     found=ITEMS.filter(function(i){

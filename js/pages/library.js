@@ -119,7 +119,8 @@
     var id=++reqId;
     showLoading();
 
-    var qText=$('q').value.trim().replace(/[,()]/g,' ');
+    var qEl=document.querySelector('header .search input');
+    var qText=(qEl?qEl.value:'').trim().replace(/[,()]/g,' ');
     var course=$('course')?$('course').value:'';
     var lvl=$('lvl').value;
     var from=page*PAGE_SIZE;
@@ -215,10 +216,14 @@
     }
   };
 
-  $('q').oninput=function(){
-    clearTimeout(searchTimer);
-    searchTimer=setTimeout(function(){loadPage(0)},250);
-  };
+  var qEl=document.querySelector('header .search input');
+  if(qEl){
+    qEl.dataset.contextual='1';
+    qEl.addEventListener('input',function(){
+      clearTimeout(searchTimer);
+      searchTimer=setTimeout(function(){loadPage(0)},250);
+    });
+  }
   if($('course'))$('course').onchange=function(){loadPage(0)};
   $('lvl').onchange=function(){loadPage(0)};
 

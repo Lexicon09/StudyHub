@@ -26,16 +26,23 @@ var EXAM_END=(function(){var d='2027-02-22';try{d=localStorage.getItem('exam-end
   SH.ready.then(function(data){
   NAMES=data.names;en=data.enrolled;
   $('st-courses').textContent=en.length;
-  var box=$('my-courses');
+  var box=$('my-courses'),totalPct=0;
   if(!en.length){
     box.innerHTML='<div class="empty"><span class="tile">'+'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/></svg>'+'</span><h3>No courses yet</h3><p>Enroll in a course and it will show up here.</p><a class="btn" href="courses.html">Browse courses</a></div>';
   }else en.forEach(function(c){
-    var r=document.createElement('div'),t=document.createElement('div'),b=document.createElement('b'),m=document.createElement('small'),bar=document.createElement('div'),go=document.createElement('a');
+    var r=document.createElement('div'),t=document.createElement('div'),b=document.createElement('b'),m=document.createElement('small'),prog=document.createElement('div'),bar=document.createElement('div'),pct=document.createElement('span'),go=document.createElement('a');
     r.className='course';b.textContent=c;m.textContent=NAMES[c.slice(0,3)]||'Course';t.append(b,m);
     var cp=data.cp;var pc=cp[c]&&cp[c].total?Math.round(cp[c].done/cp[c].total*100):0;
-    bar.className='bar';bar.setAttribute('aria-label',pc+'% complete');bar.innerHTML='<i style="width:'+pc+'%"></i>';go.className='ghost';go.href='course.html?c='+encodeURIComponent(c);go.textContent=pc?'Continue':'View course';
-    r.append(t,bar,go);box.append(r);
+    totalPct+=pc;
+    prog.className='course-prog';
+    bar.className='bar';bar.setAttribute('aria-label',pc+'% complete');bar.innerHTML='<i style="width:'+pc+'%"></i>';
+    pct.className='pct';pct.textContent=pc+'%';
+    prog.append(bar,pct);
+    go.className='ghost';go.href='course.html?c='+encodeURIComponent(c);go.textContent=(pc?'Continue':'View course')+' \u2192';
+    r.append(t,prog,go);box.append(r);
   });
+  try{var op=[].filter.call(document.querySelectorAll('.panel h2'),function(h){return h.textContent==='Overall progress'})[0].parentNode;
+    op.querySelector('b').textContent=(en.length?Math.round(totalPct/en.length):0)+'%'}catch(e){}
   });
   $('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};
 })();

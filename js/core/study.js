@@ -7,7 +7,7 @@
       var h=s.querySelector('h2');return h&&h.textContent.trim()===title;
     })[0];
   }
-  var hours=find('Study hours'),activity=find('Study activity');
+  var hours=find('Study time')||find('Study hours'),activity=find('Study activity');
   function el(tag,text,css){var e=document.createElement(tag);if(text)e.textContent=text;if(css)e.style.cssText=css;return e}
   function button(text,fn,plain){
     var b=el('button',text);b.type='button';b.className='btn';b.onclick=fn;
@@ -107,16 +107,15 @@
     var well=activity.querySelector('.well'),top=Math.max.apply(null,days.map(function(d){return d.s}));
     if(!top)return;
     well.className='well';well.textContent='';
-    var bars=el('div',null,'display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px');
+    var bars=el('div',null,'display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end');
     days.forEach(function(d){
-      var col=el('div',null,'text-align:center;font-size:11px'),track=el('div',null,'height:90px;display:flex;align-items:flex-end;justify-content:center;margin:4px 0');
-      track.append(el('div',null,'width:60%;max-width:28px;border-radius:6px 6px 0 0;background:var(--orange);height:'+(d.s?Math.max(4,d.s/top*100):0)+'%'));
-      col.append(el('div',d.s?short(d.s):'–','color:var(--muted)'),track,el('div',d.name));
+      var col=el('div',null,'text-align:center;font-size:11px'),
+          track=el('div',null,'height:96px;width:60%;max-width:28px;margin:6px auto;border-radius:7px;background:var(--panel);display:flex;align-items:flex-end;overflow:hidden');
+      if(d.s)track.append(el('div',null,'width:100%;border-radius:7px;background:var(--orange);height:'+Math.max(6,Math.round(d.s/top*100))+'%'));
+      col.append(el('div',d.s?short(d.s):'\u00A0','color:var(--muted);min-height:16px'),track,el('div',d.name,'color:var(--muted)'));
       bars.append(col);
     });
-    startLink.style.alignSelf='center';
-    var foot=el('div',null,'text-align:center');foot.append(startLink);
-    well.append(bars,foot);
+    well.append(bars);
   }
 
   function load(){
