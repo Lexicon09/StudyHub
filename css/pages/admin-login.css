@@ -72,8 +72,8 @@ button,input{font:inherit;color:inherit}
 .al-fld span{font-size:12.5px;font-weight:500;color:var(--muted)}
 
 .al-input-wrap{
-  display:flex;align-items:center;gap:9px;height:40px;padding:0 12px;
-  border-radius:10px;border:1px solid var(--line);background:var(--well);
+  display:flex;align-items:center;gap:9px;height:44px;padding:0 14px;
+  border-radius:9999px;border:1px solid var(--line);background:var(--well);
   color:var(--muted);transition:border-color .15s;
 }
 .al-input-wrap:focus-within{border-color:var(--orange);color:var(--ink)}
@@ -97,7 +97,7 @@ button,input{font:inherit;color:inherit}
 
 .al-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  height:40px;padding:0 16px;border-radius:10px;border:0;
+  height:44px;padding:0 18px;border-radius:9999px;border:0;
   background:var(--orange);color:#fff;font-weight:600;cursor:pointer;
   margin-top:4px;transition:background .15s,transform .1s;
 }
