@@ -51,7 +51,7 @@
       <button class="icon" id="menu" aria-label="Open menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <nav class="crumb" aria-label="Breadcrumb"><span class="crumb-cur">Admin Dashboard</span></nav>
     </div>
-    <label class="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="admSearch" placeholder="Filter current view…" aria-label="Filter current view"></label>
+    <label class="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="admSearch" placeholder="Search features…" aria-label="Search"></label>
     <div class="head-right">
       <span class="role-pill" id="rolePill" hidden></span>
       <button class="icon push" id="theme" aria-label="Switch light or dark mode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
@@ -221,15 +221,10 @@
     <div class="adm-mbody">
       <label class="fld"><span>Full Name</span><input type="text" id="tName" required maxlength="80" placeholder="e.g. Dr. Adaobi Okafor"></label>
       <label class="fld"><span>Email Address</span><input type="email" id="tEmail" required placeholder="tutor@university.edu"></label>
-      <label class="fld"><span>Role</span>
-        <div class="sel-wrap">
-          <select id="tRole">
-            <option value="tutor">Course Tutor (Admin)</option>
-            <option value="super_admin">Super Admin</option>
-          </select>
-          <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </div>
-      </label>
+      <div class="fld"><span>Role</span>
+        <input type="hidden" id="tRole" value="tutor">
+        <div class="adm-dd" id="ddTRole" data-target="tRole" data-options='[{"v":"tutor","l":"Course Tutor (Admin)"},{"v":"super_admin","l":"Super Admin"}]'></div>
+      </div>
       <div class="fld" id="tCoursesWrap"><span>Assigned Courses</span>
         <div class="chk-grid" id="tCoursesGrid"></div>
       </div>
@@ -246,18 +241,10 @@
     <div class="adm-mbody">
       <div class="fld-row">
         <label class="fld"><span>Course Code</span><input type="text" id="cCode" required maxlength="16" placeholder="e.g. CSC 201"></label>
-        <label class="fld"><span>Level</span>
-          <div class="sel-wrap">
-            <select id="cLevel">
-              <option value="100">100 Level</option>
-              <option value="200">200 Level</option>
-              <option value="300">300 Level</option>
-              <option value="400">400 Level</option>
-              <option value="500">500 Level</option>
-            </select>
-            <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </div>
-        </label>
+        <div class="fld"><span>Level</span>
+          <input type="hidden" id="cLevel" value="100">
+          <div class="adm-dd" id="ddCLevel" data-target="cLevel" data-options='[{"v":"100","l":"100 Level"},{"v":"200","l":"200 Level"},{"v":"300","l":"300 Level"},{"v":"400","l":"400 Level"},{"v":"500","l":"500 Level"}]'></div>
+        </div>
       </div>
       <label class="fld"><span>Course Title</span><input type="text" id="cTitle" required maxlength="120" placeholder="e.g. Computer Programming I"></label>
       <div class="fld-row">
@@ -278,36 +265,19 @@
     <div class="adm-mbody">
       <label class="fld"><span>Material Title</span><input type="text" id="pTitle" required maxlength="140" placeholder="e.g. MTH 101 Calculus Lecture Notes"></label>
       <div class="fld-row">
-        <label class="fld"><span>Course Code</span>
-          <div class="sel-wrap">
-            <select id="pCourse" required></select>
-            <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </div>
-        </label>
-        <label class="fld"><span>Material Type</span>
-          <div class="sel-wrap">
-            <select id="pType">
-              <option value="Lecture Note">Lecture Note</option>
-              <option value="Past Question">Past Question</option>
-              <option value="Textbook">Textbook</option>
-              <option value="Lab Manual">Lab Manual</option>
-            </select>
-            <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </div>
-        </label>
-      </div>
-      <label class="fld"><span>Level</span>
-        <div class="sel-wrap">
-          <select id="pLevel">
-            <option value="100 Level">100 Level</option>
-            <option value="200 Level">200 Level</option>
-            <option value="300 Level">300 Level</option>
-            <option value="400 Level">400 Level</option>
-            <option value="500 Level">500 Level</option>
-          </select>
-          <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <div class="fld"><span>Course Code</span>
+          <input type="hidden" id="pCourse" value="">
+          <div class="adm-dd" id="ddPCourse" data-target="pCourse" data-options='[]'></div>
         </div>
-      </label>
+        <div class="fld"><span>Material Type</span>
+          <input type="hidden" id="pType" value="Lecture Note">
+          <div class="adm-dd" id="ddPType" data-target="pType" data-options='[{"v":"Lecture Note","l":"Lecture Note"},{"v":"Past Question","l":"Past Question"},{"v":"Textbook","l":"Textbook"},{"v":"Lab Manual","l":"Lab Manual"}]'></div>
+        </div>
+      </div>
+      <div class="fld"><span>Level</span>
+        <input type="hidden" id="pLevel" value="100 Level">
+        <div class="adm-dd" id="ddPLevel" data-target="pLevel" data-options='[{"v":"100 Level","l":"100 Level"},{"v":"200 Level","l":"200 Level"},{"v":"300 Level","l":"300 Level"},{"v":"400 Level","l":"400 Level"},{"v":"500 Level","l":"500 Level"}]'></div>
+      </div>
       <label class="fld"><span>PDF File (max 25 MB)</span><input type="file" id="pFile" accept=".pdf,application/pdf" required></label>
       <p class="adm-ferr" id="pErr" role="alert" hidden></p>
     </div>

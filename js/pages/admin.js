@@ -96,12 +96,92 @@
     var b=e.target.closest('button[data-tab]');
     if(b)setTab(b.dataset.tab);
   };
-  if($('admSearch'))$('admSearch').addEventListener('input',function(){
-    if(state.tab==='tutors')renderTutors();
-    if(state.tab==='courses')renderCourses();
-    if(state.tab==='library')renderLibrary();
-    if(state.tab==='moderation'){renderModGroups();renderModMessages()}
+  if($('admSearch')){
+    $('admSearch').dataset.contextual='1';
+    $('admSearch').addEventListener('input',function(){
+      if(state.tab==='tutors')renderTutors();
+      if(state.tab==='courses')renderCourses();
+      if(state.tab==='library')renderLibrary();
+      if(state.tab==='moderation'){renderModGroups();renderModMessages()}
+    });
+  }
+
+  /* ---- Full-width Custom Modal Dropdowns ---- */
+  var DD_CH='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var DD_OK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var openAdmDd=null;
+  function closeAdmDropdown(restoreFocus){
+    if(!openAdmDd)return;
+    openAdmDd.menu.hidden=true;
+    openAdmDd.btn.setAttribute('aria-expanded','false');
+    if(restoreFocus)openAdmDd.btn.focus();
+    openAdmDd=null;
+  }
+  function setAdmDropdownValue(ddId,val){
+    var wrap=$(ddId);if(!wrap||!wrap._admDd)return;
+    var dd=wrap._admDd,opts=dd.options;
+    var hit=opts.find(function(o){return o.v===val})||opts[0];
+    dd.input.value=hit?hit.v:'';
+    dd.label.textContent=hit?hit.l:'Select…';
+    [].forEach.call(dd.menu.children,function(b){
+      b.setAttribute('aria-selected',hit&&b.dataset.val===hit.v?'true':'false');
+    });
+  }
+  function setAdmDropdownOptions(ddId,opts,selectedVal){
+    var wrap=$(ddId);if(!wrap)return;
+    var dd=wrap._admDd;
+    dd.options=opts||[];
+    dd.menu.innerHTML='';
+    dd.options.forEach(function(o){
+      var b=document.createElement('button');b.type='button';b.className='adm-dd-opt';
+      b.setAttribute('role','option');b.dataset.val=o.v;
+      b.innerHTML='<span></span>'+DD_OK;b.firstChild.textContent=o.l;
+      b.onclick=function(e){
+        e.stopPropagation();
+        setAdmDropdownValue(ddId,o.v);
+        closeAdmDropdown(true);
+        dd.input.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      dd.menu.appendChild(b);
+    });
+    setAdmDropdownValue(ddId,selectedVal!==undefined?selectedVal:dd.input.value);
+  }
+  function initAdmDropdowns(){
+    [].forEach.call(document.querySelectorAll('.adm-dd'),function(wrap){
+      if(wrap._admDd)return;
+      var targetId=wrap.dataset.target,input=$(targetId);
+      if(!input)return;
+      var opts=[];
+      try{opts=JSON.parse(wrap.dataset.options||'[]')}catch(e){}
+      var btn=document.createElement('button');btn.type='button';btn.className='adm-dd-btn';
+      btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+      var lab=document.createElement('span');btn.appendChild(lab);btn.insertAdjacentHTML('beforeend',DD_CH);
+      var menu=document.createElement('div');menu.className='adm-dd-menu';menu.setAttribute('role','listbox');menu.hidden=true;
+      wrap.appendChild(btn);wrap.appendChild(menu);
+      var dd={wrap:wrap,input:input,btn:btn,label:lab,menu:menu,options:opts};
+      wrap._admDd=dd;
+      setAdmDropdownOptions(wrap.id,opts,input.value);
+      btn.onclick=function(e){
+        e.preventDefault();e.stopPropagation();
+        if(openAdmDd===dd){closeAdmDropdown(true);return}
+        closeAdmDropdown(false);
+        openAdmDd=dd;
+        menu.hidden=false;btn.setAttribute('aria-expanded','true');
+        var r=btn.getBoundingClientRect(),h=Math.min(220,menu.scrollHeight||120);
+        var below=innerHeight-r.bottom,up=below<h+16&&r.top>below;
+        menu.style.width=r.width+'px';
+        menu.style.left=r.left+'px';
+        menu.style.top=up?Math.max(8,r.top-h-6)+'px':(r.bottom+6)+'px';
+      };
+    });
+  }
+  initAdmDropdowns();
+  document.addEventListener('click',function(e){
+    if(openAdmDd&&!openAdmDd.wrap.contains(e.target))closeAdmDropdown(false);
   });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&openAdmDd){e.preventDefault();e.stopPropagation();closeAdmDropdown(true)}
+  },true);
 
   /* ---- Modals & Drawers ---- */
   function setModalErr(id,msg){
@@ -110,6 +190,7 @@
   }
   function resetModal(d){
     if(!d)return;
+    closeAdmDropdown(false);
     var f=d.querySelector('form');
     if(f)f.reset();
     [].forEach.call(d.querySelectorAll('.adm-ferr'),function(el){el.textContent='';el.hidden=true});
@@ -239,7 +320,8 @@
   if($('tRole'))$('tRole').addEventListener('change',syncTutorCoursesVisibility);
   if($('btnAddTutor'))$('btnAddTutor').onclick=function(){
     $('dlgTutorTitle').textContent='Add Course Tutor';
-    $('tName').value='';$('tEmail').value='';$('tEmail').disabled=false;$('tRole').value='tutor';
+    $('tName').value='';$('tEmail').value='';$('tEmail').disabled=false;
+    setAdmDropdownValue('ddTRole','tutor');
     populateTutorCourses([]);
     syncTutorCoursesVisibility();
     openModal('dlgTutor');
@@ -251,7 +333,7 @@
       if(!t)return;
       $('dlgTutorTitle').textContent='Edit Admin / Tutor';
       $('tName').value=t.name||'';$('tEmail').value=t.email||'';$('tEmail').disabled=true;
-      $('tRole').value=t.role||'tutor';
+      setAdmDropdownValue('ddTRole',t.role||'tutor');
       populateTutorCourses(t.assigned_courses||[]);
       syncTutorCoursesVisibility();
       openModal('dlgTutor');
@@ -304,12 +386,10 @@
     });
   }
   function populateCourseSelects(){
-    var sel=$('pCourse');if(!sel)return;
-    var cur=sel.value;
-    sel.innerHTML=state.courses.map(function(c){
-      return '<option value="'+esc(c.code)+'">'+esc(c.code)+' — '+esc(c.title||c.dept||'')+'</option>';
-    }).join('');
-    if(cur)sel.value=cur;
+    var opts=state.courses.map(function(c){
+      return {v:c.code,l:c.code+' — '+(c.title||c.dept||'')};
+    });
+    setAdmDropdownOptions('ddPCourse',opts,$('pCourse')?$('pCourse').value:'');
   }
   function renderCourses(){
     var body=$('coursesBody'),q=filterText();if(!body)return;
@@ -334,7 +414,7 @@
   }
   if($('btnAddCourse'))$('btnAddCourse').onclick=function(){
     $('cCode').value='';$('cTitle').value='';$('cDept').value='';$('cSchool').value='';
-    $('cLevel').value='100';$('cColor').value='#FF5C1A';
+    setAdmDropdownValue('ddCLevel','100');$('cColor').value='#FF5B1F';
     openModal('dlgCourse');
   };
   if($('formCourse'))$('formCourse').onsubmit=function(e){
@@ -400,6 +480,8 @@
   }
   if($('btnUploadPdf'))$('btnUploadPdf').onclick=function(){
     populateCourseSelects();
+    setAdmDropdownValue('ddPType','Lecture Note');
+    setAdmDropdownValue('ddPLevel','100 Level');
     $('pTitle').value='';$('pFile').value='';
     openModal('dlgPdf');
   };
