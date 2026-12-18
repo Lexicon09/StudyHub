@@ -3,16 +3,13 @@
    Merged with course_video_links.md (deduplicated, preserving existing metadata) */
 (function () {
   window.SH_COURSE_ALIASES = {
-  "MTH 201": "MTS 201",
-  "MTH 315": "MTS 315"
+  "MTS 101": "MTH 101",
+  "MTS 102": "MTH 102",
+  "MTS 104": "MTH 104",
+  "MTS 315": "MTH 315"
 };
 
   window.SH_COURSE_META = {
-  "MTS": {
-    "name": "Mathematics",
-    "school": "School of Physical Sciences",
-    "color": "#C2410C"
-  },
   "MTH": {
     "name": "Mathematics",
     "school": "School of Physical Sciences",
@@ -83,7 +80,11 @@
       "Analyze functions and sketch their graphs",
       "Evaluate limits of functions and determine continuity",
       "Compute derivatives from first principles",
-      "Apply standard rules of differentiation"
+      "Apply standard rules of differentiation",
+      "Perform set operations and represent relationships with Venn diagrams",
+      "Classify real numbers and prove statements using mathematical induction",
+      "Solve quadratic equations, sequences, series, and trigonometric identities",
+      "Expand expressions using the binomial theorem"
     ],
     "topics": [
       {
@@ -166,154 +167,6 @@
           }
         ]
       },
-      {
-        "title": "Additional Topics",
-        "subs": [
-          {
-            "id": "3.1",
-            "title": "Set Theory: Subsets, Union, Intersections, Complement",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=N4ryThY-LHE",
-              "https://www.youtube.com/watch?v=8zChLbQKtVI"
-            ],
-            "notes": [
-              "Watch the embedded lecture videos above and take notes on the key concepts for Set Theory: Subsets, Union, Intersections, Complement."
-            ],
-            "key": [
-              "Core principles and worked examples for Set Theory: Subsets, Union, Intersections, Complement"
-            ]
-          },
-          {
-            "id": "3.2",
-            "title": "Set Theory: Venn diagrams",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=nO-plIYeA_0"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Set Theory: Venn diagrams."
-            ],
-            "key": [
-              "Core principles and worked examples for Set Theory: Venn diagrams"
-            ]
-          },
-          {
-            "id": "3.3",
-            "title": "Real numbers: Integers, Rational and Irrational Numbers",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=vbPUS-0Wbv4"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Real numbers: Integers, Rational and Irrational Numbers."
-            ],
-            "key": [
-              "Core principles and worked examples for Real numbers: Integers, Rational and Irrational Numbers"
-            ]
-          },
-          {
-            "id": "3.4",
-            "title": "Mathematical Induction",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=uJdyDzUOUME",
-              "https://www.youtube.com/watch?v=sTc1oFUuXSs"
-            ],
-            "notes": [
-              "Watch the embedded lecture videos above and take notes on the key concepts for Mathematical Induction."
-            ],
-            "key": [
-              "Core principles and worked examples for Mathematical Induction"
-            ]
-          },
-          {
-            "id": "3.5",
-            "title": "Sequences and Series for Real Numbers",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=YXO95GzfTkc"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Sequences and Series for Real Numbers."
-            ],
-            "key": [
-              "Core principles and worked examples for Sequences and Series for Real Numbers"
-            ]
-          },
-          {
-            "id": "3.6",
-            "title": "Polynomials: Quadratic Equations",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=5fOavu0X1Z0"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Polynomials: Quadratic Equations."
-            ],
-            "key": [
-              "Core principles and worked examples for Polynomials: Quadratic Equations"
-            ]
-          },
-          {
-            "id": "3.7",
-            "title": "Trigonometry: Circular Measure, Trigonometry Functions of Angles of any Magnitude",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=v4eUxyMip0c"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Trigonometry: Circular Measure, Trigonometry Functions of Angles of any Magnitude."
-            ],
-            "key": [
-              "Core principles and worked examples for Trigonometry: Circular Measure, Trigonometry Functions of Angles of any Magnitude"
-            ]
-          },
-          {
-            "id": "3.8",
-            "title": "Trigonometry: Addition and Factor Formulae",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=-rNLoegrnRQ"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Trigonometry: Addition and Factor Formulae."
-            ],
-            "key": [
-              "Core principles and worked examples for Trigonometry: Addition and Factor Formulae"
-            ]
-          },
-          {
-            "id": "3.9",
-            "title": "Binomial Theorem",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=PEdVibZhj8Y",
-              "https://www.youtube.com/watch?v=j2KlcrbEwfs",
-              "https://www.youtube.com/watch?v=dG7fUZMEmaM"
-            ],
-            "notes": [
-              "Watch the embedded lecture videos above and take notes on the key concepts for Binomial Theorem."
-            ],
-            "key": [
-              "Core principles and worked examples for Binomial Theorem"
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  "MTS 101": {
-    "title": "Introductory Mathematics I",
-    "thumbnail": "https://i.ytimg.com/vi/N4ryThY-LHE/hqdefault.jpg",
-    "about": "Foundational first-semester mathematics covering set theory, real numbers, mathematical induction, sequences and series, polynomials, trigonometry, and the binomial theorem.",
-    "learn": [
-      "Perform set operations and represent relationships with Venn diagrams",
-      "Classify real numbers and prove statements using mathematical induction",
-      "Solve quadratic equations, sequences, series, and trigonometric identities",
-      "Expand expressions using the binomial theorem"
-    ],
-    "topics": [
       {
         "title": "Set Theory & Real Numbers",
         "subs": [
@@ -462,6 +315,136 @@
       {
         "title": "Additional Topics",
         "subs": [
+          {
+            "id": "3.1",
+            "title": "Set Theory: Subsets, Union, Intersections, Complement",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=N4ryThY-LHE",
+              "https://www.youtube.com/watch?v=8zChLbQKtVI"
+            ],
+            "notes": [
+              "Watch the embedded lecture videos above and take notes on the key concepts for Set Theory: Subsets, Union, Intersections, Complement."
+            ],
+            "key": [
+              "Core principles and worked examples for Set Theory: Subsets, Union, Intersections, Complement"
+            ]
+          },
+          {
+            "id": "3.2",
+            "title": "Set Theory: Venn diagrams",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=nO-plIYeA_0"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Set Theory: Venn diagrams."
+            ],
+            "key": [
+              "Core principles and worked examples for Set Theory: Venn diagrams"
+            ]
+          },
+          {
+            "id": "3.3",
+            "title": "Real numbers: Integers, Rational and Irrational Numbers",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=vbPUS-0Wbv4"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Real numbers: Integers, Rational and Irrational Numbers."
+            ],
+            "key": [
+              "Core principles and worked examples for Real numbers: Integers, Rational and Irrational Numbers"
+            ]
+          },
+          {
+            "id": "3.4",
+            "title": "Mathematical Induction",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=uJdyDzUOUME",
+              "https://www.youtube.com/watch?v=sTc1oFUuXSs"
+            ],
+            "notes": [
+              "Watch the embedded lecture videos above and take notes on the key concepts for Mathematical Induction."
+            ],
+            "key": [
+              "Core principles and worked examples for Mathematical Induction"
+            ]
+          },
+          {
+            "id": "3.5",
+            "title": "Sequences and Series for Real Numbers",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=YXO95GzfTkc"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Sequences and Series for Real Numbers."
+            ],
+            "key": [
+              "Core principles and worked examples for Sequences and Series for Real Numbers"
+            ]
+          },
+          {
+            "id": "3.6",
+            "title": "Polynomials: Quadratic Equations",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=5fOavu0X1Z0"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Polynomials: Quadratic Equations."
+            ],
+            "key": [
+              "Core principles and worked examples for Polynomials: Quadratic Equations"
+            ]
+          },
+          {
+            "id": "3.7",
+            "title": "Trigonometry: Circular Measure, Trigonometry Functions of Angles of any Magnitude",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=v4eUxyMip0c"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Trigonometry: Circular Measure, Trigonometry Functions of Angles of any Magnitude."
+            ],
+            "key": [
+              "Core principles and worked examples for Trigonometry: Circular Measure, Trigonometry Functions of Angles of any Magnitude"
+            ]
+          },
+          {
+            "id": "3.8",
+            "title": "Trigonometry: Addition and Factor Formulae",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=-rNLoegrnRQ"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Trigonometry: Addition and Factor Formulae."
+            ],
+            "key": [
+              "Core principles and worked examples for Trigonometry: Addition and Factor Formulae"
+            ]
+          },
+          {
+            "id": "3.9",
+            "title": "Binomial Theorem",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=PEdVibZhj8Y",
+              "https://www.youtube.com/watch?v=j2KlcrbEwfs",
+              "https://www.youtube.com/watch?v=dG7fUZMEmaM"
+            ],
+            "notes": [
+              "Watch the embedded lecture videos above and take notes on the key concepts for Binomial Theorem."
+            ],
+            "key": [
+              "Core principles and worked examples for Binomial Theorem"
+            ]
+          },
           {
             "id": "4.1",
             "title": "Real numbers: Real Number System, Integers, Rational and Irrational Numbers",
@@ -3197,140 +3180,6 @@
       }
     ]
   },
-  "MTS 315": {
-    "title": "Engineering Mathematics I",
-    "thumbnail": "https://i.ytimg.com/vi/FrF1QBP8ejo/hqdefault.jpg",
-    "about": "Ordinary differential equations, Bernoulli equations, Laplace transforms, method of undetermined coefficients, and variation of parameters.",
-    "learn": [
-      "Form and solve first-order ordinary differential equations and Bernoulli equations",
-      "Compute Laplace transforms and apply them to differential equations",
-      "Solve higher-order ODEs using undetermined coefficients and variation of parameters"
-    ],
-    "topics": [
-      {
-        "title": "First-Order Differential Equations",
-        "subs": [
-          {
-            "id": "1.1",
-            "title": "Introduction to Differential Equations",
-            "mins": 20,
-            "videos": [
-              "https://youtu.be/FrF1QBP8ejo?si=Gw95vWiI90PJyWn2"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Introduction to Differential Equations."
-            ],
-            "key": [
-              "Core principles and worked examples for Introduction to Differential Equations"
-            ]
-          },
-          {
-            "id": "1.2",
-            "title": "Formation of Differential Equations",
-            "mins": 18,
-            "videos": [
-              "https://youtu.be/m_1vmE7CCfE?si=6s3rN3DYH4nPzizC"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Formation of Differential Equations."
-            ],
-            "key": [
-              "Core principles and worked examples for Formation of Differential Equations"
-            ]
-          },
-          {
-            "id": "1.3",
-            "title": "Solution to First Order Differential Equations",
-            "mins": 22,
-            "videos": [
-              "https://youtu.be/IFpT-Ptmkyg?si=1EhEBJcvUYEPuRzk"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Solution to First Order Differential Equations."
-            ],
-            "key": [
-              "Core principles and worked examples for Solution to First Order Differential Equations"
-            ]
-          },
-          {
-            "id": "1.4",
-            "title": "Bernoulli Equation",
-            "mins": 20,
-            "videos": [
-              "https://youtu.be/BoI_ej-T0V4?si=NSd_ENYuNY4Kjct1"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Bernoulli Equation."
-            ],
-            "key": [
-              "Core principles and worked examples for Bernoulli Equation"
-            ]
-          }
-        ]
-      },
-      {
-        "title": "Laplace Transforms & Higher-Order Methods",
-        "subs": [
-          {
-            "id": "2.1",
-            "title": "Laplace Transformation",
-            "mins": 22,
-            "videos": [
-              "https://youtu.be/MppvruSD868?si=dSJMYI0kwVI6-sjI"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Laplace Transformation."
-            ],
-            "key": [
-              "Core principles and worked examples for Laplace Transformation"
-            ]
-          },
-          {
-            "id": "2.2",
-            "title": "Solving D.E by Laplace Transform",
-            "mins": 24,
-            "videos": [
-              "https://youtu.be/gS0hSbGI9Dg?si=aY3HVSFpExZv8L4r"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Solving D.E by Laplace Transform."
-            ],
-            "key": [
-              "Core principles and worked examples for Solving D.E by Laplace Transform"
-            ]
-          },
-          {
-            "id": "2.3",
-            "title": "Method of Undetermined Coefficient",
-            "mins": 22,
-            "videos": [
-              "https://youtu.be/P3fc6v191mA?si=uvIlULz-GOhYUEqP"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Method of Undetermined Coefficient."
-            ],
-            "key": [
-              "Core principles and worked examples for Method of Undetermined Coefficient"
-            ]
-          },
-          {
-            "id": "2.4",
-            "title": "Method of Variation of Parameters",
-            "mins": 24,
-            "videos": [
-              "https://youtu.be/Ik3YW1JGr_A?si=nO5b2KycMoSSxEKV"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Method of Variation of Parameters."
-            ],
-            "key": [
-              "Core principles and worked examples for Method of Variation of Parameters"
-            ]
-          }
-        ]
-      }
-    ]
-  },
   "CHE 315": {
     "title": "Instrumental Methods of Analysis",
     "thumbnail": "https://i.ytimg.com/vi/9gmNSJ5zLN0/hqdefault.jpg",
@@ -4603,7 +4452,460 @@
       }
     ]
   },
-  "MTS 102": {
+  "PHY 102": {
+    "title": "General Physics II (Electricity & Magnetism)",
+    "thumbnail": "https://i.ytimg.com/vi/ZbBHnod_Mew/hqdefault.jpg",
+    "about": "General Physics II (Electricity & Magnetism) covering Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics, Electric Field and Forces, Coulomb’s Law, Gauss’s Law and its Applications, and more.",
+    "learn": [
+      "Understand Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics",
+      "Understand Electric Field and Forces",
+      "Understand Coulomb’s Law",
+      "Understand Gauss’s Law and its Applications"
+    ],
+    "topics": [
+      {
+        "title": "Course Topics",
+        "subs": [
+          {
+            "id": "1.1",
+            "title": "Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=ZbBHnod_Mew"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics."
+            ],
+            "key": [
+              "Core principles and worked examples for Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics"
+            ]
+          },
+          {
+            "id": "1.2",
+            "title": "Electric Field and Forces",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=VFbyDCG_j18"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Electric Field and Forces."
+            ],
+            "key": [
+              "Core principles and worked examples for Electric Field and Forces"
+            ]
+          },
+          {
+            "id": "1.3",
+            "title": "Coulomb’s Law",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=kCp5yYjo9zE"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Coulomb’s Law."
+            ],
+            "key": [
+              "Core principles and worked examples for Coulomb’s Law"
+            ]
+          },
+          {
+            "id": "1.4",
+            "title": "Gauss’s Law and its Applications",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=q1eor6oIuUo"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Gauss’s Law and its Applications."
+            ],
+            "key": [
+              "Core principles and worked examples for Gauss’s Law and its Applications"
+            ]
+          },
+          {
+            "id": "1.5",
+            "title": "Electric Potential",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=LzKMQByFSLc"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Electric Potential."
+            ],
+            "key": [
+              "Core principles and worked examples for Electric Potential"
+            ]
+          },
+          {
+            "id": "1.6",
+            "title": "Electric Potential Due to a Single Charge",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=H1YjZZ5c_pE"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Electric Potential Due to a Single Charge."
+            ],
+            "key": [
+              "Core principles and worked examples for Electric Potential Due to a Single Charge"
+            ]
+          },
+          {
+            "id": "1.7",
+            "title": "Electric Potential Due to Continuous Charge Distribution",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=oshFplZTSEo"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Electric Potential Due to Continuous Charge Distribution."
+            ],
+            "key": [
+              "Core principles and worked examples for Electric Potential Due to Continuous Charge Distribution"
+            ]
+          },
+          {
+            "id": "1.8",
+            "title": "Conductors and Current",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=zrwfOWV6YKo"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Conductors and Current."
+            ],
+            "key": [
+              "Core principles and worked examples for Conductors and Current"
+            ]
+          },
+          {
+            "id": "1.9",
+            "title": "Electric Field Energy",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=RiY-sHz-whw"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Electric Field Energy."
+            ],
+            "key": [
+              "Core principles and worked examples for Electric Field Energy"
+            ]
+          },
+          {
+            "id": "1.10",
+            "title": "Gauss’s Law in Dielectric",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=ErB75s_69ms"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Gauss’s Law in Dielectric."
+            ],
+            "key": [
+              "Core principles and worked examples for Gauss’s Law in Dielectric"
+            ]
+          },
+          {
+            "id": "1.11",
+            "title": "Magnetism: Magnetic Field, Magnetic Field Lines and Magnetic Flux",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=csMqfwJRjCs"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Magnetism: Magnetic Field, Magnetic Field Lines and Magnetic Flux."
+            ],
+            "key": [
+              "Core principles and worked examples for Magnetism: Magnetic Field, Magnetic Field Lines and Magnetic Flux"
+            ]
+          },
+          {
+            "id": "1.12",
+            "title": "Motion of a Charged Particle in a Magnetic Field",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=HmVGGs6Dxp8"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Motion of a Charged Particle in a Magnetic Field."
+            ],
+            "key": [
+              "Core principles and worked examples for Motion of a Charged Particle in a Magnetic Field"
+            ]
+          },
+          {
+            "id": "1.13",
+            "title": "Magnetic Force on a Current Carrying Conductor",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=nv28Cp-ILJ0"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Magnetic Force on a Current Carrying Conductor."
+            ],
+            "key": [
+              "Core principles and worked examples for Magnetic Force on a Current Carrying Conductor"
+            ]
+          },
+          {
+            "id": "1.14",
+            "title": "Ampere’s Law",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=lLQQjwuqdeg"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Ampere’s Law."
+            ],
+            "key": [
+              "Core principles and worked examples for Ampere’s Law"
+            ]
+          },
+          {
+            "id": "1.15",
+            "title": "Biot-Savart Law",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=I8X1EpH_VQY"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Biot-Savart Law."
+            ],
+            "key": [
+              "Core principles and worked examples for Biot-Savart Law"
+            ]
+          },
+          {
+            "id": "1.16",
+            "title": "Electromagnetic Induction",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=yU--8Zk57-Y"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Electromagnetic Induction."
+            ],
+            "key": [
+              "Core principles and worked examples for Electromagnetic Induction"
+            ]
+          },
+          {
+            "id": "1.17",
+            "title": "Inductance",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=VyRWOGVEuUc"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Inductance."
+            ],
+            "key": [
+              "Core principles and worked examples for Inductance"
+            ]
+          },
+          {
+            "id": "1.18",
+            "title": "Self-Inductance",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=gMn0MDl4vkc"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Self-Inductance."
+            ],
+            "key": [
+              "Core principles and worked examples for Self-Inductance"
+            ]
+          },
+          {
+            "id": "1.19",
+            "title": "Mutual Inductance",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=_w0vk7lFoqc"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Mutual Inductance."
+            ],
+            "key": [
+              "Core principles and worked examples for Mutual Inductance"
+            ]
+          },
+          {
+            "id": "1.20",
+            "title": "Maxwell’s Equation",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=mOEFTX9DAEw"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Maxwell’s Equation."
+            ],
+            "key": [
+              "Core principles and worked examples for Maxwell’s Equation"
+            ]
+          },
+          {
+            "id": "1.21",
+            "title": "Electromagnetic Waves and Oscillations",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=DWiZTLtQc3w"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Electromagnetic Waves and Oscillations."
+            ],
+            "key": [
+              "Core principles and worked examples for Electromagnetic Waves and Oscillations"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "BCH 201": {
+    "title": "Introductory Biochemistry",
+    "thumbnail": "",
+    "about": "Introductory Biochemistry course materials and syllabus.",
+    "learn": [
+      "Master core concepts in Introductory Biochemistry"
+    ],
+    "topics": []
+  },
+  "MEE 206": {
+    "title": "Engineering Mechanics II (Dynamics)",
+    "thumbnail": "https://i.ytimg.com/vi/LMVIVwD6s2s/hqdefault.jpg",
+    "about": "Engineering Mechanics II (Dynamics) covering Introduction to Thermodynamics, First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples, Carnot Cycle, Air Standard Cycles: Otto or Constant Volume Cycle, and more.",
+    "learn": [
+      "Understand Introduction to Thermodynamics",
+      "Understand First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples",
+      "Understand Carnot Cycle",
+      "Understand Air Standard Cycles: Otto or Constant Volume Cycle"
+    ],
+    "topics": [
+      {
+        "title": "Course Topics",
+        "subs": [
+          {
+            "id": "1.1",
+            "title": "Introduction to Thermodynamics",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=LMVIVwD6s2s"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Introduction to Thermodynamics."
+            ],
+            "key": [
+              "Core principles and worked examples for Introduction to Thermodynamics"
+            ]
+          },
+          {
+            "id": "1.2",
+            "title": "First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=fzMHerH2Ws4",
+              "https://www.youtube.com/watch?v=9ah2OmoDQq0",
+              "https://www.youtube.com/watch?v=u5ysyw0mc1g",
+              "https://www.youtube.com/watch?v=SABgz1NRa3E"
+            ],
+            "notes": [
+              "Watch the embedded lecture videos above and take notes on the key concepts for First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples."
+            ],
+            "key": [
+              "Core principles and worked examples for First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples"
+            ]
+          },
+          {
+            "id": "1.3",
+            "title": "Carnot Cycle",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=fzMHerH2Ws4",
+              "https://www.youtube.com/watch?v=9ah2OmoDQq0",
+              "https://www.youtube.com/watch?v=u5ysyw0mc1g",
+              "https://www.youtube.com/watch?v=SABgz1NRa3E"
+            ],
+            "notes": [
+              "Watch the embedded lecture videos above and take notes on the key concepts for Carnot Cycle."
+            ],
+            "key": [
+              "Core principles and worked examples for Carnot Cycle"
+            ]
+          },
+          {
+            "id": "1.4",
+            "title": "Air Standard Cycles: Otto or Constant Volume Cycle",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=PoLNN0PmVNs",
+              "https://www.youtube.com/watch?v=vAeMmSRdQYY"
+            ],
+            "notes": [
+              "Watch the embedded lecture videos above and take notes on the key concepts for Air Standard Cycles: Otto or Constant Volume Cycle."
+            ],
+            "key": [
+              "Core principles and worked examples for Air Standard Cycles: Otto or Constant Volume Cycle"
+            ]
+          },
+          {
+            "id": "1.5",
+            "title": "Diesel or Constant Pressure Cycle",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=xk2s9eE7jJ8"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Diesel or Constant Pressure Cycle."
+            ],
+            "key": [
+              "Core principles and worked examples for Diesel or Constant Pressure Cycle"
+            ]
+          },
+          {
+            "id": "1.6",
+            "title": "Dual Combustion Cycle",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=ciGiUGOBbgI"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Dual Combustion Cycle."
+            ],
+            "key": [
+              "Core principles and worked examples for Dual Combustion Cycle"
+            ]
+          },
+          {
+            "id": "1.7",
+            "title": "Gas Turbine or Brayton Cycle",
+            "mins": 20,
+            "videos": [
+              "https://www.youtube.com/watch?v=fZ80tkxWa-4"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Gas Turbine or Brayton Cycle."
+            ],
+            "key": [
+              "Core principles and worked examples for Gas Turbine or Brayton Cycle"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "MEE 207": {
+    "title": "Engineering Drawing II",
+    "thumbnail": "",
+    "about": "Engineering Drawing II course materials and syllabus.",
+    "learn": [
+      "Master core concepts in Engineering Drawing II"
+    ],
+    "topics": []
+  },
+  "MTH 102": {
     "title": "Elementary Mathematics II",
     "thumbnail": "https://i.ytimg.com/vi/kvGsIo1TmsM/hqdefault.jpg",
     "about": "Elementary Mathematics II covering Functions of Real Variables, Graphs of Real Functions, Limits and Continuity, The Derivative as Limit of Rate of Change, and more.",
@@ -5011,7 +5313,7 @@
       }
     ]
   },
-  "MTS 104": {
+  "MTH 104": {
     "title": "Elementary Mathematics IV",
     "thumbnail": "https://i.ytimg.com/vi/bZLhTFg0p7s/hqdefault.jpg",
     "about": "Elementary Mathematics IV covering Addition, Scalar Multiplication of Vectors, Two-Dimensional Coordinate Geometry: Straight Lines, Tangent & Normal, Kinematics of a Particle, and more.",
@@ -5174,494 +5476,139 @@
       }
     ]
   },
-  "PHY 102": {
-    "title": "General Physics II (Electricity & Magnetism)",
-    "thumbnail": "https://i.ytimg.com/vi/ZbBHnod_Mew/hqdefault.jpg",
-    "about": "General Physics II (Electricity & Magnetism) covering Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics, Electric Field and Forces, Coulomb’s Law, Gauss’s Law and its Applications, and more.",
+  "MTH 315": {
+    "title": "Engineering Mathematics I",
+    "thumbnail": "https://i.ytimg.com/vi/FrF1QBP8ejo/hqdefault.jpg",
+    "about": "Ordinary differential equations, Bernoulli equations, Laplace transforms, method of undetermined coefficients, and variation of parameters.",
     "learn": [
-      "Understand Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics",
-      "Understand Electric Field and Forces",
-      "Understand Coulomb’s Law",
-      "Understand Gauss’s Law and its Applications"
+      "Form and solve first-order ordinary differential equations and Bernoulli equations",
+      "Compute Laplace transforms and apply them to differential equations",
+      "Solve higher-order ODEs using undetermined coefficients and variation of parameters"
     ],
     "topics": [
       {
-        "title": "Course Topics",
+        "title": "First-Order Differential Equations",
         "subs": [
           {
             "id": "1.1",
-            "title": "Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics",
+            "title": "Introduction to Differential Equations",
             "mins": 20,
             "videos": [
-              "https://www.youtube.com/watch?v=ZbBHnod_Mew"
+              "https://youtu.be/FrF1QBP8ejo?si=Gw95vWiI90PJyWn2"
             ],
             "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics."
+              "Watch the embedded lecture video above and take notes on the key concepts for Introduction to Differential Equations."
             ],
             "key": [
-              "Core principles and worked examples for Electrostatics: Conservation of Electric Charges, Electrons and Electrostatics"
+              "Core principles and worked examples for Introduction to Differential Equations"
             ]
           },
           {
             "id": "1.2",
-            "title": "Electric Field and Forces",
-            "mins": 20,
+            "title": "Formation of Differential Equations",
+            "mins": 18,
             "videos": [
-              "https://www.youtube.com/watch?v=VFbyDCG_j18"
+              "https://youtu.be/m_1vmE7CCfE?si=6s3rN3DYH4nPzizC"
             ],
             "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Electric Field and Forces."
+              "Watch the embedded lecture video above and take notes on the key concepts for Formation of Differential Equations."
             ],
             "key": [
-              "Core principles and worked examples for Electric Field and Forces"
+              "Core principles and worked examples for Formation of Differential Equations"
             ]
           },
           {
             "id": "1.3",
-            "title": "Coulomb’s Law",
-            "mins": 20,
+            "title": "Solution to First Order Differential Equations",
+            "mins": 22,
             "videos": [
-              "https://www.youtube.com/watch?v=kCp5yYjo9zE"
+              "https://youtu.be/IFpT-Ptmkyg?si=1EhEBJcvUYEPuRzk"
             ],
             "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Coulomb’s Law."
+              "Watch the embedded lecture video above and take notes on the key concepts for Solution to First Order Differential Equations."
             ],
             "key": [
-              "Core principles and worked examples for Coulomb’s Law"
+              "Core principles and worked examples for Solution to First Order Differential Equations"
             ]
           },
           {
             "id": "1.4",
-            "title": "Gauss’s Law and its Applications",
+            "title": "Bernoulli Equation",
             "mins": 20,
             "videos": [
-              "https://www.youtube.com/watch?v=q1eor6oIuUo"
+              "https://youtu.be/BoI_ej-T0V4?si=NSd_ENYuNY4Kjct1"
             ],
             "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Gauss’s Law and its Applications."
+              "Watch the embedded lecture video above and take notes on the key concepts for Bernoulli Equation."
             ],
             "key": [
-              "Core principles and worked examples for Gauss’s Law and its Applications"
+              "Core principles and worked examples for Bernoulli Equation"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Laplace Transforms & Higher-Order Methods",
+        "subs": [
+          {
+            "id": "2.1",
+            "title": "Laplace Transformation",
+            "mins": 22,
+            "videos": [
+              "https://youtu.be/MppvruSD868?si=dSJMYI0kwVI6-sjI"
+            ],
+            "notes": [
+              "Watch the embedded lecture video above and take notes on the key concepts for Laplace Transformation."
+            ],
+            "key": [
+              "Core principles and worked examples for Laplace Transformation"
             ]
           },
           {
-            "id": "1.5",
-            "title": "Electric Potential",
-            "mins": 20,
+            "id": "2.2",
+            "title": "Solving D.E by Laplace Transform",
+            "mins": 24,
             "videos": [
-              "https://www.youtube.com/watch?v=LzKMQByFSLc"
+              "https://youtu.be/gS0hSbGI9Dg?si=aY3HVSFpExZv8L4r"
             ],
             "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Electric Potential."
+              "Watch the embedded lecture video above and take notes on the key concepts for Solving D.E by Laplace Transform."
             ],
             "key": [
-              "Core principles and worked examples for Electric Potential"
+              "Core principles and worked examples for Solving D.E by Laplace Transform"
             ]
           },
           {
-            "id": "1.6",
-            "title": "Electric Potential Due to a Single Charge",
-            "mins": 20,
+            "id": "2.3",
+            "title": "Method of Undetermined Coefficient",
+            "mins": 22,
             "videos": [
-              "https://www.youtube.com/watch?v=H1YjZZ5c_pE"
+              "https://youtu.be/P3fc6v191mA?si=uvIlULz-GOhYUEqP"
             ],
             "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Electric Potential Due to a Single Charge."
+              "Watch the embedded lecture video above and take notes on the key concepts for Method of Undetermined Coefficient."
             ],
             "key": [
-              "Core principles and worked examples for Electric Potential Due to a Single Charge"
+              "Core principles and worked examples for Method of Undetermined Coefficient"
             ]
           },
           {
-            "id": "1.7",
-            "title": "Electric Potential Due to Continuous Charge Distribution",
-            "mins": 20,
+            "id": "2.4",
+            "title": "Method of Variation of Parameters",
+            "mins": 24,
             "videos": [
-              "https://www.youtube.com/watch?v=oshFplZTSEo"
+              "https://youtu.be/Ik3YW1JGr_A?si=nO5b2KycMoSSxEKV"
             ],
             "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Electric Potential Due to Continuous Charge Distribution."
+              "Watch the embedded lecture video above and take notes on the key concepts for Method of Variation of Parameters."
             ],
             "key": [
-              "Core principles and worked examples for Electric Potential Due to Continuous Charge Distribution"
-            ]
-          },
-          {
-            "id": "1.8",
-            "title": "Conductors and Current",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=zrwfOWV6YKo"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Conductors and Current."
-            ],
-            "key": [
-              "Core principles and worked examples for Conductors and Current"
-            ]
-          },
-          {
-            "id": "1.9",
-            "title": "Electric Field Energy",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=RiY-sHz-whw"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Electric Field Energy."
-            ],
-            "key": [
-              "Core principles and worked examples for Electric Field Energy"
-            ]
-          },
-          {
-            "id": "1.10",
-            "title": "Gauss’s Law in Dielectric",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=ErB75s_69ms"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Gauss’s Law in Dielectric."
-            ],
-            "key": [
-              "Core principles and worked examples for Gauss’s Law in Dielectric"
-            ]
-          },
-          {
-            "id": "1.11",
-            "title": "Magnetism: Magnetic Field, Magnetic Field Lines and Magnetic Flux",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=csMqfwJRjCs"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Magnetism: Magnetic Field, Magnetic Field Lines and Magnetic Flux."
-            ],
-            "key": [
-              "Core principles and worked examples for Magnetism: Magnetic Field, Magnetic Field Lines and Magnetic Flux"
-            ]
-          },
-          {
-            "id": "1.12",
-            "title": "Motion of a Charged Particle in a Magnetic Field",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=HmVGGs6Dxp8"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Motion of a Charged Particle in a Magnetic Field."
-            ],
-            "key": [
-              "Core principles and worked examples for Motion of a Charged Particle in a Magnetic Field"
-            ]
-          },
-          {
-            "id": "1.13",
-            "title": "Magnetic Force on a Current Carrying Conductor",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=nv28Cp-ILJ0"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Magnetic Force on a Current Carrying Conductor."
-            ],
-            "key": [
-              "Core principles and worked examples for Magnetic Force on a Current Carrying Conductor"
-            ]
-          },
-          {
-            "id": "1.14",
-            "title": "Ampere’s Law",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=lLQQjwuqdeg"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Ampere’s Law."
-            ],
-            "key": [
-              "Core principles and worked examples for Ampere’s Law"
-            ]
-          },
-          {
-            "id": "1.15",
-            "title": "Biot-Savart Law",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=I8X1EpH_VQY"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Biot-Savart Law."
-            ],
-            "key": [
-              "Core principles and worked examples for Biot-Savart Law"
-            ]
-          },
-          {
-            "id": "1.16",
-            "title": "Electromagnetic Induction",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=yU--8Zk57-Y"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Electromagnetic Induction."
-            ],
-            "key": [
-              "Core principles and worked examples for Electromagnetic Induction"
-            ]
-          },
-          {
-            "id": "1.17",
-            "title": "Inductance",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=VyRWOGVEuUc"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Inductance."
-            ],
-            "key": [
-              "Core principles and worked examples for Inductance"
-            ]
-          },
-          {
-            "id": "1.18",
-            "title": "Self-Inductance",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=gMn0MDl4vkc"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Self-Inductance."
-            ],
-            "key": [
-              "Core principles and worked examples for Self-Inductance"
-            ]
-          },
-          {
-            "id": "1.19",
-            "title": "Mutual Inductance",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=_w0vk7lFoqc"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Mutual Inductance."
-            ],
-            "key": [
-              "Core principles and worked examples for Mutual Inductance"
-            ]
-          },
-          {
-            "id": "1.20",
-            "title": "Maxwell’s Equation",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=mOEFTX9DAEw"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Maxwell’s Equation."
-            ],
-            "key": [
-              "Core principles and worked examples for Maxwell’s Equation"
-            ]
-          },
-          {
-            "id": "1.21",
-            "title": "Electromagnetic Waves and Oscillations",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=DWiZTLtQc3w"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Electromagnetic Waves and Oscillations."
-            ],
-            "key": [
-              "Core principles and worked examples for Electromagnetic Waves and Oscillations"
+              "Core principles and worked examples for Method of Variation of Parameters"
             ]
           }
         ]
       }
     ]
-  },
-  "BCH 201": {
-    "title": "Introductory Biochemistry",
-    "thumbnail": "",
-    "about": "Introductory Biochemistry course materials and syllabus.",
-    "learn": [
-      "Master core concepts in Introductory Biochemistry"
-    ],
-    "topics": []
-  },
-  "CHE 202": {
-    "title": "Organic Chemistry II",
-    "thumbnail": "",
-    "about": "Organic Chemistry II course materials and syllabus.",
-    "learn": [
-      "Master core concepts in Organic Chemistry II"
-    ],
-    "topics": []
-  },
-  "MEE 206": {
-    "title": "Engineering Mechanics II (Dynamics)",
-    "thumbnail": "https://i.ytimg.com/vi/LMVIVwD6s2s/hqdefault.jpg",
-    "about": "Engineering Mechanics II (Dynamics) covering Introduction to Thermodynamics, First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples, Carnot Cycle, Air Standard Cycles: Otto or Constant Volume Cycle, and more.",
-    "learn": [
-      "Understand Introduction to Thermodynamics",
-      "Understand First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples",
-      "Understand Carnot Cycle",
-      "Understand Air Standard Cycles: Otto or Constant Volume Cycle"
-    ],
-    "topics": [
-      {
-        "title": "Course Topics",
-        "subs": [
-          {
-            "id": "1.1",
-            "title": "Introduction to Thermodynamics",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=LMVIVwD6s2s"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Introduction to Thermodynamics."
-            ],
-            "key": [
-              "Core principles and worked examples for Introduction to Thermodynamics"
-            ]
-          },
-          {
-            "id": "1.2",
-            "title": "First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=fzMHerH2Ws4",
-              "https://www.youtube.com/watch?v=9ah2OmoDQq0",
-              "https://www.youtube.com/watch?v=u5ysyw0mc1g",
-              "https://www.youtube.com/watch?v=SABgz1NRa3E"
-            ],
-            "notes": [
-              "Watch the embedded lecture videos above and take notes on the key concepts for First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples."
-            ],
-            "key": [
-              "Core principles and worked examples for First Law of Thermodynamics: Introduction, General equation for steady flow systems, Steady flow engineering devices (nozzles, diffusers, turbines, compressors) equations and solved examples"
-            ]
-          },
-          {
-            "id": "1.3",
-            "title": "Carnot Cycle",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=fzMHerH2Ws4",
-              "https://www.youtube.com/watch?v=9ah2OmoDQq0",
-              "https://www.youtube.com/watch?v=u5ysyw0mc1g",
-              "https://www.youtube.com/watch?v=SABgz1NRa3E"
-            ],
-            "notes": [
-              "Watch the embedded lecture videos above and take notes on the key concepts for Carnot Cycle."
-            ],
-            "key": [
-              "Core principles and worked examples for Carnot Cycle"
-            ]
-          },
-          {
-            "id": "1.4",
-            "title": "Air Standard Cycles: Otto or Constant Volume Cycle",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=PoLNN0PmVNs",
-              "https://www.youtube.com/watch?v=vAeMmSRdQYY"
-            ],
-            "notes": [
-              "Watch the embedded lecture videos above and take notes on the key concepts for Air Standard Cycles: Otto or Constant Volume Cycle."
-            ],
-            "key": [
-              "Core principles and worked examples for Air Standard Cycles: Otto or Constant Volume Cycle"
-            ]
-          },
-          {
-            "id": "1.5",
-            "title": "Diesel or Constant Pressure Cycle",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=xk2s9eE7jJ8"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Diesel or Constant Pressure Cycle."
-            ],
-            "key": [
-              "Core principles and worked examples for Diesel or Constant Pressure Cycle"
-            ]
-          },
-          {
-            "id": "1.6",
-            "title": "Dual Combustion Cycle",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=ciGiUGOBbgI"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Dual Combustion Cycle."
-            ],
-            "key": [
-              "Core principles and worked examples for Dual Combustion Cycle"
-            ]
-          },
-          {
-            "id": "1.7",
-            "title": "Gas Turbine or Brayton Cycle",
-            "mins": 20,
-            "videos": [
-              "https://www.youtube.com/watch?v=fZ80tkxWa-4"
-            ],
-            "notes": [
-              "Watch the embedded lecture video above and take notes on the key concepts for Gas Turbine or Brayton Cycle."
-            ],
-            "key": [
-              "Core principles and worked examples for Gas Turbine or Brayton Cycle"
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  "MEE 207": {
-    "title": "Engineering Drawing II",
-    "thumbnail": "",
-    "about": "Engineering Drawing II course materials and syllabus.",
-    "learn": [
-      "Master core concepts in Engineering Drawing II"
-    ],
-    "topics": []
-  },
-  "MTS 201": {
-    "title": "Mathematical Methods I",
-    "thumbnail": "",
-    "about": "Mathematical Methods I course materials and syllabus.",
-    "learn": [
-      "Master core concepts in Mathematical Methods I"
-    ],
-    "topics": []
-  },
-  "MTS 202": {
-    "title": "Mathematical Methods II",
-    "thumbnail": "",
-    "about": "Mathematical Methods II course materials and syllabus.",
-    "learn": [
-      "Master core concepts in Mathematical Methods II"
-    ],
-    "topics": []
-  },
-  "CHE 303": {
-    "title": "Chemical Kinetics & Thermodynamics",
-    "thumbnail": "",
-    "about": "Chemical Kinetics & Thermodynamics course materials and syllabus.",
-    "learn": [
-      "Master core concepts in Chemical Kinetics & Thermodynamics"
-    ],
-    "topics": []
   }
 };
 })();

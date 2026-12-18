@@ -82,7 +82,7 @@
       if(!seen[code]){seen[code]=true;codes.push(code)}
     }
     catalog.forEach(function(c){if(c)addCode(c.code)});
-    ['BIO 101','CHE 101','MTS 101','PHY 101','PHY 103'].forEach(addCode);
+    ['BIO 101','CHE 101','MTH 101','PHY 101','PHY 103'].forEach(addCode);
 
     function renderOptions(){
       var cur=sel.value;

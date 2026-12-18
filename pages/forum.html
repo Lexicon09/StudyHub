@@ -22,7 +22,7 @@
   </nav>
   <div class="side-end">
     <div class="buddy" id="buddy">
-      <button class="close" id="buddy-x" type="button" aria-label="Dismiss">✕</button>
+      <button class="close" id="buddy-x" type="button" aria-label="Dismiss"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <svg class="art" viewBox="0 0 200 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB48A"/><stop offset="1" stop-color="#FFE3CF"/></linearGradient></defs>
         <rect width="200" height="104" fill="url(#sky)"/>
@@ -38,7 +38,7 @@
     </div>
     <details class="user">
       <summary><i>G</i><span><b>Guest</b><small>Student</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-      <div class="pop" role="menu" aria-label="Account menu"><p class="pl">Account</p><button class="pi" type="button" data-pop="set" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></span><span class="px"><b>Settings</b><small>Profile and exam date</small></span></button><button class="pi" type="button" data-pop="notif" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></span><span class="px"><b>Notifications</b><small>Reminders and replies</small></span></button><hr><a class="pi" href="login.html" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="px"><b>Log out</b><small>Sign out of your account</small></span></a></div>
+      <div class="pop" role="menu" aria-label="Account menu"><p class="pl">Account</p><button class="pi" type="button" data-pop="set" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></span><span class="px"><b>Settings</b></span></button><button class="pi" type="button" data-pop="notif" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></span><span class="px"><b>Notifications</b></span></button><hr><a class="pi" href="login.html" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="px"><b>Log out</b></span></a></div>
     </details>
   </div>
 </aside>
@@ -57,9 +57,13 @@
   </header>
   <main>
     <div class="forum" id="forum">
-      <section class="panel rooms"><div class="well" id="rooms"></div></section>
+      <section class="panel rooms">
+        <div class="rooms-head"><h2>My Groups</h2></div>
+        <div class="well" id="rooms"></div>
+        <div class="rooms-foot"><button type="button" class="exp-all" id="exploreAllBtn">+ Explore All Groups</button></div>
+      </section>
       <section class="panel room">
-        <div class="room-head"><button type="button" class="back" id="back" aria-label="Back to groups">←</button><span class="badge" id="badge"></span><div><b id="name"></b><small id="sub"></small></div><button type="button" class="starbtn" id="starred" aria-label="Starred messages" title="Starred messages" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg></button><button type="button" class="leave" id="leave">Leave</button></div>
+        <div class="room-head"><button type="button" class="back" id="back" aria-label="Back to groups">←</button><span class="badge" id="badge"></span><div class="room-meta"><div class="room-title-row"><b id="name"></b></div><small id="sub"></small></div><div class="room-more-wrap"><button type="button" class="morebtn" id="roomMore" aria-label="Group options" aria-haspopup="menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.5" fill="currentColor" stroke="none"/></svg></button><div class="room-menu" id="roomMenu" role="menu" hidden><button type="button" id="starred" role="menuitem" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg><span>Starred messages</span></button><button type="button" class="red" id="leave" role="menuitem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Leave group</span></button></div></div></div>
         <div class="pins" id="pins" hidden></div>
         <div class="well msgs" id="msgs" role="log" aria-live="polite"></div>
         <form id="send"><div class="pop people" id="people" role="listbox" aria-label="Tag a group member" hidden></div><div class="pop emojis" id="emojis" aria-label="Emoji" hidden></div><div class="replying" id="replying" hidden></div><div class="pend" id="pend" hidden></div><div class="srow"><button type="button" class="att" id="attBtn" aria-label="Attach a file or image"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-8 8a5 5 0 01-7-7l8.5-8.5a3.3 3.3 0 014.7 4.7L9.7 17a1.7 1.7 0 01-2.4-2.4L15 7"/></svg></button><button type="button" class="att" id="emoBtn" aria-label="Add emoji" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c2 2.2 5 2.2 7 0M9 10h.01M15 10h.01"/></svg></button><input id="text" placeholder="Message or @tag" aria-label="Message" maxlength="500" autocomplete="off"><button class="btn">Send</button><input type="file" id="file" multiple hidden accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt"></div></form>
@@ -97,6 +101,11 @@
   <div class="dr-foot"><button type="button" class="danger" id="sReset">Reset my data</button><a href="login.html">Log out</a></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<dialog id="exploreModal" class="explore-modal" aria-labelledby="exploreTitle" closedby="any">
+  <div class="em-head"><h2 id="exploreTitle">Explore Groups</h2><button type="button" class="x" id="exploreClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="em-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="exploreSearch" placeholder="Search courses (e.g. BIO 101, Physics)…" aria-label="Search course groups" autofocus></div>
+  <div class="em-list" id="exploreList"></div>
+</dialog>
 <script src="../js/pages/forum.js"></script>
 <script src="../js/shared/sidebar.js"></script>
 
