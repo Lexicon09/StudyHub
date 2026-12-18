@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
 
   const course = typeof payload?.course === "string" ? payload.course : "";
   const geminiUrl =
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
   try {
     const geminiRes = await fetch(geminiUrl, {
