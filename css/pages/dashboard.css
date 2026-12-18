@@ -8,4 +8,11 @@
 .course .ghost:hover{border-color:var(--orange)}
 .course+.course{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 #my-courses .empty{min-height:150px}
-@media (max-width:520px){.course-prog{display:none}}
+@media (max-width:520px){
+  .course-prog{display:none}
+  .course{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .course>div:first-child{min-width:0}
+  .course b{display:block;white-space:nowrap}
+  .course small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .course .ghost{width:auto;flex-shrink:0;white-space:nowrap}
+}

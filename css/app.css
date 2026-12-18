@@ -80,6 +80,10 @@ header{flex-wrap:wrap;padding:10px 14px;gap:8px}
 .head-right{flex-shrink:0;gap:6px}
 .search{position:static;transform:none;order:3;flex:1 0 100%;width:100%}
 }
+@media (max-width:768px){
+.crumb>:not(.crumb-sep):not(.crumb-sep-ic):not(.crumb-cur){display:none}
+.crumb-sep,.crumb-sep-ic{flex:none}
+}
 @media (max-width:520px){
 .g4{gap:10px}.stat b{font-size:23px}.course{grid-template-columns:1fr auto}.course .bar{display:none}
 .count{width:100%}.count div{flex:1}
