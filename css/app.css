@@ -17,6 +17,8 @@ aside{background:var(--side);border-right:1px solid var(--line);padding:16px 12p
 .logo{display:flex;align-items:center;gap:8px;color:var(--orange);font-size:19px;font-weight:700;padding:0 8px 8px}
 .logo-img{display:block;height:20px;width:auto}
 aside nav{flex:1 0 auto}
+.side-scroll{display:flex;flex-direction:column;gap:16px;flex:1 0 auto}
+.side-scroll .buddy{flex-shrink:0}
 aside p{font-size:12px;color:var(--muted);margin:16px 10px 6px}
 nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:var(--muted);font-weight:500;margin-bottom:2px}
 nav a:hover{color:var(--ink);background:var(--panel)}
@@ -129,9 +131,18 @@ nav a:hover .sb-bob{animation-duration:.9s}
 .collapse:hover{color:var(--ink);background:var(--panel)}
 @media (max-width:820px){.collapse{display:none}}
 @media (min-width:821px){
-body{transition:grid-template-columns .25s ease}
+html,body{height:100vh;height:100dvh;overflow:hidden}
+body{min-height:0;transition:grid-template-columns .25s ease}
+aside{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+.side-top{flex-shrink:0;position:sticky;top:0;z-index:2;background:var(--side)}
+.side-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+aside nav{flex:1 0 auto;overflow:visible}
+.side-end{padding-top:12px}
+.main{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;padding:0;overflow:hidden}
+header{flex-shrink:0;position:sticky;top:0;z-index:30}
+main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:20px max(20px,calc((100% - 1240px) / 2)) 32px;overflow-y:auto;overflow-x:hidden}
 html.collapsed body{grid-template-columns:68px 1fr}
-html.collapsed aside{padding:16px 10px;overflow-x:hidden}
+html.collapsed aside{padding:16px 10px;overflow:hidden}
 html.collapsed .side-top{justify-content:center;padding:0 0 8px}
 html.collapsed .logo-img{width:15px;object-fit:cover;object-position:left center}
 html.collapsed .collapse{position:absolute;left:50%;top:0;margin-left:-16px;opacity:0}
@@ -149,7 +160,7 @@ html.collapsed .user summary{justify-content:center;padding:6px}
 .buddy-body button:active{background:#E04A12;border-color:#E04A12;color:#fff;transform:translateY(1px)}
 .buddy-body button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 /* ---- shared: account popover ---- */
-.user{position:relative}
+.user{position:relative;z-index:20}
 .user>.pop{position:absolute;left:0;right:0;bottom:calc(100% + 8px);border:1px solid var(--line);border-radius:14px;background:var(--well);box-shadow:0 18px 40px -16px rgba(0,0,0,.45);padding:6px;z-index:30;transform-origin:bottom center;animation:popIn .14s ease-out}
 @keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.98)}}
 .pop .pl{font-size:11px;color:var(--muted);padding:6px 8px 4px;letter-spacing:.02em}
