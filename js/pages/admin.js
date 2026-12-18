@@ -6,8 +6,18 @@
     var t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;
     try{localStorage.setItem('theme',t)}catch(e){}
   };
-  function menu(o){document.body.classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o)}
-  $('menu').onclick=function(e){e.stopPropagation();menu(true)};
+  var MENU_OPEN='<path d="M4 7h16M4 12h16M4 17h16"/>';
+  var MENU_CLOSE='<path d="M6 6l12 12M18 6L6 18"/>';
+  function menu(o){
+    document.body.classList.toggle('open',o);
+    var btn=$('menu');
+    if(!btn)return;
+    btn.setAttribute('aria-expanded',o?'true':'false');
+    btn.setAttribute('aria-label',o?'Close menu':'Open menu');
+    var ic=btn.querySelector('svg');
+    if(ic)ic.innerHTML=o?MENU_CLOSE:MENU_OPEN;
+  }
+  $('menu').onclick=function(e){e.stopPropagation();menu(!document.body.classList.contains('open'))};
   document.addEventListener('click',function(e){if(!$('side').contains(e.target))menu(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
   if($('buddy-x'))$('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};

@@ -53,7 +53,6 @@
     </div>
     <label class="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="admSearch" placeholder="Search features…" aria-label="Search"></label>
     <div class="head-right">
-      <span class="role-pill" id="rolePill" hidden></span>
       <button class="icon push" id="theme" aria-label="Switch light or dark mode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
       <button class="icon" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></button>
       <button class="icon" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5l1.2 2.8 3-.6 1.1 2.9 2.9 1.1-.6 3 2.1 1.9-2.1 1.9.6 3-2.9 1.1-1.1 2.9-3-.6-1.2 2.6-1.2-2.6-3 .6-1.1-2.9-2.9-1.1.6-3L2.3 13.6l2.1-1.9-.6-3 2.9-1.1 1.1-2.9 3 .6z"/></svg></button>
@@ -76,7 +75,10 @@
       <div class="title">
         <div>
           <h1>Admin Dashboard</h1>
-          <p>Manage tutors, courses, library materials, and group chats.</p>
+          <div class="adm-title-meta">
+            <span class="role-pill" id="rolePill" hidden></span>
+            <p>Manage tutors, courses, library materials, and group chats.</p>
+          </div>
         </div>
       </div>
       <div class="adm-top">
