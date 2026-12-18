@@ -166,7 +166,10 @@
   });
   SH.ready.then(function(d){
     enrolled=d.enrolled;cp=d.cp;COLORS=d.colors;
-    C=d.catalog.map(function(c){return{code:c.code,title:c.title,color:c.color,school:c.school,dept:c.dept,level:c.level,topics:c.topics}});
+    C=d.catalog.map(function(c){
+      var pref=(c.code||'').slice(0,3)||'GEN';
+      return{code:c.code,title:c.title||c.code,color:c.color||COLORS[pref]||FALLBACK_COLOR,school:c.school||'General Studies',dept:c.dept||pref,level:Number(c.level)||100,topics:c.topics};
+    });
     d.catalog.forEach(function(c){if(c.lessons)LESSONS[c.code]=c.lessons});
     var seenCodes={};
     C.forEach(function(c){seenCodes[c.code]=true});

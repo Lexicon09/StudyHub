@@ -38,6 +38,26 @@
     SH.ready.then(function(d){paintMeta(d.enrolled?d.enrolled.length:0)});
   }
 
+  /* Conditionally inject Admin link for authenticated super_admin / tutor users */
+  (function injectAdminNav(){
+    var nav=document.querySelector('#side nav');
+    if(!nav||nav.querySelector('a[href="admin.html"]')||!window.db)return;
+    db.auth.getSession().then(function(res){
+      var sess=res&&res.data&&res.data.session;
+      if(!sess)return;
+      var uid=sess.user.id,email=(sess.user.email||'').toLowerCase();
+      db.from('user_roles').select('role').or('user_id.eq.'+uid+',email.ilike.'+email).maybeSingle().then(function(r){
+        if(!r||r.error||!r.data||['super_admin','tutor'].indexOf(r.data.role)<0)return;
+        if(nav.querySelector('a[href="admin.html"]'))return;
+        var p=document.createElement('p');p.textContent='Management';
+        var a=document.createElement('a');a.href='admin.html';
+        a.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>Admin';
+        if(root.classList.contains('collapsed'))a.title='Admin';
+        nav.append(p,a);
+      });
+    });
+  })();
+
   /* Dismissible Meet StudyBuddy AI promo card (persists for current session only) */
   var buddy=document.getElementById('buddy'),buddyX=document.getElementById('buddy-x');
   if(buddy){

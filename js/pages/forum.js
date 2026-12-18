@@ -15,7 +15,7 @@
   /* ---- Course groups and live messages ---- */
   var NAMES={BIO:'Biology',CHE:'Chemistry',MTH:'Mathematics',PHY:'Physics'},COLORS={BIO:'#2F5D50',CHE:'#7A2E4D',MTH:'#C2410C',PHY:'#1F3F7A'};
   var codes=[];Object.keys(NAMES).forEach(function(k){['101','102','201','202','301','302'].forEach(function(n){codes.push(k+' '+n)})});
-  var joined=[],enrolled=[],rows={},cur,me,shown,params=new URLSearchParams(location.search);
+  var joined=[],enrolled=[],rows={},closed={},cur,me,shown,params=new URLSearchParams(location.search);
   var memberCount={},unread={},readAt={};
   try{readAt=JSON.parse(localStorage.getItem('forum-read')||'{}')}catch(e){}
   function saveRead(){try{localStorage.setItem('forum-read',JSON.stringify(readAt))}catch(e){}}
@@ -46,8 +46,9 @@
     var found=codes.filter(function(c){return (c+' '+NAMES[c.slice(0,3)]).toLowerCase().indexOf(q)>-1});
     if(!found.length){box.append(empty('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>','No courses found','Try a different course code or name.'));return}
     found.forEach(function(c){
-      var k=c.slice(0,3),mine=isMember(c),row=el('div','em-item'),badge=el('span','badge',k),info=el('div','em-info'),act=el('button','em-act'+(mine?' joined':''),mine?'Open':'Join');
-      badge.style.background=COLORS[k];info.append(el('b','',c),el('small','',NAMES[k]));act.type='button';
+      var k=c.slice(0,3),mine=isMember(c),isCl=isClosed(c),row=el('div','em-item'),badge=el('span','badge',k),info=el('div','em-info'),act=el('button','em-act'+(mine?' joined':''),mine?'Open':(isCl?'Closed':'Join'));
+      badge.style.background=COLORS[k]||'#FF5B1F';info.append(el('b','',c),el('small','',(NAMES[k]||k)+(isCl?' · Closed':'')));act.type='button';
+      if(isCl&&!mine)act.disabled=true;
       act.onclick=function(){
         $('exploreModal').close();
         if(mine){cur=c;$('forum').classList.add('chatting');draw()}
@@ -67,6 +68,7 @@
 
   /* ---- messages from Supabase ---- */
   function isMember(c){return joined.indexOf(c)>-1}
+  function isClosed(c){return !!closed[c]}
   function merge(c,incoming){
     var all=rows[c]||[],seen={};all.forEach(function(x){seen[x.id]=1});
     incoming.forEach(function(x){if(!seen[x.id]){all.push(x);seen[x.id]=1}});
@@ -442,7 +444,8 @@
       var rootCrumb=el('span','', 'Forum'),sep=ico('<path d="m9 18 6-6-6-6"/>','ic crumb-sep-ic'),curCrumb=el('span','crumb-cur',cur+' group');
       crumb.append(rootCrumb,sep,curCrumb);
     }
-    $('send').hidden=!mine;$('join').hidden=mine;
+    $('send').hidden=!mine||isClosed(cur);$('join').hidden=mine||isClosed(cur);
+    if($('closedNotice'))$('closedNotice').hidden=!isClosed(cur);
     $('roomMore').parentElement.hidden=!mine;
     if(draw.room!==cur){draw.room=cur;setReply(null);closeMenu();closeRoomMenu();pinAt=0;starOnly=false;$('starred').setAttribute('aria-pressed',false)}
     if(mine)markRead(cur);
@@ -459,7 +462,28 @@
           if(c===cur){markRead(c);paint()}
           else if(x.user_id!==me){unread[c]=(unread[c]||0)+1;list()}
         })
-        .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},function(p){forget(p.old.id);paint()})
+        .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},function(p){forget(p.old.id);paintPins();paint()})
+        .on('postgres_changes',{event:'DELETE',schema:'public',table:'group_members'},function(p){
+          if(!p.old)return;
+          if(p.old.user_id&&p.old.user_id!==me)return;
+          var c=p.old.course_code;if(!c)return;
+          var idx=joined.indexOf(c);
+          if(idx>-1){joined.splice(idx,1);delete rows[c];delete unread[c];draw()}
+        })
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'courses'},function(p){
+          if(!p.new||!p.new.code)return;
+          closed[p.new.code]=!!p.new.is_closed;
+          if(p.new.code===cur)draw();
+          if($('exploreModal')&&$('exploreModal').open)drawExplore();
+        })
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'courses'},function(p){
+          if(!p.new||!p.new.code)return;
+          var c=p.new,k=c.code.slice(0,3);
+          if(codes.indexOf(c.code)<0)codes.push(c.code);
+          NAMES[k]=c.dept||NAMES[k]||k;COLORS[k]=c.color||COLORS[k]||'#FF5B1F';
+          closed[c.code]=!!c.is_closed;
+          if($('exploreModal')&&$('exploreModal').open)drawExplore();
+        })
         .on('postgres_changes',{event:'INSERT',schema:'public',table:'message_pins'},function(){loadPins(cur)})
         .on('postgres_changes',{event:'DELETE',schema:'public',table:'message_pins'},function(p){
           Object.keys(pins).forEach(function(c){pins[c]=pins[c].filter(function(q){return q.message_id!==p.old.message_id})});paint();
@@ -474,6 +498,7 @@
   /* students must be enrolled in a course before joining its group */
   function askJoin(target){
     var c=target||cur;
+    if(isClosed(c))return notice('This group has been closed by an admin');
     if(enrolled.indexOf(c)<0)return sbConfirm({title:'Enroll in '+c+' first',text:'You need to be enrolled in this course before you can join its group.',ok:'Go to enroll',icon:'book'}).then(function(y){if(y)location.href='course.html?join=1&c='+encodeURIComponent(c)});
     sbConfirm({title:'Join '+c+' group?',text:'You will be able to read and send messages in this course discussion. You can leave at any time.',ok:'Join group',icon:'join'}).then(function(y){if(y)member(true,c)});
   }
@@ -615,7 +640,7 @@
       });
   };
   SH.ready.then(function(d){
-    joined=d.groups;enrolled=d.enrolled;NAMES=d.names;COLORS=d.colors;codes=d.catalog.map(function(c){return c.code});
+    joined=d.groups;enrolled=d.enrolled;NAMES=d.names;COLORS=d.colors;closed=d.closed||{};codes=d.catalog.map(function(c){return c.code});
     var asked=params.get('c'),valid=codes.indexOf(asked)>-1;
     cur=valid?asked:joined[0]||enrolled[0]||'MTH 101';
     if(valid)$('forum').classList.add('chatting');

@@ -16,7 +16,7 @@
   });
   function check(r){if(r.error)throw r.error;return r.data}
 
-  var data={enrolled:[],groups:[],progress:{},cp:{},cgpaRows:null,cgpa:null,goals:[],results:[],chats:[],catalog:[],names:{},colors:{},schools:{},profile:{name:'',level:'100 Level'},loaded:false};
+  var data={enrolled:[],groups:[],progress:{},cp:{},cgpaRows:null,cgpa:null,goals:[],results:[],chats:[],catalog:[],names:{},colors:{},schools:{},closed:{},profile:{name:'',level:'100 Level'},loaded:false};
   var USER_KEYS=['name','level','theme','exam-end','nt-owner','nt-exam','nt-forum','nt-daily','nt-lib','enrolled','progress','cp','cl','cgpa','cgpa-data','goals','cbt-history','cbt-last','cbt-run'];
   function clearUserCache(){try{USER_KEYS.forEach(function(k){localStorage.removeItem(k)})}catch(x){}}
   function say(text){var t=document.getElementById('toast');if(!t)return;t.textContent=text;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on')},2600)}
@@ -52,7 +52,7 @@
         db.from('daily_goals').select('goals').eq('day',today()).maybeSingle(),
         db.from('quiz_results').select('course_code,score,total,secs,created_at').order('created_at',{ascending:false}).limit(20),
         db.from('studybuddy_chats').select('id,title,msgs,created_at').order('created_at',{ascending:false}).limit(30),
-        db.from('courses').select('code,title,school,dept,level,topics,lessons,color').order('code'),
+        db.from('courses').select('code,title,school,dept,level,topics,lessons,color,is_closed').order('code'),
         db.from('profiles').select('full_name,level').eq('id',uid).maybeSingle()
       ]).then(function(res){
         data.enrolled=check(res[0]).map(function(x){return x.course_code});
@@ -66,7 +66,7 @@
         data.results=check(res[5]).map(function(x){return{code:x.course_code,score:x.score,total:x.total,pct:Math.round(x.score/x.total*100),secs:x.secs,date:when(x.created_at)}});
         data.chats=check(res[6]).map(function(x){return{id:x.id,title:x.title,at:Date.parse(x.created_at),msgs:x.msgs}});
         data.catalog=check(res[7]);
-        data.catalog.forEach(function(c){var p=c.code.slice(0,3);data.names[p]=c.dept;data.colors[p]=c.color;data.schools[p]=c.school});
+        data.catalog.forEach(function(c){var p=c.code.slice(0,3);data.names[p]=c.dept||data.names[p]||p;data.colors[p]=c.color||data.colors[p]||'#FF5B1F';data.schools[p]=c.school||data.schools[p]||'General Studies';data.closed[c.code]=!!c.is_closed});
         var prof=check(res[8]);
         data.profile={name:(prof&&prof.full_name)||'',level:(prof&&prof.level)||'100 Level'};
         applyProfile(data.profile.name,data.profile.level);
