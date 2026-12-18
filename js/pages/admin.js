@@ -632,6 +632,18 @@
       .subscribe();
   }
 
+  /* ---- Admin Logout ---- */
+  document.addEventListener('click',function(e){
+    var out=e.target.closest('[data-admin-logout]');
+    if(!out)return;
+    e.preventDefault();
+    if(window.db&&db.auth){
+      db.auth.signOut().then(function(){location.replace('admin-login.html')},function(){location.replace('admin-login.html')});
+    }else{
+      location.replace('admin-login.html');
+    }
+  });
+
   /* ---- Access Guard ---- */
   function deny(title,text){
     $('admGuard').hidden=false;$('admApp').hidden=true;
@@ -643,18 +655,22 @@
     if(!window.db)return deny('Offline','Connect to the internet to access the Admin Dashboard.');
     db.auth.getSession().then(function(res){
       var sess=res&&res.data&&res.data.session;
-      if(!sess)return deny('Sign in required','Please sign in with an admin account.');
+      if(!sess){location.replace('admin-login.html');return}
       state.me=sess.user.id;
-      state.email=(sess.user.email||'').toLowerCase();
+      state.email=(sess.user.email||'').trim().toLowerCase();
       state.name=(d&&d.profile&&d.profile.name)||state.email;
 
       db.from('user_roles')
-        .select('role,assigned_courses,name')
+        .select('role,assigned_courses,name,email,user_id')
         .or('user_id.eq.'+state.me+',email.ilike.'+state.email)
         .maybeSingle()
         .then(function(r){
-          if(r.error||!r.data||['super_admin','tutor'].indexOf(r.data.role)<0){
-            return deny('Access restricted','Your account does not have Admin or Course Tutor permissions.');
+          if(r.error){
+            console.error('[Admin] user_roles lookup error:',r.error);
+            return deny('Admin role check failed',(r.error.message||'Could not query user_roles.')+(r.error.code?' (code: '+r.error.code+')':''));
+          }
+          if(!r.data||['super_admin','tutor'].indexOf(r.data.role)<0){
+            return deny('Access restricted','No admin role found for '+(state.email||'this account')+'.');
           }
           state.role=r.data.role;
           state.assigned=Array.isArray(r.data.assigned_courses)?r.data.assigned_courses:[];

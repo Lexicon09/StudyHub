@@ -10,6 +10,7 @@
 <script>try{if(localStorage.getItem('sidebar')==='collapsed')document.documentElement.classList.add('collapsed')}catch(e){}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/core/supabase-config.js"></script>
+<script>window.SH_LOGIN_URL='admin-login.html';</script>
 <script src="../js/core/sync.js"></script>
 </head>
 <body class="admin-page">
@@ -39,7 +40,7 @@
     </div>
     <details class="user">
       <summary><i>G</i><span><b>Guest</b><small id="admUserRole">Admin</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-      <div class="pop" role="menu" aria-label="Account menu"><p class="pl">Account</p><button class="pi" type="button" data-pop="set" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></span><span class="px"><b>Settings</b></span></button><button class="pi" type="button" data-pop="notif" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></span><span class="px"><b>Notifications</b></span></button><hr><a class="pi" href="login.html" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="px"><b>Log out</b></span></a></div>
+      <div class="pop" role="menu" aria-label="Account menu"><p class="pl">Account</p><button class="pi" type="button" data-pop="set" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></span><span class="px"><b>Settings</b></span></button><button class="pi" type="button" data-pop="notif" role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></span><span class="px"><b>Notifications</b></span></button><hr><a class="pi" href="admin-login.html" data-admin-logout role="menuitem"><span class="pt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="px"><b>Log out</b></span></a></div>
     </details>
   </div>
 </aside>
@@ -66,7 +67,7 @@
           <span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z"/><path d="M12 8v4M12 16h.01"/></svg></span>
           <h3 id="guardTitle">Checking admin access…</h3>
           <p id="guardText">Verifying your role permissions with StudyHub.</p>
-          <a class="btn" id="guardBack" href="dashboard.html" hidden>Back to Dashboard</a>
+          <a class="btn" id="guardBack" href="admin-login.html" hidden>Go to Admin Login</a>
         </div>
       </div>
     </div>
@@ -332,7 +333,7 @@
       <label class="sr"><div><b>New library materials</b><small>Past questions and notes</small></div><input type="checkbox" class="sw" data-n="lib"></label>
     </div>
   </div>
-  <div class="dr-foot"><button type="button" class="danger" id="sReset">Reset my data</button><a href="login.html">Log out</a></div>
+  <div class="dr-foot"><button type="button" class="danger" id="sReset">Reset my data</button><a href="admin-login.html" data-admin-logout>Log out</a></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 

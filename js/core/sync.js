@@ -41,7 +41,7 @@
   function load(){
     if(!window.db)return Promise.reject(new Error('offline'));
     return db.auth.getSession().then(function(r){
-      if(!r.data.session){location.replace('login.html');return new Promise(function(){})}
+      if(!r.data.session){location.replace(window.SH_LOGIN_URL||'login.html');return new Promise(function(){})}
       var uid=r.data.session.user.id;
       try{var prev=localStorage.getItem('nt-owner');if(prev&&prev!==uid)clearUserCache();localStorage.setItem('nt-owner',uid)}catch(x){}
       return Promise.all([

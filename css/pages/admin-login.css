@@ -1,0 +1,96 @@
+/* Dedicated Admin Portal Login — isolated from student auth styles */
+:root{
+  --al-bg:#0F0F0F;
+  --al-card:#161616;
+  --al-input:#0F0F0F;
+  --al-line:#2B2824;
+  --al-ink:#F5F1EA;
+  --al-muted:#9C958A;
+  --al-orange:#FF5C1A;
+  --al-soft:rgba(255,92,26,.14);
+  --al-err:#EF4444;
+  --al-err-bg:rgba(239,68,68,.12);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font:14px/1.5 Inter,system-ui,sans-serif;
+  background:var(--al-bg);
+  color:var(--al-ink);
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit;color:inherit}
+
+.ic{
+  width:18px;height:18px;fill:none;stroke:currentColor;
+  stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;
+}
+
+.al-wrap{width:100%;max-width:420px}
+.al-card{
+  background:var(--al-card);
+  border:1px solid var(--al-line);
+  border-radius:18px;
+  padding:28px 26px;
+  box-shadow:0 24px 64px rgba(0,0,0,.55);
+}
+
+.al-head{margin-bottom:22px}
+.al-brand{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:16px;
+}
+.al-logo{display:block;height:22px;width:auto}
+.al-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:999px;
+  background:var(--al-soft);border:1px solid rgba(255,92,26,.35);
+  color:var(--al-orange);font-size:12px;font-weight:600;
+}
+.al-badge .ic{width:14px;height:14px}
+
+.al-head h1{font-size:21px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
+.al-sub{font-size:13px;color:var(--al-muted)}
+
+#alForm{display:flex;flex-direction:column;gap:14px}
+.al-fld{display:flex;flex-direction:column;gap:6px}
+.al-fld span{font-size:12.5px;font-weight:500;color:var(--al-muted)}
+
+.al-input-wrap{
+  display:flex;align-items:center;gap:9px;height:42px;padding:0 12px;
+  border-radius:10px;border:1px solid var(--al-line);background:var(--al-input);
+  color:var(--al-muted);transition:border-color .15s;
+}
+.al-input-wrap:focus-within{border-color:var(--al-orange);color:var(--al-ink)}
+.al-input-wrap input{
+  border:0;background:none;outline:0;width:100%;min-width:0;color:var(--al-ink);
+}
+.al-input-wrap input::placeholder{color:#5E5850}
+
+.al-eye{
+  border:0;background:none;color:var(--al-muted);cursor:pointer;
+  display:grid;place-items:center;padding:4px;border-radius:6px;
+}
+.al-eye:hover{color:var(--al-ink)}
+
+.al-msg{
+  padding:10px 12px;border-radius:10px;
+  background:var(--al-err-bg);border:1px solid rgba(239,68,68,.35);
+  color:#FCA5A5;font-size:13px;line-height:1.4;
+}
+
+.al-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:42px;padding:0 16px;border-radius:10px;border:0;
+  background:var(--al-orange);color:#fff;font-weight:600;cursor:pointer;
+  margin-top:4px;transition:opacity .15s,transform .1s;
+}
+.al-btn:hover{opacity:.94}
+.al-btn:active{transform:scale(.99)}
+.al-btn:disabled{opacity:.6;cursor:not-allowed}
+
+:focus-visible{outline:2px solid var(--al-orange);outline-offset:2px}

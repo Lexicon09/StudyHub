@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Portal – StudyHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/pages/admin-login.css">
+</head>
+<body>
+  <main class="al-wrap">
+    <section class="al-card" aria-labelledby="alTitle">
+      <div class="al-head">
+        <div class="al-brand">
+          <img class="al-logo" src="../assets/images/studyhub-logo.svg" alt="StudyHub">
+          <span class="al-badge">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+            Admin Portal
+          </span>
+        </div>
+        <h1 id="alTitle">Administrator Sign In</h1>
+        <p class="al-sub">Restricted to authorized Super Admins and Course Tutors.</p>
+      </div>
+
+      <form id="alForm" novalidate>
+        <label class="al-fld">
+          <span>Email address</span>
+          <div class="al-input-wrap">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <input id="alEmail" type="email" placeholder="admin@studyhub.edu" autocomplete="email" required>
+          </div>
+        </label>
+
+        <label class="al-fld">
+          <span>Password</span>
+          <div class="al-input-wrap">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input id="alPassword" type="password" placeholder="••••••••" autocomplete="current-password" required>
+            <button type="button" class="al-eye" id="alTogglePw" aria-label="Show password" aria-pressed="false">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </label>
+
+        <p class="al-msg" id="alMsg" role="alert" hidden></p>
+
+        <button type="submit" class="al-btn" id="alSubmit">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+          <span>Sign in to Admin Dashboard</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/core/supabase-config.js"></script>
+  <script src="../js/pages/admin-login.js"></script>
+</body>
+</html>
