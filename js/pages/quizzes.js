@@ -71,9 +71,9 @@
     $('eCard').innerHTML='<div class="qz-qh"><b>Question '+(run.idx+1)+'</b><button type="button" class="qz-flag" id="eFlag" aria-pressed="'+!!run.flag[run.idx]+'">'+FLAG+'<span>'+(run.flag[run.idx]?'Flagged':'Flag for review')+'</span></button></div>'
      +'<p class="qz-q" id="eQ">'+esc(Q.q)+'</p><div class="qz-opts" role="radiogroup" aria-labelledby="eQ">'
      +q.ord.map(function(oi,k){return '<button type="button" class="qz-opt" role="radio" aria-checked="'+(a===oi)+'" data-o="'+oi+'"><span class="k">'+L[k]+'</span><span>'+esc(Q.o[oi])+'</span></button>'}).join('')
-     +'</div><div class="qz-foot"><button type="button" class="qz-btn" id="ePrev"'+(run.idx?'':' disabled')+'>← Previous</button><span class="sp"></span>'
+     +'</div><div class="qz-foot"><button type="button" class="qz-btn" id="ePrev"'+(run.idx?'':' disabled')+'><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Previous</span></button><span class="sp"></span>'
      +(a!==undefined?'<button type="button" class="qz-btn" id="eClear">Clear answer</button>':'')
-     +(last?'<button type="button" class="qz-btn pri" id="eFin">Finish</button>':'<button type="button" class="qz-btn pri" id="eNext">Next →</button>')+'</div>';
+     +(last?'<button type="button" class="qz-btn pri" id="eFin">Finish</button>':'<button type="button" class="qz-btn pri" id="eNext"><span>Next</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>')+'</div>';
     $('eGrid').innerHTML=run.qs.map(function(_,i){return '<button type="button" class="qn'+(i===run.idx?' cur':'')+(run.ans[i]!==undefined?' ans':'')+(run.flag[i]?' flg':'')+'" data-i="'+i+'" aria-label="Question '+(i+1)+(run.ans[i]!==undefined?', answered':', not answered')+(run.flag[i]?', flagged':'')+'"'+(i===run.idx?' aria-current="true"':'')+'>'+(i+1)+'</button>'}).join('');
     lw('cbt-run',run)}
   function go(i){if(i<0||i>=run.qs.length)return;run.idx=i;paint();var f=document.querySelector('.qz-opt[aria-checked=true]')||document.querySelector('.qz-opt');}
@@ -131,7 +131,7 @@
   function reviewList(r){var P=pool(r.code),h='';
     r.qs.forEach(function(q,i){var Q=P[q.i],a=r.ans[i],st=a===undefined?'sk':a===Q.a?'ok':'no';
       if(rv==='wrong'&&st!=='no')return;if(rv==='skip'&&st!=='sk')return;
-      h+='<div class="rv"><div class="rv-t"><b>'+(i+1)+'. '+esc(Q.q)+'</b><span class="rv-tag '+st+'">'+(st==='ok'?'✓ Correct':st==='no'?'✕ Wrong':'Skipped')+'</span></div><div class="rv-a">'
+      h+='<div class="rv"><div class="rv-t"><b>'+(i+1)+'. '+esc(Q.q)+'</b><span class="rv-tag '+st+'" style="display:inline-flex;align-items:center;gap:4px">'+(st==='ok'?'<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Correct</span>':st==='no'?'<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Wrong</span>':'Skipped')+'</span></div><div class="rv-a">'
         +'<span><em>Your answer</em>'+(a===undefined?'No answer':esc(Q.o[a]))+'</span>'+(st==='ok'?'':'<span><em>Correct answer</em><b>'+esc(Q.o[Q.a])+'</b></span>')+'</div><div class="rv-e">'+esc(Q.e)+'</div></div>'});
     $('rvList').innerHTML=h||'<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><h3>Nothing to show here</h3><p>No questions match this filter.</p></div>'}
 

@@ -98,8 +98,8 @@
   function setReply(x){
     replyTo=x;var box=$('replying');box.textContent='';box.hidden=!x;
     if(!x)return;
-    var line=el('span'),close=el('button','','×');line.append(el('b','',x.user_id===me?'You':x.sender_name),document.createTextNode(summary(x)));
-    close.type='button';close.setAttribute('aria-label','Cancel reply');close.onclick=function(){setReply(null)};
+    var line=el('span'),close=el('button');line.append(el('b','',x.user_id===me?'You':x.sender_name),document.createTextNode(summary(x)));
+    close.type='button';close.setAttribute('aria-label','Cancel reply');close.style.display='inline-flex';close.style.alignItems='center';close.style.justifyContent='center';close.append(ico('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'));close.onclick=function(){setReply(null)};
     box.append(line,close);$('text').focus();
   }
   function copy(text){
@@ -439,7 +439,7 @@
     var crumb=document.querySelector('header .crumb');
     if(crumb){
       crumb.textContent='';
-      var rootCrumb=el('span','', 'Forum'),sep=el('span','crumb-sep','›'),curCrumb=el('span','crumb-cur',cur+' group');
+      var rootCrumb=el('span','', 'Forum'),sep=ico('<path d="m9 18 6-6-6-6"/>','ic crumb-sep-ic'),curCrumb=el('span','crumb-cur',cur+' group');
       crumb.append(rootCrumb,sep,curCrumb);
     }
     $('send').hidden=!mine;$('join').hidden=mine;
@@ -492,7 +492,7 @@
       var preview=c.toDataURL('image/jpeg',.8);c.toBlob(function(blob){ok(blob?{blob:blob,preview:preview}:null)},'image/jpeg',.8)};
     im.onerror=function(){URL.revokeObjectURL(u);ok(null)};im.src=u})}
   function drawPend(){var b=$('pend');b.textContent='';b.hidden=!pend.length;
-    pend.forEach(function(a,i){var c=el('div','pc'),x=el('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+a.name);
+    pend.forEach(function(a,i){var c=el('div','pc'),x=el('button');x.type='button';x.style.display='inline-flex';x.style.alignItems='center';x.style.justifyContent='center';x.append(ico('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'));x.setAttribute('aria-label','Remove '+a.name);
       if(a.img){var im=el('img');im.src=a.preview;im.alt='';c.append(im)}else c.append(el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()));
       c.append(el('span','n',a.name),x);x.onclick=function(){pend.splice(i,1);drawPend()};b.append(c)})}
   $('attBtn').onclick=function(){$('file').click()};

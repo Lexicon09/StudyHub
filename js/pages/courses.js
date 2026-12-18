@@ -120,9 +120,9 @@
       return '<article class="panel ccard">'+coverHtml(c.code,col)+'<div class="well info"><h3>'+esc(c.code)+'</h3><p class="ctitle">'+esc(title)+'</p><small class="cmeta">'+esc(meta)+'</small>'+progressHtml+actionsHtml+'</div></article>';
     }).join('')+'</div>'
     :'<div class="nothing empty"><span class="tile">'+(view==='mine'&&!enrolled.length?ICO.book:ICO.search)+'</span>'+
-      (view==='mine'&&!enrolled.length?'<h3>No courses yet</h3><p>Browse the course catalogue to get started.</p><button type="button" class="btn" id="browse">Browse courses →</button>':'<h3>No matching courses</h3><p>Try another search or filter.</p>')+'</div>';
+      (view==='mine'&&!enrolled.length?'<h3>No courses yet</h3><p>Browse the course catalogue to get started.</p><button type="button" class="btn" id="browse"><span>Browse courses</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>':'<h3>No matching courses</h3><p>Try another search or filter.</p>')+'</div>';
     var nums='';for(var i=1;i<=pages;i++)nums+='<button type="button" data-p="'+i+'"'+(i===page?' aria-current="page"':'')+'>'+i+'</button>';
-    $('pager').innerHTML=pages>1?'<span>Showing '+(from+1)+' to '+(from+shown.length)+' of '+items.length+' results</span><div><button type="button" data-p="'+(page-1)+'"'+(page===1?' disabled':'')+'>‹ Prev</button>'+nums+'<button type="button" data-p="'+(page+1)+'"'+(page===pages?' disabled':'')+'>Next ›</button></div>':'';
+    $('pager').innerHTML=pages>1?'<span>Showing '+(from+1)+' to '+(from+shown.length)+' of '+items.length+' results</span><div><button type="button" data-p="'+(page-1)+'"'+(page===1?' disabled':'')+' style="display:inline-flex;align-items:center;gap:4px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Prev</span></button>'+nums+'<button type="button" data-p="'+(page+1)+'"'+(page===pages?' disabled':'')+' style="display:inline-flex;align-items:center;gap:4px"><span>Next</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>':'';
   }
   function press(box,v){[].forEach.call(box.children,function(b){b.setAttribute('aria-pressed',b.dataset.v===v)})}
   function show(v){view=v;page=1;press($('tabs'),v);draw()}

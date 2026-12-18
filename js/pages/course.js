@@ -144,7 +144,7 @@
     renderPlayer(s,vids,0);
     $('pN').innerHTML=s.notes.map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
     $('pK').innerHTML='<ul class="kt">'+s.key.map(function(k){return '<li>'+IC.ok+'<span>'+esc(k)+'</span></li>'}).join('')+'</ul>';
-    $('lPrev').disabled=i===0;var last=i===lessons.length-1;$('lNext').textContent=last?'Finish course ✓':'Next lesson →';
+    $('lPrev').disabled=i===0;var last=i===lessons.length-1;$('lNext').innerHTML=last?'<span>Finish course</span>'+IC.ok:'<span>Next lesson</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
     paintDone();outline()}
   function paintDone(){var d=!!done[cur.s.id],b=$('lDone');b.setAttribute('aria-pressed',d);b.lastChild.textContent=d?'Completed':'Mark as complete';
     var p=pct();$('lBar').style.width=p+'%';$('lPct').textContent=p+'%'}

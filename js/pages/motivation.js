@@ -32,7 +32,7 @@
   function save(){SH.saveGoals(goals)}
   function draw(){var u=$('goals');u.textContent='';$('no-goals').hidden=goals.length>0;goals.forEach(function(g,i){
     var li=document.createElement('li'),c=document.createElement('input'),t=document.createElement('span'),x=document.createElement('button');
-    c.type='checkbox';c.checked=g.done;c.setAttribute('aria-label','Done');t.textContent=g.text;x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remove goal');
+    c.type='checkbox';c.checked=g.done;c.setAttribute('aria-label','Done');t.textContent=g.text;x.type='button';x.style.display='inline-flex';x.style.alignItems='center';x.style.justifyContent='center';x.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';x.setAttribute('aria-label','Remove goal');
     c.onchange=function(){g.done=c.checked;save()};x.onclick=function(e){e.stopPropagation();goals.splice(i,1);save();draw()};
     li.append(c,t,x);u.append(li)})}
   $('gf').onsubmit=function(e){e.preventDefault();var v=$('gi').value.trim();if(!v)return;goals.push({text:v,done:false});$('gi').value='';save();draw()};

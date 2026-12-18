@@ -48,7 +48,7 @@
   var pend=[],MAXF=10*1024*1024,rec=null;
   function fmtT(sec){return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0')}
   function drawPend(){var b=$('pend');b.textContent='';b.hidden=!pend.length;
-    pend.forEach(function(a,i){var c=el('div','pc'),x=el('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+a.name);
+    pend.forEach(function(a,i){var c=el('div','pc'),x=el('button');x.type='button';x.style.display='inline-flex';x.style.alignItems='center';x.style.justifyContent='center';x.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';x.setAttribute('aria-label','Remove '+a.name);
       if(a.voice){var au=el('audio');au.controls=true;au.src=a.url;c.append(au)}
       else{if(a.img){var im=el('img');im.src=a.url;im.alt='';c.append(im)}else c.append(el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()));c.append(el('span','n',a.name))}
       c.append(x);x.onclick=function(){if(a.url)URL.revokeObjectURL(a.url);pend.splice(i,1);drawPend()};b.append(c)})}
@@ -97,7 +97,7 @@
     var h=$('hist');h.textContent='';
     if(!chats.length){h.append(html('div','empty','<span class="tile">'+'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>'+'</span><h3>No chats yet</h3><p>Your conversations will show up here.</p>'));return}
     chats.forEach(function(c){
-      var row=el('div','hi'+(c===cur?' on':'')),b=el('button','hi-main'),x=el('button','hi-x','✕');
+      var row=el('div','hi'+(c===cur?' on':'')),b=el('button','hi-main'),x=el('button','hi-x');x.style.display='inline-flex';x.style.alignItems='center';x.style.justifyContent='center';x.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
       b.type=x.type='button';x.setAttribute('aria-label','Delete chat');
       b.append(el('b','',c.title),el('small','',new Date(c.at).toLocaleDateString([],{day:'numeric',month:'short'})));
       b.onclick=function(e){e.stopPropagation();cur=c;closeHist();draw()};

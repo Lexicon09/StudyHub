@@ -25,19 +25,17 @@
     new MutationObserver(syncThemeIcon).observe(root,{attributes:true,attributeFilter:['data-theme']});
   }
 
-  /* Populate sidebar metadata (enrolled courses count & CGPA) */
-  function paintMeta(courses,cgpa){
-    var cc=document.getElementById('nav-courses-count'),cg=document.getElementById('nav-cgpa');
+  /* Populate sidebar metadata (enrolled courses count) */
+  function paintMeta(courses){
+    var cc=document.getElementById('nav-courses-count');
     if(cc)cc.textContent=courses>0?String(courses):'';
-    if(cg)cg.textContent=cgpa!=null?Number(cgpa).toFixed(2):'';
   }
   try{
     var cachedEn=JSON.parse(localStorage.getItem('enrolled')||'[]');
-    var cachedCg=localStorage.getItem('cgpa');
-    paintMeta(Array.isArray(cachedEn)?cachedEn.length:0,cachedCg!=null&&cachedCg!==''?Number(cachedCg):null);
+    paintMeta(Array.isArray(cachedEn)?cachedEn.length:0);
   }catch(e){}
   if(window.SH&&SH.ready){
-    SH.ready.then(function(d){paintMeta(d.enrolled?d.enrolled.length:0,d.cgpa)});
+    SH.ready.then(function(d){paintMeta(d.enrolled?d.enrolled.length:0)});
   }
 
   /* Dismissible Meet StudyBuddy AI promo card (persists for current session only) */
