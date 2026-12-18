@@ -62,7 +62,28 @@ function createAccount(){
     });
   }).catch(function(){fail('Something went wrong. Please try again.')});
 }
-$('google').onclick=function(){$('msg').textContent='Google sign-up is not set up yet. Please use your email.'};
+$('google').onclick=async function(){
+  var m=$('msg');
+  if(!window.db){m.textContent='Could not reach the server. Check your internet and reload.';return}
+  var btn=this,orig=btn.innerHTML;
+  btn.disabled=true;btn.textContent='Redirecting to Google…';
+  m.textContent='';
+  try{
+    const { error } = await db.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/pages/dashboard.html`
+      }
+    });
+    if(error){
+      btn.disabled=false;btn.innerHTML=orig;
+      m.textContent=error.message||'Could not sign up with Google. Please try again.';
+    }
+  }catch(e){
+    btn.disabled=false;btn.innerHTML=orig;
+    m.textContent='Could not sign up with Google. Please try again.';
+  }
+};
 var step=1;
 function go(n){step=n;[1,2].forEach(function(k){$('s'+k).hidden=$('s'+k).disabled=k!==n});
   $('chip').textContent='Step '+n+' of 2 · '+(n===1?'Account details':'Your studies');

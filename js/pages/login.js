@@ -39,7 +39,27 @@ function signin(){
     });
   }).catch(function(){fail('Something went wrong. Please try again.')});
 }
-$('google').onclick=function(){msg.textContent='Google sign-in is not set up yet. Please use your email.'};
+$('google').onclick=async function(){
+  if(!window.db){msg.style.color='';msg.textContent='Could not reach the server. Check your internet and reload.';return}
+  var btn=this,orig=btn.innerHTML;
+  btn.disabled=true;btn.textContent='Redirecting to Google…';
+  msg.style.color='';msg.textContent='';
+  try{
+    const { error } = await db.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/pages/dashboard.html`
+      }
+    });
+    if(error){
+      btn.disabled=false;btn.innerHTML=orig;
+      msg.textContent=error.message||'Could not sign in with Google. Please try again.';
+    }
+  }catch(e){
+    btn.disabled=false;btn.innerHTML=orig;
+    msg.textContent='Could not sign in with Google. Please try again.';
+  }
+};
 $('out').onclick=function(){
   db.auth.signOut().then(function(r){
     if(r.error){msg.textContent=r.error.message;return}
