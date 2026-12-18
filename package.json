@@ -4,8 +4,8 @@
   "private": true,
   "description": "StudyHub: past questions, handouts, tutors, CBT practice and study groups for students, all in one place.",
   "scripts": {
-    "dev": "serve . --listen 5500",
-    "start": "serve . --listen 5500"
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
   },
   "devDependencies": {
     "serve": "^14.2.4"

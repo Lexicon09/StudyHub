@@ -4,26 +4,62 @@ document.querySelectorAll('.show').forEach(function(b){b.onclick=function(){
   var i=$(b.dataset.for),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';
 }});
 /* Shown after Supabase accepts the sign-up */
-function done(title,text,href,label){var m=document.querySelector('main');
+function sendEmail(email,name){
+  return fetch('/api/email/send',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({type:'verify',email:email,name:name,redirectOrigin:location.origin})
+  }).then(function(res){return res.json().catch(function(){return {}}).then(function(d){return{ok:res.ok&&d.ok,data:d}})});
+}
+function startCooldown(btn,secs){
+  var left=secs||60;
+  btn.disabled=true;
+  function tick(){
+    if(left<=0){btn.disabled=false;btn.textContent='Resend verification email';return}
+    btn.textContent='Resend in '+left+'s';left--;setTimeout(tick,1000);
+  }
+  tick();
+}
+function done(title,text,href,label,email,name){var m=document.querySelector('main');
   [].slice.call(m.children,1).forEach(function(e){e.remove()});
-  m.insertAdjacentHTML('beforeend','<h1 tabindex="-1"></h1><p class="sub"></p><a class="btn"></a>');
+  m.insertAdjacentHTML('beforeend','<h1 tabindex="-1"></h1><p class="sub"></p><a class="btn"></a>'+(email?'<button class="btn alt-btn" type="button" id="resend" style="margin-top:10px">Resend verification email</button><p id="rmsg" role="status" style="text-align:center;font-size:13px;margin-top:10px;color:#6B655C"></p>':''));
   var h=m.querySelector('h1'),l=m.querySelector('a.btn');
-  h.textContent=title;m.querySelector('.sub').textContent=text;l.href=href;l.textContent=label;h.focus()}
+  h.textContent=title;m.querySelector('.sub').textContent=text;l.href=href;l.textContent=label;h.focus();
+  var rb=$('resend'),rm=$('rmsg');
+  if(rb&&email){
+    startCooldown(rb,60);
+    rb.onclick=function(){
+      rb.disabled=true;rb.textContent='Sending…';rm.textContent='';rm.style.color='#6B655C';
+      sendEmail(email,name).then(function(r){
+        if(!r.ok){
+          rm.style.color='#B3261E';
+          rm.textContent=(r.data&&r.data.error)||'Could not resend email.';
+          startCooldown(rb,(r.data&&r.data.retryAfter)||15);
+          return;
+        }
+        rm.textContent='Verification email resent to '+email+'.';
+        startCooldown(rb,(r.data&&r.data.cooldown)||60);
+      }).catch(function(){rb.disabled=false;rb.textContent='Resend verification email';rm.style.color='#B3261E';rm.textContent='Could not reach the server.'});
+    };
+  }
+}
 /* Create the account. The extra details go into the profiles table (see supabase-setup.sql). */
 function createAccount(){
   var m=$('msg'),b=$('next');
   if(!window.db){m.textContent='Could not reach the server. Check your internet and reload.';return}
-  var name=$('name').value.trim(),level=$('level').value;
+  var name=$('name').value.trim(),email=$('email').value.trim(),level=$('level').value;
   b.disabled=true;b.textContent='Creating account…';m.textContent='';
   function fail(t){b.disabled=false;b.textContent='Create account';m.textContent=t}
-  db.auth.signUp({email:$('email').value.trim(),password:$('p1').value,
+  db.auth.signUp({email:email,password:$('p1').value,
     options:{data:{full_name:name,faculty:$('faculty').value,department:$('department').value,level:level}}
   }).then(function(r){
     if(r.error)return fail(r.error.message);
-    /* no session means Supabase wants the email confirmed first */
-    if(!r.data.session)return done('Check your email','If this address is new, we sent it a confirmation link. Open it, then log in.','login.html','Go to log in');
-    try{localStorage.setItem('name',name.slice(0,30));localStorage.setItem('level',level)}catch(e){}
-    window.location.replace('dashboard.html');
+    /* Send branded welcome & verification email via Resend backend */
+    return sendEmail(email,name).catch(function(){return{ok:false}}).then(function(){
+      if(!r.data.session)return done('Check your email','Check your inbox — we sent a verification link to '+email+'. Open it, then log in.','login.html','Go to log in',email,name);
+      try{localStorage.setItem('name',name.slice(0,30));localStorage.setItem('level',level)}catch(e){}
+      window.location.replace('dashboard.html');
+    });
   }).catch(function(){fail('Something went wrong. Please try again.')});
 }
 $('google').onclick=function(){$('msg').textContent='Google sign-up is not set up yet. Please use your email.'};
