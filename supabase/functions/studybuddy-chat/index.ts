@@ -1,0 +1,159 @@
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+interface ChatFile {
+  name?: string;
+  size?: number;
+  voice?: boolean;
+  dur?: string;
+}
+
+interface ChatMessage {
+  role?: string;
+  text?: string;
+  course?: string;
+  files?: ChatFile[];
+}
+
+function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+    },
+  });
+}
+
+function formatFileSize(bytes?: number): string {
+  if (!bytes || bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function buildMessageText(msg: ChatMessage): string {
+  const parts: string[] = [];
+  if (msg.text && msg.text.trim()) {
+    parts.push(msg.text.trim());
+  }
+
+  if (Array.isArray(msg.files) && msg.files.length > 0) {
+    const fileNotes = msg.files.map((f) => {
+      if (f.voice) {
+        return f.dur ? `Voice note (${f.dur})` : "Voice note";
+      }
+      const name = f.name || "attachment";
+      const size = formatFileSize(f.size);
+      return size ? `${name} (${size})` : name;
+    });
+    parts.push(`[Attached files: ${fileNotes.join(", ")}]`);
+  }
+
+  return parts.join("\n\n");
+}
+
+function buildSystemInstruction(course?: string): string {
+  const courseContext = course && course.trim()
+    ? `The student currently has the course "${course.trim()}" selected. Tailor explanations, examples, and practice questions to this course when relevant.`
+    : `No specific course is selected ("All my courses"). Help across any university/college subject the student asks about.`;
+
+  return [
+    "You are StudyBuddy, a friendly, concise academic tutor inside StudyHub.",
+    "Break down complex concepts step-by-step using clear explanations, examples, and practice questions when helpful.",
+    "Use clean Markdown formatting (headings, bullet points, numbered steps, and code or math blocks where appropriate).",
+    courseContext,
+    "Note: If the student mentions an attached file or voice note, you can only see its metadata (filename/duration) unless they paste its text—politely let them know if you need the text pasted.",
+    "Keep answers accurate and encourage students to double-check critical details against their lecturer's notes or course materials.",
+  ].join("\n\n");
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed. Use POST." }, 405);
+  }
+
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) {
+    return jsonResponse({ error: "GEMINI_API_KEY is not configured." }, 500);
+  }
+
+  let payload: { messages?: ChatMessage[]; course?: string };
+  try {
+    payload = await req.json();
+  } catch {
+    return jsonResponse({ error: "Invalid JSON request body." }, 400);
+  }
+
+  const rawMessages = Array.isArray(payload?.messages) ? payload.messages : [];
+  if (rawMessages.length === 0) {
+    return jsonResponse({ error: "The messages array must not be empty." }, 400);
+  }
+
+  const contents = rawMessages
+    .map((m) => {
+      const text = buildMessageText(m);
+      if (!text) return null;
+      return {
+        role: m.role === "bot" || m.role === "model" ? "model" : "user",
+        parts: [{ text }],
+      };
+    })
+    .filter((entry): entry is { role: string; parts: { text: string }[] } => entry !== null);
+
+  if (contents.length === 0) {
+    return jsonResponse({ error: "No non-empty messages to process." }, 400);
+  }
+
+  const course = typeof payload?.course === "string" ? payload.course : "";
+  const geminiUrl =
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+
+  try {
+    const geminiRes = await fetch(geminiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: buildSystemInstruction(course) }],
+        },
+        contents,
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 1500,
+        },
+      }),
+    });
+
+    const geminiData = await geminiRes.json().catch(() => null);
+
+    if (!geminiRes.ok) {
+      const msg = geminiData?.error?.message || `Gemini API error (${geminiRes.status})`;
+      return jsonResponse({ error: msg }, geminiRes.status >= 500 ? 502 : geminiRes.status);
+    }
+
+    const replyParts = geminiData?.candidates?.[0]?.content?.parts;
+    const reply = Array.isArray(replyParts)
+      ? replyParts.map((p: { text?: string }) => p.text || "").join("").trim()
+      : "";
+
+    if (!reply) {
+      return jsonResponse({ error: "Gemini returned an empty response." }, 502);
+    }
+
+    return jsonResponse({ reply });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to reach Gemini API.";
+    return jsonResponse({ error: message }, 502);
+  }
+});

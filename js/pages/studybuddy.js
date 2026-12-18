@@ -23,17 +23,41 @@
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
   function html(t,c,h){var e=el(t,c);e.innerHTML=h;return e}
   var MINI='<span class="mini"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#sbSym"/></svg></span>';
-  /* Replace this function with a call to YOUR server (for example fetch('/api/chat')).
-     Never put an AI provider key in this file: anyone could read it. */
-  function askAI(messages){
-    var last=messages[messages.length-1],q=(last.text||'').toLowerCase(),r,fs=last.files||[];
-    if(fs.length)r='I received '+fs.map(function(a){return a.voice?'your voice note':a.name}).join(', ')+'. This is a sample reply: once StudyBuddy is connected to the AI, it will read your files and listen to your voice notes before answering.';
-    else if(/quiz/.test(q))r='Here is a sample question to start:\n\nWhat is the derivative of sin x?\nA) cos x\nB) −cos x\nC) sin x\nD) −sin x\n\nThe answer is A. Once StudyBuddy is connected, it will pick questions from your own courses and check your answers.';
-    else if(/plan/.test(q))r='A simple exam plan:\n\n1. List every course and its exam date.\n2. Give the hardest courses the most time.\n3. Study in 25-minute blocks with 5-minute breaks.\n4. Spend the last two days on past questions.\n\nThis is a sample reply. A connected StudyBuddy will build the plan around your timetable.';
-    else if(/solve|past question/.test(q))r='To work through a past question:\n\n1. Read it and underline what is being asked.\n2. Write down what you already know.\n3. Choose the formula or method.\n4. Solve one step at a time and check your units.\n\nThis is a sample reply. Paste your question once StudyBuddy is connected and it will solve it with you.';
-    else if(/explain/.test(q))r='Tell me the topic and your level, and I will explain it in simple steps with an example.\n\nThis is a sample reply while StudyBuddy is not connected to the AI yet.';
-    else r='StudyBuddy is not connected to the AI yet, so I can only give sample replies. Try one of the suggestions to see how it will look.';
-    return new Promise(function(ok){setTimeout(function(){ok(r)},800)});
+  /* Call the Supabase Edge Function (studybuddy-chat) which proxies to Gemini */
+  async function askAI(messages){
+    var recent=messages.slice(-20).map(function(m){
+      var item={role:m.role,text:m.text||''};
+      if(m.course)item.course=m.course;
+      if(m.files&&m.files.length){
+        item.files=m.files.map(function(a){
+          return{name:a.name,size:a.size,voice:!!a.voice,dur:a.dur};
+        });
+      }
+      return item;
+    });
+    var last=recent[recent.length-1];
+    var course=(last&&last.course)||($('course')?$('course').value:'')||'';
+    if(!window.db){
+      console.error('StudyBuddy error: Supabase client (db) is not available.');
+      return 'Sorry, I couldn\'t reach StudyBuddy right now. Please check your connection and try again.';
+    }
+    try{
+      const { data, error } = await db.functions.invoke('studybuddy-chat', {
+        body: { messages: recent, course: course }
+      });
+      if(error){
+        console.error('StudyBuddy Edge Function error:', error);
+        return 'Sorry, I couldn\'t reach StudyBuddy right now. Please try again.';
+      }
+      if(!data||!data.reply){
+        console.error('StudyBuddy unexpected response:', data);
+        return 'Sorry, I couldn\'t reach StudyBuddy right now. Please try again.';
+      }
+      return data.reply;
+    }catch(err){
+      console.error('StudyBuddy request failed:', err);
+      return 'Sorry, I couldn\'t reach StudyBuddy right now. Please try again.';
+    }
   }
   var chatEl=document.querySelector('.chat'),fineEl=document.querySelector('.fine');
   SH.ready.then(function(d){var sel=$('course');
