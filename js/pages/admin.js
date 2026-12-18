@@ -104,14 +104,37 @@
   });
 
   /* ---- Modals & Drawers ---- */
-  function openModal(id){var d=$(id);if(d&&d.showModal)d.showModal()}
-  function closeModal(d){if(d&&d.close)d.close()}
+  function setModalErr(id,msg){
+    var el=$(id);if(!el)return;
+    el.textContent=msg||'';el.hidden=!msg;
+  }
+  function resetModal(d){
+    if(!d)return;
+    var f=d.querySelector('form');
+    if(f)f.reset();
+    [].forEach.call(d.querySelectorAll('.adm-ferr'),function(el){el.textContent='';el.hidden=true});
+    var sub=d.querySelector('button[type="submit"]');
+    if(sub){sub.disabled=false;if(sub.dataset.label)sub.textContent=sub.dataset.label}
+  }
+  function openModal(id){
+    var d=$(id);if(!d)return;
+    [].forEach.call(d.querySelectorAll('.adm-ferr'),function(el){el.textContent='';el.hidden=true});
+    var sub=d.querySelector('button[type="submit"]');
+    if(sub&&!sub.dataset.label)sub.dataset.label=sub.textContent;
+    if(d.showModal)d.showModal();
+  }
+  function closeModal(d){
+    if(!d)return;
+    resetModal(d);
+    if(d.open&&d.close)d.close();
+  }
   document.addEventListener('click',function(e){
     var c=e.target.closest('[data-close-modal]');
-    if(c)closeModal(c.closest('dialog'));
+    if(c){e.preventDefault();closeModal(c.closest('dialog'))}
   });
   [].forEach.call(document.querySelectorAll('dialog.adm-modal'),function(d){
     d.addEventListener('click',function(e){if(e.target===d)closeModal(d)});
+    d.addEventListener('cancel',function(e){e.preventDefault();closeModal(d)});
   });
 
   function openMembersDrawer(){
@@ -209,10 +232,16 @@
       return '<label class="chk-item"><input type="checkbox" value="'+esc(c.code)+'"'+(selSet[c.code]?' checked':'')+'><span>'+esc(c.code)+'</span></label>';
     }).join('')||'<span class="muted">No courses available</span>';
   }
+  function syncTutorCoursesVisibility(){
+    var wrap=$('tCoursesWrap'),roleEl=$('tRole');
+    if(wrap&&roleEl)wrap.hidden=roleEl.value==='super_admin';
+  }
+  if($('tRole'))$('tRole').addEventListener('change',syncTutorCoursesVisibility);
   if($('btnAddTutor'))$('btnAddTutor').onclick=function(){
     $('dlgTutorTitle').textContent='Add Course Tutor';
     $('tName').value='';$('tEmail').value='';$('tEmail').disabled=false;$('tRole').value='tutor';
     populateTutorCourses([]);
+    syncTutorCoursesVisibility();
     openModal('dlgTutor');
   };
   if($('tutorsBody'))$('tutorsBody').onclick=function(e){
@@ -224,6 +253,7 @@
       $('tName').value=t.name||'';$('tEmail').value=t.email||'';$('tEmail').disabled=true;
       $('tRole').value=t.role||'tutor';
       populateTutorCourses(t.assigned_courses||[]);
+      syncTutorCoursesVisibility();
       openModal('dlgTutor');
     }else if(del){
       var email=del.dataset.email,id=del.dataset.id;
@@ -239,14 +269,17 @@
   };
   if($('formTutor'))$('formTutor').onsubmit=function(e){
     e.preventDefault();
+    setModalErr('tErr','');
     var name=$('tName').value.trim(),email=$('tEmail').value.trim().toLowerCase(),role=$('tRole').value;
-    var assigned=[].slice.call($('tCoursesGrid').querySelectorAll('input:checked')).map(function(i){return i.value});
-    var btn=$('tSubmit');btn.disabled=true;
+    if(!name)return setModalErr('tErr','Please enter the tutor’s full name.');
+    if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return setModalErr('tErr','Please enter a valid email address.');
+    var assigned=role==='super_admin'?[]:[].slice.call($('tCoursesGrid').querySelectorAll('input:checked')).map(function(i){return i.value});
+    var btn=$('tSubmit');btn.disabled=true;btn.textContent='Saving…';
     db.from('user_roles').upsert({name:name,email:email,role:role,assigned_courses:assigned},{onConflict:'email'}).then(function(r){
-      btn.disabled=false;
-      if(r.error){toast('Could not save tutor: '+r.error.message);return}
+      btn.disabled=false;btn.textContent=btn.dataset.label||'Save Tutor';
+      if(r.error){setModalErr('tErr',r.error.message||'Could not save tutor.');return}
       closeModal($('dlgTutor'));
-      logAction('Saved '+role,email,assigned.length?assigned.join(', '):'No specific courses');
+      logAction('Saved '+role,email,assigned.length?assigned.join(', '):(role==='super_admin'?'All courses':'No specific courses'));
       toast('Tutor saved');loadTutors();
     });
   };
@@ -306,6 +339,7 @@
   };
   if($('formCourse'))$('formCourse').onsubmit=function(e){
     e.preventDefault();
+    setModalErr('cErr','');
     var code=$('cCode').value.trim().toUpperCase().replace(/\s+/g,' ');
     var title=$('cTitle').value.trim();
     var pref=code.slice(0,3)||'GEN';
@@ -313,13 +347,14 @@
     var school=$('cSchool').value.trim()||'General Studies';
     var level=Number($('cLevel').value)||100;
     var color=$('cColor').value||'#FF5C1A';
-    if(!code||!title)return;
-    var btn=$('cSubmit');btn.disabled=true;
+    if(!code)return setModalErr('cErr','Please enter a course code (e.g. CSC 201).');
+    if(!title)return setModalErr('cErr','Please enter a course title.');
+    var btn=$('cSubmit');btn.disabled=true;btn.textContent='Adding…';
     db.from('courses').insert({
       code:code,title:title,dept:dept,school:school,level:level,color:color,is_closed:false
     }).then(function(r){
-      btn.disabled=false;
-      if(r.error){toast('Could not add course: '+r.error.message);return}
+      btn.disabled=false;btn.textContent=btn.dataset.label||'Add Course';
+      if(r.error){setModalErr('cErr',r.error.message||'Could not add course.');return}
       closeModal($('dlgCourse'));
       logAction('Added course',code,title);
       toast('Course '+code+' added');
@@ -370,13 +405,15 @@
   };
   if($('formPdf'))$('formPdf').onsubmit=function(e){
     e.preventDefault();
-    var file=$('pFile').files&&$('pFile').files[0];
-    if(!file){toast('Select a PDF file');return}
-    if(file.size>25*1024*1024){toast('PDF must be 25 MB or smaller');return}
+    setModalErr('pErr','');
     var title=$('pTitle').value.trim(),code=$('pCourse').value,type=$('pType').value,level=$('pLevel').value;
+    var file=$('pFile').files&&$('pFile').files[0];
+    if(!title)return setModalErr('pErr','Please enter a material title.');
+    if(!file)return setModalErr('pErr','Please select a PDF file to upload.');
+    if(file.size>25*1024*1024)return setModalErr('pErr','PDF must be 25 MB or smaller.');
     var safeName=file.name.replace(/[^a-zA-Z0-9._-]+/g,'-');
     var path=code.replace(/\s+/g,'_')+'/'+Date.now()+'-'+safeName;
-    var btn=$('pSubmit');btn.disabled=true;
+    var btn=$('pSubmit');btn.disabled=true;btn.textContent='Uploading…';
     db.storage.from('library').upload(path,file,{contentType:'application/pdf'}).then(function(up){
       if(up.error)throw up.error;
       return db.from('library_resources').insert({
@@ -384,15 +421,15 @@
         file_path:path,file_size:file.size,uploaded_by:state.name||state.email||'Admin'
       });
     }).then(function(ins){
-      btn.disabled=false;
+      btn.disabled=false;btn.textContent=btn.dataset.label||'Upload PDF';
       if(ins&&ins.error)throw ins.error;
       closeModal($('dlgPdf'));
       logAction('Uploaded PDF',code,title);
       toast('PDF uploaded to Library');
       loadLibrary();
     }).catch(function(err){
-      btn.disabled=false;
-      toast('Upload failed: '+((err&&err.message)||'check permissions'));
+      btn.disabled=false;btn.textContent=btn.dataset.label||'Upload PDF';
+      setModalErr('pErr',(err&&err.message)||'Upload failed. Check permissions.');
     });
   };
   if($('libraryBody'))$('libraryBody').onclick=function(e){

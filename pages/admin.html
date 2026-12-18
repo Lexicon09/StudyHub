@@ -73,6 +73,12 @@
     </div>
 
     <div id="admApp" hidden>
+      <div class="title">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p>Manage tutors, courses, library materials, and group chats.</p>
+        </div>
+      </div>
       <div class="adm-top">
         <div class="adm-tabs" id="admTabs" role="tablist" aria-label="Admin sections">
           <button type="button" role="tab" data-tab="overview" aria-selected="true">
@@ -101,34 +107,22 @@
       <!-- OVERVIEW -->
       <section id="sec-overview" class="adm-sec" role="tabpanel">
         <div class="grid g4 adm-kpis">
-          <article class="panel stat">
-            <div class="well kpi-well">
-              <div class="kpi-top"><span>Total Students</span><span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
-              <b id="kpiStudents">–</b>
-              <span class="kpi-sub">Registered profiles</span>
-            </div>
-          </article>
-          <article class="panel stat">
-            <div class="well kpi-well">
-              <div class="kpi-top"><span>Active Courses</span><span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span></div>
-              <b id="kpiCourses">–</b>
-              <span class="kpi-sub">Catalog courses</span>
-            </div>
-          </article>
-          <article class="panel stat">
-            <div class="well kpi-well">
-              <div class="kpi-top"><span>Library PDFs</span><span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span></div>
-              <b id="kpiPdfs">–</b>
-              <span class="kpi-sub">Study materials</span>
-            </div>
-          </article>
-          <article class="panel stat">
-            <div class="well kpi-well">
-              <div class="kpi-top"><span>Open Groups</span><span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg></span></div>
-              <b id="kpiGroups">–</b>
-              <span class="kpi-sub" id="kpiGroupsSub">Forum channels</span>
-            </div>
-          </article>
+          <section class="panel">
+            <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Total Students</h2>
+            <div class="well stat"><b id="kpiStudents">–</b><span>Registered profiles</span></div>
+          </section>
+          <section class="panel">
+            <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Active Courses</h2>
+            <div class="well stat"><b id="kpiCourses">–</b><span>Catalog courses</span></div>
+          </section>
+          <section class="panel">
+            <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>Library PDFs</h2>
+            <div class="well stat"><b id="kpiPdfs">–</b><span>Study materials</span></div>
+          </section>
+          <section class="panel">
+            <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>Open Groups</h2>
+            <div class="well stat"><b id="kpiGroups">–</b><span id="kpiGroupsSub">0 closed</span></div>
+          </section>
         </div>
 
         <section class="panel">
@@ -222,20 +216,24 @@
 
 <!-- Add Tutor Modal -->
 <dialog id="dlgTutor" class="adm-modal" aria-labelledby="dlgTutorTitle">
-  <form method="dialog" id="formTutor" class="adm-form">
+  <form method="dialog" id="formTutor" class="adm-form" novalidate>
     <div class="adm-mhead"><h3 id="dlgTutorTitle">Add Course Tutor</h3><button type="button" class="x" data-close-modal aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="adm-mbody">
       <label class="fld"><span>Full Name</span><input type="text" id="tName" required maxlength="80" placeholder="e.g. Dr. Adaobi Okafor"></label>
       <label class="fld"><span>Email Address</span><input type="email" id="tEmail" required placeholder="tutor@university.edu"></label>
       <label class="fld"><span>Role</span>
-        <select id="tRole">
-          <option value="tutor">Course Tutor (Admin)</option>
-          <option value="super_admin">Super Admin</option>
-        </select>
+        <div class="sel-wrap">
+          <select id="tRole">
+            <option value="tutor">Course Tutor (Admin)</option>
+            <option value="super_admin">Super Admin</option>
+          </select>
+          <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
       </label>
-      <div class="fld"><span>Assigned Courses</span>
+      <div class="fld" id="tCoursesWrap"><span>Assigned Courses</span>
         <div class="chk-grid" id="tCoursesGrid"></div>
       </div>
+      <p class="adm-ferr" id="tErr" role="alert" hidden></p>
     </div>
     <div class="adm-mfoot"><button type="button" class="btn outline sm" data-close-modal>Cancel</button><button type="submit" class="btn sm" id="tSubmit">Save Tutor</button></div>
   </form>
@@ -243,19 +241,22 @@
 
 <!-- Add Course Modal -->
 <dialog id="dlgCourse" class="adm-modal" aria-labelledby="dlgCourseTitle">
-  <form method="dialog" id="formCourse" class="adm-form">
+  <form method="dialog" id="formCourse" class="adm-form" novalidate>
     <div class="adm-mhead"><h3 id="dlgCourseTitle">Add New Course</h3><button type="button" class="x" data-close-modal aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="adm-mbody">
       <div class="fld-row">
         <label class="fld"><span>Course Code</span><input type="text" id="cCode" required maxlength="16" placeholder="e.g. CSC 201"></label>
         <label class="fld"><span>Level</span>
-          <select id="cLevel">
-            <option value="100">100 Level</option>
-            <option value="200">200 Level</option>
-            <option value="300">300 Level</option>
-            <option value="400">400 Level</option>
-            <option value="500">500 Level</option>
-          </select>
+          <div class="sel-wrap">
+            <select id="cLevel">
+              <option value="100">100 Level</option>
+              <option value="200">200 Level</option>
+              <option value="300">300 Level</option>
+              <option value="400">400 Level</option>
+              <option value="500">500 Level</option>
+            </select>
+            <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
         </label>
       </div>
       <label class="fld"><span>Course Title</span><input type="text" id="cTitle" required maxlength="120" placeholder="e.g. Computer Programming I"></label>
@@ -264,6 +265,7 @@
         <label class="fld"><span>School / Faculty</span><input type="text" id="cSchool" maxlength="100" placeholder="e.g. School of Computing"></label>
       </div>
       <label class="fld"><span>Accent Color</span><input type="color" id="cColor" value="#FF5C1A"></label>
+      <p class="adm-ferr" id="cErr" role="alert" hidden></p>
     </div>
     <div class="adm-mfoot"><button type="button" class="btn outline sm" data-close-modal>Cancel</button><button type="submit" class="btn sm" id="cSubmit">Add Course</button></div>
   </form>
@@ -271,31 +273,43 @@
 
 <!-- Upload PDF Modal -->
 <dialog id="dlgPdf" class="adm-modal" aria-labelledby="dlgPdfTitle">
-  <form method="dialog" id="formPdf" class="adm-form">
+  <form method="dialog" id="formPdf" class="adm-form" novalidate>
     <div class="adm-mhead"><h3 id="dlgPdfTitle">Upload Library PDF</h3><button type="button" class="x" data-close-modal aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="adm-mbody">
       <label class="fld"><span>Material Title</span><input type="text" id="pTitle" required maxlength="140" placeholder="e.g. MTH 101 Calculus Lecture Notes"></label>
       <div class="fld-row">
-        <label class="fld"><span>Course Code</span><select id="pCourse" required></select></label>
+        <label class="fld"><span>Course Code</span>
+          <div class="sel-wrap">
+            <select id="pCourse" required></select>
+            <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </label>
         <label class="fld"><span>Material Type</span>
-          <select id="pType">
-            <option value="Lecture Note">Lecture Note</option>
-            <option value="Past Question">Past Question</option>
-            <option value="Textbook">Textbook</option>
-            <option value="Lab Manual">Lab Manual</option>
-          </select>
+          <div class="sel-wrap">
+            <select id="pType">
+              <option value="Lecture Note">Lecture Note</option>
+              <option value="Past Question">Past Question</option>
+              <option value="Textbook">Textbook</option>
+              <option value="Lab Manual">Lab Manual</option>
+            </select>
+            <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
         </label>
       </div>
       <label class="fld"><span>Level</span>
-        <select id="pLevel">
-          <option value="100 Level">100 Level</option>
-          <option value="200 Level">200 Level</option>
-          <option value="300 Level">300 Level</option>
-          <option value="400 Level">400 Level</option>
-          <option value="500 Level">500 Level</option>
-        </select>
+        <div class="sel-wrap">
+          <select id="pLevel">
+            <option value="100 Level">100 Level</option>
+            <option value="200 Level">200 Level</option>
+            <option value="300 Level">300 Level</option>
+            <option value="400 Level">400 Level</option>
+            <option value="500 Level">500 Level</option>
+          </select>
+          <svg class="ic sel-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
       </label>
       <label class="fld"><span>PDF File (max 25 MB)</span><input type="file" id="pFile" accept=".pdf,application/pdf" required></label>
+      <p class="adm-ferr" id="pErr" role="alert" hidden></p>
     </div>
     <div class="adm-mfoot"><button type="button" class="btn outline sm" data-close-modal>Cancel</button><button type="submit" class="btn sm" id="pSubmit">Upload PDF</button></div>
   </form>
