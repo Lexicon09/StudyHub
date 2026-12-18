@@ -168,6 +168,19 @@
     enrolled=d.enrolled;cp=d.cp;COLORS=d.colors;
     C=d.catalog.map(function(c){return{code:c.code,title:c.title,color:c.color,school:c.school,dept:c.dept,level:c.level,topics:c.topics}});
     d.catalog.forEach(function(c){if(c.lessons)LESSONS[c.code]=c.lessons});
+    var seenCodes={};
+    C.forEach(function(c){seenCodes[c.code]=true});
+    var localMap=window.SH_COURSE_VIDEOS||{},localMeta=window.SH_COURSE_META||{};
+    Object.keys(localMap).forEach(function(code){
+      if(seenCodes[code])return;
+      var lc=localMap[code],pref=code.slice(0,3),m=localMeta[pref]||{};
+      var lm=code.match(/\b(\d)\d\d\b/),lvl=lm?Number(lm[1])*100:100;
+      var lCount=(lc.topics||[]).reduce(function(s,t){return s+(t.subs||[]).length},0);
+      if(!COLORS[pref]&&m.color)COLORS[pref]=m.color;
+      C.push({code:code,title:lc.title||code,color:m.color||FALLBACK_COLOR,school:m.school||'',dept:m.name||pref,level:lvl,topics:(lc.topics||[]).length});
+      if(lCount)LESSONS[code]=lCount;
+      seenCodes[code]=true;
+    });
     addLocalVideos();
     if(!window.db)return draw();
     return db.from('course_content').select('course_code,topics').then(function(r){
