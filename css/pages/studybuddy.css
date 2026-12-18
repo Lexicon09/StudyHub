@@ -14,6 +14,17 @@ main{flex:1;min-height:0}
 .msgs{overflow-y:auto;display:flex;flex-direction:column;gap:14px;min-height:0}
 .rb{display:flex;gap:10px;align-items:flex-start;max-width:min(90%,700px)}.rb .mini{width:30px;height:30px}.rb .mini svg{width:22px;height:22px}
 .bub{background:var(--panel);border-radius:4px 14px 14px 14px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rb .bub{white-space:normal;line-height:1.55}
+.rb .bub>*:first-child{margin-top:0}.rb .bub>*:last-child{margin-bottom:0}
+.rb .bub p{margin:8px 0}
+.rb .bub h3,.rb .bub h4{margin:12px 0 4px;font-size:15px;font-weight:700;line-height:1.35}
+.rb .bub h4{font-size:14px}
+.rb .bub ul,.rb .bub ol{margin:6px 0;padding-left:20px}
+.rb .bub li{margin:3px 0}
+.rb .bub hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.rb .bub code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;padding:1px 5px;border-radius:5px;background:var(--well);border:1px solid var(--line)}
+.rb .bub pre{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--well);border:1px solid var(--line);overflow-x:auto}
+.rb .bub pre code{padding:0;border:0;background:none;white-space:pre}
 .ru{align-self:flex-end;max-width:min(82%,560px);background:var(--orange);color:#fff;border-radius:14px 14px 4px 14px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--muted);animation:sbDot 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes sbDot{50%{opacity:.25;transform:translateY(-2px)}}
