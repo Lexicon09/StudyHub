@@ -98,7 +98,11 @@ main,footer{position:relative;z-index:1}
 .nav-links a:hover{color:var(--ink)}
 .nav-right{display:flex;align-items:center;gap:10px}
 .nav-right .link{font-size:14px;color:#3a362f;padding:0 8px}
-.burger{display:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);place-items:center}
+.burger{display:none;position:relative;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);place-items:center}
+.burger svg{position:absolute;transition:opacity .18s ease,transform .18s ease}
+.burger .ic-close{opacity:0;transform:rotate(-45deg) scale(.85)}
+.burger[aria-expanded=true] .ic-open{opacity:0;transform:rotate(45deg) scale(.85)}
+.burger[aria-expanded=true] .ic-close{opacity:1;transform:rotate(0deg) scale(1)}
 
 /* ---------- Hero & 3D Rotating Card Stage ---------- */
 .hero{padding:200px 0 40px;text-align:center;position:relative;overflow:hidden}

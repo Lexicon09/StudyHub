@@ -80,18 +80,26 @@ document.querySelectorAll('.acc-head').forEach(function(h){
 (function(){
   var burger=document.querySelector('.burger');
   var nav=document.getElementById('navLinks');
+  var navIn=document.querySelector('.nav-in');
   if(!burger||!nav)return;
-  burger.addEventListener('click',function(){
-    var open=nav.classList.toggle('show');
-    burger.setAttribute('aria-expanded',open);
-    nav.setAttribute('aria-expanded',open);
+  function setOpen(open){
+    nav.classList.toggle('show',open);
+    burger.setAttribute('aria-expanded',String(open));
+    nav.setAttribute('aria-expanded',String(open));
+    burger.setAttribute('aria-label',open?'Close menu':'Open menu');
+  }
+  burger.addEventListener('click',function(e){
+    e.stopPropagation();
+    setOpen(!nav.classList.contains('show'));
   });
   nav.querySelectorAll('a').forEach(function(a){
-    a.addEventListener('click',function(){
-      nav.classList.remove('show');
-      burger.setAttribute('aria-expanded','false');
-      nav.setAttribute('aria-expanded','false');
-    });
+    a.addEventListener('click',function(){setOpen(false)});
+  });
+  document.addEventListener('click',function(e){
+    if(nav.classList.contains('show')&&navIn&&!navIn.contains(e.target))setOpen(false);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&nav.classList.contains('show')){setOpen(false);burger.focus()}
   });
 })();
 
