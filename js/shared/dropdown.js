@@ -10,8 +10,11 @@
       b.setAttribute('aria-selected',i===s.selectedIndex);b.dataset.i=i;b.innerHTML='<span></span>'+OK;b.firstChild.textContent=o.textContent;
       b.onclick=function(){pick(d,i)};l.append(b)});
     document.body.append(l);list=l;t.setAttribute('aria-expanded','true');
-    var r=t.getBoundingClientRect(),h=Math.min(260,l.scrollHeight),below=innerHeight-r.bottom,up=below<h+16&&r.top>below;
-    l.style.minWidth=Math.max(150,r.width)+'px';l.style.left=Math.min(r.left,innerWidth-l.offsetWidth-8)+'px';
+    var r=t.getBoundingClientRect();
+    l.style.minWidth=Math.max(160,r.width)+'px';
+    l.style.maxWidth=Math.max(160,innerWidth-16)+'px';
+    var h=Math.min(260,l.offsetHeight),below=innerHeight-r.bottom,up=below<h+16&&r.top>below;
+    l.style.left=Math.max(8,Math.min(r.left,innerWidth-l.offsetWidth-8))+'px';
     l.style.top=up?Math.max(8,r.top-h-6)+'px':(r.bottom+6)+'px';
     var sel=l.children[s.selectedIndex]||l.children[0];sel&&(sel.classList.add('fo'),sel.scrollIntoView({block:'nearest'}));
   }
