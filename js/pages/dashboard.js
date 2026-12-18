@@ -38,7 +38,7 @@ var EXAM_END=(function(){var d='2027-02-22';try{d=localStorage.getItem('exam-end
     bar.className='bar';bar.setAttribute('aria-label',pc+'% complete');bar.innerHTML='<i style="width:'+pc+'%"></i>';
     pct.className='pct';pct.textContent=pc+'%';
     prog.append(bar,pct);
-    go.className='ghost';go.href='course.html?c='+encodeURIComponent(c);go.textContent=(pc?'Continue':'View course')+' \u2192';
+    go.className='ghost';go.href='course.html?c='+encodeURIComponent(c);go.innerHTML='<span>'+(pc?'Continue':'View course')+'</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
     r.append(t,prog,go);box.append(r);
   });
   try{var op=[].filter.call(document.querySelectorAll('.panel h2'),function(h){return h.textContent==='Overall progress'})[0].parentNode;

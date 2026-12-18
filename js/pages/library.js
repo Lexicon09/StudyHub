@@ -27,6 +27,8 @@
     if(bytes<1024*1024)return Math.round(bytes/1024)+' KB';
     return (bytes/(1024*1024)).toFixed(1)+' MB';
   }
+  function normCode(c){return String(c||'').replace(/^MTS\b/i,'MTH')}
+  function normTitle(t){return String(t||'').replace(/\bMTS\b/gi,'MTH')}
   function fname(r,ext){return (r.code+' '+r.title).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.'+ext}
 
   function showLoading(){
@@ -55,7 +57,7 @@
       var meta=esc(r.title)+(size?' · '+size:'');
       var typeLabel=r.type==='review'?'Needs review':r.type;
       var codeLabel=r.code==='review'?'General':r.code;
-      return '<div class="item"><span class="pdf">PDF</span><div><b>'+esc(codeLabel)+' · '+esc(typeLabel)+'</b><small>'+meta+'</small></div><button type="button" class="ghost dl" data-i="'+i+'" aria-label="Download '+esc(r.title)+'">'+DL+'Download</button></div>';
+      return '<div class="item"><span class="pdf">PDF</span><div><b>'+esc(codeLabel)+' · '+esc(typeLabel)+'</b><small>'+meta+'</small></div><button type="button" class="ghost dl" data-i="'+i+'" aria-label="Download '+esc(r.title)+'" title="Download">'+DL+'</button></div>';
     }).join('');
     drawPager();
   }
@@ -81,7 +83,7 @@
       if(!code||code==='review')return;
       if(!seen[code]){seen[code]=true;codes.push(code)}
     }
-    catalog.forEach(function(c){if(c)addCode(c.code)});
+    catalog.forEach(function(c){if(c)addCode(normCode(c.code))});
     ['BIO 101','CHE 101','MTH 101','PHY 101','PHY 103'].forEach(addCode);
 
     function renderOptions(){
@@ -105,7 +107,7 @@
         .limit(2000)
         .then(function(r){
           if(r&&!r.error&&Array.isArray(r.data)){
-            r.data.forEach(function(row){addCode(row.course_code)});
+            r.data.forEach(function(row){addCode(normCode(row.course_code))});
             renderOptions();
           }
         });
@@ -135,13 +137,21 @@
       .or('file_url.is.null,file_url.not.ilike.%test_pdf_upload.pdf%');
 
     if(tab)query=query.eq('type',tab);
-    if(course)query=query.eq('course_code',course);
+    if(course){
+      if(/^MTH\b/i.test(course))query=query.in('course_code',[course,course.replace(/^MTH\b/i,'MTS')]);
+      else query=query.eq('course_code',course);
+    }
     if(lvl){
       var lvlLabel=lvl+'00 Level';
       query=query.or('level.eq.'+lvlLabel+',course_code.ilike.% '+lvl+'%');
     }
     if(qText){
-      query=query.or('course_code.ilike.%'+qText+'%,title.ilike.%'+qText+'%');
+      if(/\bmth\b/i.test(qText)){
+        var qAlt=qText.replace(/\bmth\b/gi,'MTS');
+        query=query.or('course_code.ilike.%'+qText+'%,title.ilike.%'+qText+'%,course_code.ilike.%'+qAlt+'%,title.ilike.%'+qAlt+'%');
+      }else{
+        query=query.or('course_code.ilike.%'+qText+'%,title.ilike.%'+qText+'%');
+      }
     }
 
     query
@@ -154,8 +164,8 @@
         total=typeof r.count==='number'?r.count:(r.data?r.data.length:0);
         rows=(r.data||[]).map(function(x){
           return{
-            code:x.course_code,
-            title:x.title,
+            code:normCode(x.course_code),
+            title:normTitle(x.title),
             type:x.type,
             level:x.level,
             path:x.file_path,
@@ -185,8 +195,8 @@
 
     function markDone(){
       b.classList.add('done');
-      b.lastChild.textContent='Downloaded';
-      setTimeout(function(){b.classList.remove('done');b.lastChild.textContent='Download'},1800);
+      b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      setTimeout(function(){b.classList.remove('done');b.innerHTML=DL},1800);
     }
 
     if(r.url){

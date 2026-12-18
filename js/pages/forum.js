@@ -207,7 +207,7 @@
   var PIN='<path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v5"/>',TRASH='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
       STAR='<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>',
       TICKS='<path d="M2 13l4 4L15 8M9 17l3 3L21 11"/>',
-      DL='<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/>';
+      DL='<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>';
   var shade,menuBox;
   function closeMenu(){if(shade){shade.remove();menuBox.remove();shade=menuBox=null}}
   function openMenu(items,at,dim){
