@@ -22,7 +22,7 @@ aside nav{flex:1 0 auto}
 aside p{font-size:12px;color:var(--muted);margin:16px 10px 6px}
 nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:var(--muted);font-weight:500;margin-bottom:2px}
 nav a:hover{color:var(--ink);background:var(--panel)}
-nav a.on{background:var(--soft);color:var(--ink);box-shadow:inset 3px 0 var(--orange)}
+nav a.on{background:var(--soft);color:var(--ink)}
 .nav-meta{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1}
 .main{padding:0 0 32px;min-width:0;width:100%}
 main{max-width:1280px;width:100%;margin:0 auto;padding:20px 20px 0}
