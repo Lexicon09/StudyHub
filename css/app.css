@@ -48,6 +48,11 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.02em}
 .btn.outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.outline:hover{border-color:var(--orange);color:var(--ink)}
 .btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:9px}
+.send-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:10px;border:1px solid var(--orange);background:var(--orange);color:#fff;cursor:pointer;transition:background .15s,border-color .15s,color .15s,opacity .15s,transform .1s}
+.send-btn .ic{width:17px;height:17px}
+.send-btn:hover:not(:disabled){filter:brightness(1.06)}
+.send-btn:active:not(:disabled){transform:translateY(1px)}
+.send-btn:disabled{background:var(--panel);border-color:var(--line);color:var(--muted);opacity:.7;cursor:default}
 .exam{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 18px;border:1px solid var(--orange);background:var(--soft);border-radius:14px;margin-bottom:16px}
 .exam span{color:var(--muted);font-size:13px}.exam strong{display:block;font-size:15px}
 .count{display:flex;gap:8px}

@@ -115,17 +115,18 @@
     return wrap}
   /* ---- attachments + voice notes ---- */
   var pend=[],MAXF=10*1024*1024,rec=null;
+  function syncSend(){$('send').disabled=busy||!!rec||(!$('t').value.trim()&&!pend.length)}
   function fmtT(sec){return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0')}
   function drawPend(){var b=$('pend');b.textContent='';b.hidden=!pend.length;
     pend.forEach(function(a,i){var c=el('div','pc'),x=el('button');x.type='button';x.style.display='inline-flex';x.style.alignItems='center';x.style.justifyContent='center';x.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';x.setAttribute('aria-label','Remove '+a.name);
       if(a.voice){var au=el('audio');au.controls=true;au.src=a.url;c.append(au)}
       else{if(a.img){var im=el('img');im.src=a.url;im.alt='';c.append(im)}else c.append(el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()));c.append(el('span','n',a.name))}
-      c.append(x);x.onclick=function(){if(a.url)URL.revokeObjectURL(a.url);pend.splice(i,1);drawPend()};b.append(c)})}
+      c.append(x);x.onclick=function(){if(a.url)URL.revokeObjectURL(a.url);pend.splice(i,1);drawPend()};b.append(c)});syncSend()}
   $('attBtn').onclick=function(){$('file').click()};
   $('file').onchange=function(){var fs=[].slice.call(this.files);this.value='';
     fs.forEach(function(f){if(f.size>MAXF){alert(f.name+' is larger than 10 MB.');return}
       pend.push({name:f.name,size:f.size,img:/^image\//.test(f.type),url:URL.createObjectURL(f),file:f});drawPend()})};
-  function recUI(on){$('rec').hidden=!on;$('t').hidden=on;$('micBtn').classList.toggle('on',on);$('micBtn').setAttribute('aria-label',on?'Stop recording':'Record a voice note')}
+  function recUI(on){$('rec').hidden=!on;$('t').hidden=on;$('micBtn').classList.toggle('on',on);$('micBtn').setAttribute('aria-label',on?'Stop recording':'Record a voice note');syncSend()}
   function stopTracks(){if(rec&&rec.stream)rec.stream.getTracks().forEach(function(t){t.stop()})}
   $('micBtn').onclick=function(){
     if(rec){$('rstop').click();return}
@@ -228,7 +229,7 @@
     w.append($('f'));
     var g=el('div','sugg');
     SUG.forEach(function(s){var b=el('button');b.type='button';b.innerHTML=s[3];b.append(document.createTextNode(s[0]));
-      b.onclick=function(){if(/: $/.test(s[2])){$('t').value=s[2];$('t').focus();grow()}else send(s[2])};g.append(b)});
+      b.onclick=function(){if(/: $/.test(s[2])){$('t').value=s[2];$('t').focus();grow();syncSend()}else send(s[2])};g.append(b)});
     w.append(g);return w;
   }
   function draw(){
@@ -298,7 +299,7 @@
   function runAI(chat){
     busy=true;$('send').disabled=true;
     var wait=html('div','rb',MINI);wait.append(html('div','bub dots','<i></i><i></i><i></i>'));$('msgs').append(wait);scroll();
-    function finish(){busy=false;$('send').disabled=false}
+    function finish(){busy=false;syncSend()}
     askAI(chat.msgs).then(function(reply){
       chat.msgs.push({role:'bot',text:reply});save(chat);
       if(cur!==chat){finish();list();return}
@@ -316,8 +317,8 @@
     closeHist();draw();runAI(chat);
   }
   function grow(){var t=$('t');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'}
-  $('f').onsubmit=function(e){e.preventDefault();var v=$('t').value;$('t').value='';grow();send(v)};
-  $('t').oninput=grow;
+  $('f').onsubmit=function(e){e.preventDefault();var v=$('t').value;$('t').value='';grow();syncSend();send(v)};
+  $('t').oninput=function(){grow();syncSend()};
   $('t').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};
   function openHist(){
     $('sb').classList.add('showhist');
@@ -331,5 +332,5 @@
   $('hbtn').onclick=function(){if($('sb').classList.contains('showhist'))closeHist();else openHist()};
   if($('histBack'))$('histBack').onclick=function(){closeHist()};
   window.addEventListener('popstate',function(){if($('sb').classList.contains('showhist'))closeHist(true)});
-  SH.ready.then(function(d){chats=JSON.parse(JSON.stringify(d.chats));draw()});
+  SH.ready.then(function(d){chats=JSON.parse(JSON.stringify(d.chats));draw();syncSend()});
 })();

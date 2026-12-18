@@ -61,7 +61,7 @@ main{flex:1;min-height:0;padding-bottom:0;overflow:hidden}
 .chip select{appearance:none;-webkit-appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:13px;max-width:170px;cursor:pointer;outline:0;padding-right:4px;text-overflow:ellipsis}
 .chip:focus-within{border-color:var(--orange)}
 .hint{flex:1;text-align:right;font-size:12px;color:var(--muted);opacity:.65}
-.send{width:36px;height:36px;border-radius:50%;padding:0;justify-content:center;flex:none}.send:disabled{opacity:.45;cursor:default}
+.send-btn{width:36px;height:36px}
 .fine{font-size:11px;color:var(--muted);text-align:center;padding:8px 12px 14px}
 .rb2{width:34px;height:34px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .rb2:hover{border-color:var(--orange);color:var(--orange)}.rb2:active{transform:translateY(1px)}.rb2 .ic{width:17px;height:17px}.rb2:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
@@ -101,7 +101,7 @@ main{flex:1;min-height:0;padding-bottom:0;overflow:hidden}
 .sb-pop button:hover{background:var(--panel)}.sb-pop button.danger{color:#D93A1A}
 .sb-pop .ic{width:15px;height:15px;flex:none}
 @media (max-width:1000px){.sb{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}.hist{display:none}.sb.showhist .hist{display:flex}.sb.showhist .chat{display:none}.hbtn,.hist-back{display:inline-flex!important}.hist h2{gap:10px}}
-@media (max-width:520px){.chat-head small{display:none}.welcome h3{font-size:24px}.hint{display:none}.chip{flex:1}.chip select{max-width:none;width:100%}.send{margin-left:auto}.demo{display:none}.chat-head .ghost{padding:0;width:34px;justify-content:center;font-size:0;gap:0}}
+@media (max-width:520px){.chat-head small{display:none}.welcome h3{font-size:24px}.hint{display:none}.chip{flex:1}.chip select{max-width:none;width:100%}.send-btn{margin-left:auto}.demo{display:none}.chat-head .ghost{padding:0;width:34px;justify-content:center;font-size:0;gap:0}}
 @media (prefers-reduced-motion:reduce){.dots i,.welcome:before,.rec i{animation:none}}
 .chip .dd-t{border:0;background:none;height:auto;padding:0;font-size:13px;gap:6px;box-shadow:none}.chip .dd{max-width:170px}@media (max-width:520px){.chip .dd{max-width:none;flex:1}}
 /* Must stay after the page rules above: native <select> stays hidden behind the custom dropdown, chevron stays muted (see app.css) */

@@ -80,92 +80,96 @@ $('back').onclick=function(e){e.preventDefault();go(1)};
 $('form').onsubmit=function(e){e.preventDefault();step===1?go(2):createAccount()};
 /* Step 2: Faculty > Department > Level */
 var DATA={
-  "Agriculture and Agricultural Technology": [
-    "Agricultural Extension & Communication Technology",
-    "Agricultural & Resource Economics",
-    "Animal Production & Health",
-    "Crop, Soil & Pest Management",
-    "Ecotourism & Wildlife Management",
-    "Fisheries & Aquaculture Technology",
-    "Food Science & Technology",
-    "Forestry & Wood Technology"
+  "School of Agriculture and Agricultural Technology (SAAT)": [
+    "Agricultural Extension and Communication Technology",
+    "Agricultural and Resource Economics",
+    "Animal Production and Health",
+    "Crop, Soil and Pest Management",
+    "Ecotourism and Wildlife Management",
+    "Fisheries and Aquaculture Technology",
+    "Food Science and Technology",
+    "Forestry and Wood Technology",
+    "Nutrition and Dietetics"
   ],
-  "College of Health Sciences": [
-    "Biomedical Technology",
-    "Human Anatomy",
-    "Medicine and Surgery",
-    "Nursing Science",
-    "Physiology"
-  ],
-  "Computing": [
+  "School of Computing (SOC)": [
     "Computer Science",
     "Cyber Security",
     "Information Systems",
     "Information Technology",
     "Software Engineering"
   ],
-  "Earth and Mineral Sciences": [
+  "School of Earth and Mineral Sciences (SEMS)": [
     "Applied Geology",
     "Applied Geophysics",
-    "Marine Science & Technology",
-    "Meteorology & Climate Science",
-    "Remote Sensing & Geoinformatics"
+    "Marine Science and Technology",
+    "Meteorology and Climate Science",
+    "Remote Sensing and Geoinformatics (GIS)"
   ],
-  "Electrical and Systems Engineering": [
+  "School of Electrical and Systems Engineering (SESE)": [
     "Computer Engineering",
-    "Electrical & Electronics Engineering",
-    "Information & Communication Engineering"
+    "Electrical and Electronics Engineering",
+    "Information and Communication Engineering"
   ],
-  "Environmental Technology": [
+  "School of Infrastructural, Minerals and Manufacturing Engineering (SIMME)": [
+    "Agricultural Engineering",
+    "Biomedical Engineering",
+    "Chemical Engineering",
+    "Civil Engineering",
+    "Industrial and Production Engineering",
+    "Mechanical Engineering",
+    "Mechatronics Engineering",
+    "Metallurgical and Materials Engineering",
+    "Mining Engineering"
+  ],
+  "School of Environmental Technology (SET)": [
     "Architecture",
     "Building Technology",
     "Estate Management",
     "Industrial Design",
     "Quantity Surveying",
-    "Surveying & Geoinformatics",
-    "Urban & Regional Planning"
+    "Surveying and Geoinformatics",
+    "Textile Design Technology",
+    "Urban and Regional Planning"
   ],
-  "Infrastructure, Minerals and Manufacturing Engineering": [
-    "Agricultural Engineering",
-    "Biomedical Engineering",
-    "Civil Engineering",
-    "Industrial & Production Engineering",
-    "Mechanical Engineering",
-    "Mechatronics Engineering",
-    "Metallurgical & Materials Engineering",
-    "Mining Engineering"
-  ],
-  "Life Sciences": [
+  "School of Life Sciences (SLS)": [
     "Biochemistry",
     "Biology",
     "Biotechnology",
     "Microbiology"
   ],
-  "Logistics and Innovation Technology": [
+  "School of Logistics and Innovation Technology (SLIT)": [
     "Business Information Technology",
+    "Business Management Technology",
     "Entrepreneurship Management Technology",
-    "Financial Technology",
-    "Logistics & Transport Technology",
-    "Procurement Management Technology",
+    "Library Management Technology",
+    "Logistics and Transport Technology",
     "Project Management Technology",
-    "Security & Investment Management Technology"
+    "Security and Investment Management Technology"
   ],
-  "Physical Sciences": [
+  "School of Physical Sciences (SPS)": [
     "Chemistry",
-    "Industrial Chemistry",
-    "Industrial Mathematics",
-    "Mathematics",
+    "Education Technology",
+    "General Studies",
+    "Library and Information Science",
+    "Mathematical Sciences",
     "Physics",
     "Statistics"
+  ],
+  "College of Health Sciences (CHS)": [
+    "Anatomy",
+    "Biomedical Technology",
+    "Medical Laboratory Science",
+    "Medicine and Surgery (MBBS)",
+    "Physiology"
   ]
 };
 function fill(el,label,items){el.length=0;el.add(new Option(label,''));
   items.forEach(function(x){el.add(new Option(x,x))});el.disabled=!items.length}
-fill($('faculty'),'Select your faculty',Object.keys(DATA));
+fill($('faculty'),'Select your school',Object.keys(DATA));
 $('faculty').onchange=function(){
   fill($('department'),'Select your department',DATA[this.value]||[]);
   fill($('level'),'Select your level',[]);$('msg').textContent=''};
 $('department').onchange=function(){
-  var top=this.value==='Medicine and Surgery'?6:5,levels=[];
+  var top=this.value.indexOf('Medicine and Surgery')===0?6:5,levels=[];
   if(this.value)for(var i=1;i<=top;i++)levels.push(i*100+' Level');
   fill($('level'),'Select your level',levels);$('msg').textContent=''};
