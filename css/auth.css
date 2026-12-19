@@ -50,7 +50,7 @@ h1{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
 .sub{color:var(--au-muted);font-size:13px;margin-bottom:20px}
 .step-lbl{font-size:12px;font-weight:600;color:var(--au-orange);margin-bottom:14px;letter-spacing:.01em}
 
-#form{display:flex;flex-direction:column;gap:14px}
+form:not([hidden]){display:flex;flex-direction:column;gap:14px}
 fieldset{border:0;display:flex;flex-direction:column;gap:14px}
 label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:var(--au-muted)}
 

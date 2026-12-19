@@ -34,9 +34,9 @@
     <nav class="nav-links" aria-label="Primary" id="navLinks">
       <a href="#products">Resources</a>
       <a href="#levels">Courses</a>
-      <a href="#levels">Levels</a>
       <a href="#how">How it works</a>
       <a href="#about">About</a>
+      <a href="#faq">FAQ</a>
       <a class="btn btn-light m-only" href="pages/login.html">Log in</a>
       <a class="btn btn-orange m-only" href="pages/signup.html">Get started</a>
     </nav>
@@ -308,13 +308,13 @@
       </div>
 
       <div class="flow-step"><div class="flow-card"><div class="paper">
-        <h4>Pick your course <span class="pill-tag">Live</span></h4>
-        <div class="cascade">
-          <select class="field" id="faculty"><option>Select Faculty</option></select>
-          <select class="field" id="department" disabled><option>Select Department</option></select>
-          <select class="field" id="level" disabled><option>Select Level</option></select>
+        <h4>Pick your course</h4>
+        <div class="cascade" aria-hidden="true">
+          <div class="field select-mock" data-pick="faculty"><span>Select Faculty</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+          <div class="field select-mock is-disabled" data-pick="department"><span>Select Department</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+          <div class="field select-mock is-disabled" data-pick="level"><span>Select Level</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
         </div>
-        <div class="row"><div><b>Selected: <span id="sel-desc">—</span></b><span id="sel-detail"></span></div><span class="mini-btn" id="go-btn" disabled>Go</span></div>
+        <div class="row" aria-hidden="true"><div><b>Selected: <span data-pick="summary">—</span></b><span data-pick="detail"></span></div><span class="mini-btn is-disabled" data-pick="go">Go</span></div>
       </div></div>
       <p class="flow-note">2. Choose your faculty, then department, then level to browse courses.</p>
       </div>
@@ -425,28 +425,29 @@
         <p class="foot-tagline">Study smarter. Perform better.</p>
         <p class="foot-copy">© 2026 StudyHub, RCF FUTA. All rights reserved.</p>
         <div class="foot-social">
-          <button class="foot-social-btn" aria-label="X">x</button>
-          <button class="foot-social-btn" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="17.5" x2="17.51" y2="17.5"/></svg></button>
+          <a href="#" class="foot-social-btn" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="#" class="foot-social-btn" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="17.5" x2="17.51" y2="17.5"/></svg></a>
+          <a href="#" class="foot-social-btn" aria-label="WhatsApp Channel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg></a>
         </div>
       </div>
       <div class="foot-col">
         <h6>Product</h6>
-        <a href="#">Features</a>
-        <a href="#">Your courses</a>
-        <a href="#">Student stories</a>
-        <a href="#">FAQ</a>
+        <a href="#products">Features</a>
+        <a href="#levels">Your courses</a>
+        <a href="#stories">Student stories</a>
+        <a href="#faq">FAQ</a>
       </div>
       <div class="foot-col">
         <h6>Company</h6>
-        <a href="#">About</a>
-        <a href="#">Support</a>
-        <a href="#">Contact us</a>
+        <a href="#about">About</a>
+        <a href="#faq">Support</a>
+        <a href="#cta">Contact us</a>
       </div>
       <div class="foot-col">
         <h6>Portals & Admin</h6>
-        <a href="#">Student Portal Login</a>
-        <a href="#">System Admin Login</a>
-        <a href="#">Course Moderator Login</a>
+        <a href="pages/login.html">Student Portal Login</a>
+        <a href="pages/admin-login.html">System Admin Login</a>
+        <a href="pages/admin-login.html">Course Moderator Login</a>
       </div>
     </div>
   </div>

@@ -155,7 +155,6 @@
         function(){data.progress[c]=copy;data.cp[c]={done:Object.keys(copy).length,total:total}});
     }
   };
-})();
 
 /* Log out buttons: really sign out of Supabase */
 document.addEventListener('click',function(e){
@@ -167,9 +166,11 @@ document.addEventListener('click',function(e){
     if(!yes)return;
     if(!window.db){alert('Could not log out. Check your internet and reload.');return}
     db.auth.signOut().then(function(r){
-      if(r.error){alert('Could not log out: '+r.error.message);return}
+      if(r&&r.error){alert('Could not log out: '+r.error.message);return}
       clearUserCache();
-      location.href='login.html';
+      location.replace('login.html');
+    }).catch(function(err){
+      alert('Could not log out: '+((err&&err.message)||'Check your internet and try again.'));
     });
   });
 },true);
@@ -210,3 +211,4 @@ document.addEventListener('change',function(e){
     });
   }).catch(function(){say('Could not save to your account. Check your internet.')});
 });
+})();
