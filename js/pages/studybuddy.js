@@ -23,6 +23,13 @@
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
   function html(t,c,h){var e=el(t,c);e.innerHTML=h;return e}
   var MINI='<span class="mini"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#sbSym"/></svg></span>';
+  var courseMap={};
+  function syncCourseUI(){
+    var sel=$('course'),ta=$('t');
+    if(!sel||!ta)return;
+    var code=sel.value,info=code?courseMap[code]:null;
+    ta.placeholder=code?(info&&info.title?'Ask about '+code+' ('+info.title+')…':'Ask about '+code+'…'):'Ask about a topic or past question…';
+  }
   /* Call the Supabase Edge Function (studybuddy-chat) which proxies to Gemini */
   async function askAI(messages){
     var recent=messages.slice(-20).map(function(m){
@@ -37,13 +44,21 @@
     });
     var last=recent[recent.length-1];
     var course=(last&&last.course)||($('course')?$('course').value:'')||'';
+    var meta=course?courseMap[course]:null;
+    var courseInfo=meta?{
+      code:meta.code,
+      title:meta.title||'',
+      dept:meta.dept||'',
+      level:meta.level||'',
+      topics:Array.isArray(meta.topics)?meta.topics:undefined
+    }:undefined;
     if(!window.db){
       console.error('StudyBuddy error: Supabase client (db) is not available.');
       return 'Sorry, I couldn\'t reach StudyBuddy right now. Please check your connection and try again.';
     }
     try{
       const { data, error } = await db.functions.invoke('studybuddy-chat', {
-        body: { messages: recent, course: course }
+        body: { messages: recent, course: course, courseInfo: courseInfo }
       });
       if(error){
         console.error('StudyBuddy Edge Function error:', error);
@@ -60,8 +75,13 @@
     }
   }
   var chatEl=document.querySelector('.chat'),fineEl=document.querySelector('.fine');
-  SH.ready.then(function(d){var sel=$('course');
-    d.enrolled.forEach(function(c){var o=el('option','',c);o.value=c;sel.append(o)})});
+  SH.ready.then(function(d){
+    var sel=$('course');
+    (d.catalog||[]).forEach(function(c){if(c&&c.code)courseMap[c.code]=c});
+    d.enrolled.forEach(function(c){var o=el('option','',c);o.value=c;sel.append(o)});
+    sel.onchange=syncCourseUI;
+    syncCourseUI();
+  });
   var COPY_IC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
   var CHECK_IC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
   var EDIT_IC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>';
@@ -229,7 +249,17 @@
     w.append($('f'));
     var g=el('div','sugg');
     SUG.forEach(function(s){var b=el('button');b.type='button';b.innerHTML=s[3];b.append(document.createTextNode(s[0]));
-      b.onclick=function(){if(/: $/.test(s[2])){$('t').value=s[2];$('t').focus();grow();syncSend()}else send(s[2])};g.append(b)});
+      b.onclick=function(){
+        var code=$('course')?$('course').value:'';
+        var prompt=s[2];
+        if(code){
+          if(s[0]==='Quiz me')prompt='Quiz me on '+code+'.';
+          else if(s[0]==='Plan my exams')prompt='Help me make a study plan for '+code+'.';
+          else if(s[0]==='Explain a topic')prompt='Explain this '+code+' topic to me in simple terms: ';
+          else if(s[0]==='Solve a past question')prompt='Show me how to solve this '+code+' past question step by step: ';
+        }
+        if(/: $/.test(prompt)){$('t').value=prompt;$('t').focus();grow();syncSend()}else send(prompt);
+      };g.append(b)});
     w.append(g);return w;
   }
   function draw(){
@@ -287,7 +317,19 @@
       if(pinned){var pi=el('span','hi-pin');pi.innerHTML=PIN_IC;titleEl.append(pi)}
       titleEl.append(document.createTextNode(c.title));
       b.append(titleEl,el('small','',new Date(c.at).toLocaleDateString([],{day:'numeric',month:'short'})));
-      b.onclick=function(e){e.stopPropagation();cur=c;closeHist();draw()};
+      b.onclick=function(e){
+        e.stopPropagation();cur=c;
+        var sel=$('course');
+        if(sel&&c.msgs&&c.msgs.length){
+          for(var k=c.msgs.length-1;k>=0;k--){
+            if(c.msgs[k].role==='user'&&c.msgs[k].course){
+              if([].some.call(sel.options,function(o){return o.value===c.msgs[k].course})){sel.value=c.msgs[k].course;syncCourseUI()}
+              break;
+            }
+          }
+        }
+        closeHist();draw();
+      };
       more.onclick=function(e){e.stopPropagation();openChatPop(more,c)};
       row.append(b,more);h.append(row);
     });

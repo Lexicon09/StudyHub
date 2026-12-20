@@ -18,6 +18,14 @@ interface ChatMessage {
   files?: ChatFile[];
 }
 
+interface CourseInfo {
+  code?: string;
+  title?: string;
+  dept?: string;
+  level?: string;
+  topics?: unknown[];
+}
+
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -37,6 +45,9 @@ function formatFileSize(bytes?: number): string {
 
 function buildMessageText(msg: ChatMessage): string {
   const parts: string[] = [];
+  if (msg.role !== "bot" && msg.role !== "model" && msg.course && msg.course.trim()) {
+    parts.push(`[Selected course: ${msg.course.trim()}]`);
+  }
   if (msg.text && msg.text.trim()) {
     parts.push(msg.text.trim());
   }
@@ -56,10 +67,31 @@ function buildMessageText(msg: ChatMessage): string {
   return parts.join("\n\n");
 }
 
-function buildSystemInstruction(course?: string): string {
-  const courseContext = course && course.trim()
-    ? `The student currently has the course "${course.trim()}" selected. Tailor explanations, examples, and practice questions to this course when relevant.`
-    : `No specific course is selected ("All my courses"). Help across any university/college subject the student asks about.`;
+function buildSystemInstruction(course?: string, courseInfo?: CourseInfo): string {
+  const activeCourse = (courseInfo?.code || course || "").trim();
+  let courseContext: string;
+  if (activeCourse) {
+    const details: string[] = [`Course code: ${activeCourse}`];
+    if (courseInfo?.title) details.push(`Course title: ${courseInfo.title}`);
+    if (courseInfo?.dept) details.push(`Department: ${courseInfo.dept}`);
+    if (courseInfo?.level) details.push(`Level: ${courseInfo.level}`);
+    if (Array.isArray(courseInfo?.topics) && courseInfo.topics.length > 0) {
+      const topicNames = courseInfo.topics
+        .map((t) => (typeof t === "string" ? t : (t as { title?: string; name?: string })?.title || (t as { name?: string })?.name || ""))
+        .filter(Boolean)
+        .slice(0, 20);
+      if (topicNames.length > 0) {
+        details.push(`Topics covered: ${topicNames.join(", ")}`);
+      }
+    }
+    courseContext = [
+      `The student has selected "${activeCourse}" in the course selector, so they want to talk about this course.`,
+      `Active course details — ${details.join(" | ")}.`,
+      `Treat questions, quiz requests, and topic requests as being about ${activeCourse} unless the student explicitly asks about a different course.`,
+    ].join(" ");
+  } else {
+    courseContext = `No specific course is selected ("All my courses"). Help across any university/college subject the student asks about.`;
+  }
 
   return [
     "You are StudyBuddy, a friendly, concise academic tutor inside StudyHub.",
@@ -86,7 +118,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "GEMINI_API_KEY is not configured." }, 500);
   }
 
-  let payload: { messages?: ChatMessage[]; course?: string };
+  let payload: { messages?: ChatMessage[]; course?: string; courseInfo?: CourseInfo };
   try {
     payload = await req.json();
   } catch {
@@ -114,6 +146,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const course = typeof payload?.course === "string" ? payload.course : "";
+  const courseInfo = payload?.courseInfo && typeof payload.courseInfo === "object" ? payload.courseInfo : undefined;
   const geminiUrl =
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
@@ -126,7 +159,7 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         systemInstruction: {
-          parts: [{ text: buildSystemInstruction(course) }],
+          parts: [{ text: buildSystemInstruction(course, courseInfo) }],
         },
         contents,
         generationConfig: {

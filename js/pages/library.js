@@ -180,10 +180,8 @@
       });
   }
 
-  $('tabs').onclick=function(e){
-    var b=e.target.closest('button');if(!b)return;
-    tab=b.dataset.v;
-    [].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)});
+  if($('type'))$('type').onchange=function(){
+    tab=this.value;
     loadPage(0);
   };
 
