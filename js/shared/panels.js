@@ -55,7 +55,7 @@
       var b=document.createElement('button');b.type='button';b.className='nt'+(n.read?'':' unread');
       var x=n.x==='__EXAM__'?(daysLeft()+' days to go until exams start. Make a revision plan with StudyBuddy.'):n.x;
       b.innerHTML='<span class="ti"><span class="material-symbols-rounded ic" aria-hidden="true">'+(ICON[n.k]||'notifications')+'</span></span><span><b></b><span></span><small></small></span>';
-      var p=b.querySelectorAll('b,span span,small');p[0].textContent=n.t;p[1].textContent=x;p[2].textContent=n.a;
+      var p=b.lastElementChild.children;p[0].textContent=n.t;p[1].textContent=x;p[2].textContent=n.a;
       b.onclick=function(){n.read=true;saveN();badge();renderN()};
       l.append(b);
     });

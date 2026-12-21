@@ -29,7 +29,7 @@
     items.forEach(function(n){
       var b=document.createElement('button');b.type='button';b.className='nt'+(n.read?'':' unread');
       b.innerHTML='<span class="ti"><span class="material-symbols-rounded ic" aria-hidden="true">'+(ICON[n.kind]||'notifications')+'</span></span><span><b></b><span></span><small></small></span>';
-      var p=b.querySelectorAll('b,span span,small');p[0].textContent=n.title;p[1].textContent=n.body;p[2].textContent=ago(n.created_at);
+      var p=b.lastElementChild.children;p[0].textContent=n.title;p[1].textContent=n.body;p[2].textContent=ago(n.created_at);
       b.onclick=function(){mark([n]).then(function(){location.href=n.link})};
       list.append(b);
     });
