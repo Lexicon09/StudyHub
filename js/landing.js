@@ -180,13 +180,22 @@ document.querySelectorAll('.acc-head').forEach(function(h){
       }
       cBtn.disabled=true;
       cBtn.textContent='Sending…';
-      // TODO: connect to Supabase or email endpoint
-      setTimeout(function(){
-        cf.reset();
+      fetch('/api/email/send',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({type:'contact',name:name,email:email,subject:subject,message:message})
+      }).then(function(r){
+        return r.json().catch(function(){return {}}).then(function(d){
+          if(!r.ok||!d.ok)throw new Error((d&&d.error)||'Could not send message. Please try again.');
+          cf.reset();
+          setStatus('Message sent! Thank you for reaching out — our admin team will reply soon.',true);
+        });
+      }).catch(function(err){
+        setStatus((err&&err.message)||'Could not send message. Please try again.',false);
+      }).then(function(){
         cBtn.disabled=false;
         cBtn.textContent='Send to Admin';
-        setStatus('Message sent! Thank you for reaching out — our admin team will reply soon.',true);
-      },450);
+      });
     });
   }
 })();

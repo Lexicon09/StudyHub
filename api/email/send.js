@@ -2,6 +2,12 @@
 const { checkRateLimit, recordSend, issueToken } = require('../_lib/store');
 const { welcomeVerificationEmail, passwordResetEmail } = require('../_lib/templates');
 
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
 function isValidEmail(email) {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.length <= 254;
 }
@@ -49,13 +55,24 @@ module.exports = async function handler(req, res) {
   const rawName = typeof body.name === 'string' ? body.name.trim() : '';
   const firstName = rawName ? rawName.split(/\s+/)[0].slice(0, 40) : '';
 
-  if (type !== 'verify' && type !== 'reset') {
+  if (type !== 'verify' && type !== 'reset' && type !== 'contact') {
     res.statusCode = 400;
     return res.end(JSON.stringify({ ok: false, error: 'Invalid email type.' }));
   }
   if (!isValidEmail(email)) {
     res.statusCode = 400;
     return res.end(JSON.stringify({ ok: false, error: 'Please enter a valid email address.' }));
+  }
+
+  let subjectText = '';
+  let messageText = '';
+  if (type === 'contact') {
+    subjectText = typeof body.subject === 'string' ? body.subject.trim().slice(0, 150) : '';
+    messageText = typeof body.message === 'string' ? body.message.trim().slice(0, 5000) : '';
+    if (!rawName || !subjectText || !messageText) {
+      res.statusCode = 400;
+      return res.end(JSON.stringify({ ok: false, error: 'Please fill in your name, email, subject, and message.' }));
+    }
   }
 
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'unknown';
@@ -66,37 +83,63 @@ module.exports = async function handler(req, res) {
     return res.end(JSON.stringify({ ok: false, error: limit.error, retryAfter: limit.retryAfter }));
   }
 
-  const { token, otp, expiresInMinutes } = issueToken(email, type);
-  const origin = safeOrigin(body.redirectOrigin, req);
+  let expiresInMinutes = null;
+  let payload;
+  if (type === 'contact') {
+    const safeName = rawName.slice(0, 120);
+    payload = {
+      subject: `[StudyHub Contact] ${subjectText}`,
+      html: `<div style="font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#14120F">
+        <h2 style="margin:0 0 12px">New Contact Message</h2>
+        <p style="margin:0 0 6px"><strong>Name:</strong> ${escHtml(safeName)}</p>
+        <p style="margin:0 0 6px"><strong>Email:</strong> ${escHtml(email)}</p>
+        <p style="margin:0 0 16px"><strong>Subject:</strong> ${escHtml(subjectText)}</p>
+        <div style="padding:14px 16px;border-radius:10px;background:#F5F0E8;white-space:pre-wrap">${escHtml(messageText)}</div>
+      </div>`,
+      text: `New Contact Message\n\nName: ${safeName}\nEmail: ${email}\nSubject: ${subjectText}\n\n${messageText}`
+    };
+  } else {
+    const issued = issueToken(email, type);
+    const token = issued.token;
+    const otp = issued.otp;
+    expiresInMinutes = issued.expiresInMinutes;
+    const origin = safeOrigin(body.redirectOrigin, req);
 
-  const payload = type === 'verify'
-    ? welcomeVerificationEmail({
-        firstName,
-        verifyUrl: `${origin}/pages/login.html?verify_token=${encodeURIComponent(token)}`,
-        expiresHours: 24
-      })
-    : passwordResetEmail({
-        otp,
-        resetUrl: `${origin}/pages/reset-password.html?reset_token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`,
-        expiresMinutes: expiresInMinutes
-      });
+    payload = type === 'verify'
+      ? welcomeVerificationEmail({
+          firstName,
+          verifyUrl: `${origin}/pages/login.html?verify_token=${encodeURIComponent(token)}`,
+          expiresHours: 24
+        })
+      : passwordResetEmail({
+          otp,
+          resetUrl: `${origin}/pages/reset-password.html?reset_token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`,
+          expiresMinutes: expiresInMinutes
+        });
+  }
 
   const from = formatFrom(process.env.EMAIL_FROM);
+  const to = type === 'contact'
+    ? [process.env.ADMIN_EMAIL || 'studyhub@rcffuta.com']
+    : [email];
 
   try {
+    const emailReq = {
+      from,
+      to,
+      subject: payload.subject,
+      html: payload.html,
+      text: payload.text
+    };
+    if (type === 'contact') emailReq.reply_to = email;
+
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: payload.subject,
-        html: payload.html,
-        text: payload.text
-      })
+      body: JSON.stringify(emailReq)
     });
 
     const data = await r.json().catch(() => ({}));
