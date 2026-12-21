@@ -36,19 +36,20 @@
       var item={role:m.role,text:m.text||''};
       if(m.course)item.course=m.course;
       if(m.files&&m.files.length){
-        var docBlocks=[];
-        item.files=m.files.map(function(a){
-          var f={name:a.name,size:a.size,voice:!!a.voice,dur:a.dur};
+        var docBlocks=[],extraFiles=[];
+        m.files.forEach(function(a){
           if(a.extractedText){
-            f.text=a.extractedText;
-            docBlocks.push('Attached file: '+a.name+'\n\n'+a.extractedText);
+            docBlocks.push('[The user attached "'+a.name+'". Below is the extracted text from that document:]\n---\n'+a.extractedText+'\n---');
+          }else{
+            var f={name:a.name,size:a.size,voice:!!a.voice,dur:a.dur};
+            if(a.mimeType&&a.data){f.mimeType=a.mimeType;f.data=a.data}
+            extraFiles.push(f);
           }
-          if(a.mimeType&&a.data){f.mimeType=a.mimeType;f.data=a.data}
-          return f;
         });
         if(docBlocks.length&&m.role==='user'){
-          item.text=(item.text?item.text+'\n\n':'')+docBlocks.join('\n\n');
+          item.text=docBlocks.join('\n\n')+(item.text?'\n\n'+item.text:'');
         }
+        if(extraFiles.length)item.files=extraFiles;
       }
       return item;
     });
@@ -155,7 +156,7 @@
       if(a.voice){var au=el('audio');au.controls=true;au.src=a.url;c.append(au)}
       else{if(a.img){var im=el('img');im.src=a.url;im.alt='';c.append(im)}else c.append(el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()));c.append(el('span','n',a.name))}
       c.append(x);x.onclick=function(){if(a.url)URL.revokeObjectURL(a.url);pend.splice(i,1);drawPend()};b.append(c)});syncSend()}
-  var MAX_DOC_CHARS=20000;
+  var MAX_DOC_CHARS=25000;
   if(window.pdfjsLib&&pdfjsLib.GlobalWorkerOptions){
     pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   }
@@ -168,7 +169,7 @@
   function capText(t){
     t=String(t||'').replace(/\r\n?/g,'\n').trim();
     if(!t)return '';
-    if(t.length>MAX_DOC_CHARS)return t.slice(0,MAX_DOC_CHARS)+'\n\n[Truncated: document exceeded 20,000 characters]';
+    if(t.length>MAX_DOC_CHARS)return t.slice(0,MAX_DOC_CHARS)+'\n\n[Truncated: document exceeded 25,000 characters]';
     return t;
   }
   function readAsBase64(blob){

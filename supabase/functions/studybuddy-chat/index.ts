@@ -56,19 +56,23 @@ function buildMessageText(msg: ChatMessage): string {
   }
 
   if (Array.isArray(msg.files) && msg.files.length > 0) {
-    const fileNotes = msg.files.map((f) => {
-      if (f.voice) {
-        return f.dur ? `Voice note (${f.dur})` : "Voice note";
-      }
-      const name = f.name || "attachment";
-      const size = formatFileSize(f.size);
-      return size ? `${name} (${size})` : name;
-    });
-    parts.push(`[Attached files: ${fileNotes.join(", ")}]`);
+    const metaOnly = msg.files.filter((f) => !(f.text && f.text.trim()) && !(f.data && f.mimeType));
     for (const f of msg.files) {
       if (f.text && f.text.trim()) {
-        parts.push(`[Content of ${f.name || "file"}]:\n${f.text.trim().slice(0, 24000)}`);
+        const fname = f.name || "document";
+        parts.push(`[The user attached "${fname}". Below is the extracted text from that document:]\n---\n${f.text.trim().slice(0, 25000)}\n---`);
       }
+    }
+    if (metaOnly.length > 0) {
+      const fileNotes = metaOnly.map((f) => {
+        if (f.voice) {
+          return f.dur ? `Voice note (${f.dur})` : "Voice note";
+        }
+        const name = f.name || "attachment";
+        const size = formatFileSize(f.size);
+        return size ? `${name} (${size})` : name;
+      });
+      parts.push(`[Attached files: ${fileNotes.join(", ")}]`);
     }
   }
 
@@ -107,7 +111,7 @@ function buildSystemInstruction(course?: string, courseInfo?: CourseInfo): strin
     "Use clean Markdown formatting (headings, bullet points, numbered steps, and code blocks where appropriate).",
     "Write all math and chemical formulas using clean Unicode characters (e.g., H₂O, CO₂, O₂, C₆H₁₂O₆, →, ×, ÷, ², ³) instead of LaTeX $...$ or $$...$$ syntax.",
     courseContext,
-    "When a student attaches a file (.txt, .docx, PDF, image, or voice note) whose content or inline data is included, read and analyze it directly to help them. Only ask them to paste text if an attachment has no readable content.",
+    "When a message includes extracted text from an attached document, treat it as the real contents of that file and answer directly from it. Never say you can only read file metadata or ask the user to paste text that is already provided.",
     "Keep answers accurate and encourage students to double-check critical details against their lecturer's notes or course materials.",
   ].join("\n\n");
 }
