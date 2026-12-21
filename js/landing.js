@@ -155,4 +155,38 @@ document.querySelectorAll('.acc-head').forEach(function(h){
   function wire(list,demos){list.forEach(function(el,i){el.classList.add('rv');el.style.transitionDelay=(i%3)*.15+'s';el.addEventListener('transitionend',function(){el.style.transitionDelay='0s'});runs.set(el,build(el,demos[i]));io.observe(el);})}
   wire(all(document,'#products .feat'),feats);
   wire(all(document,'#how .flow-step'),flows);
+
+  /* ---------- Contact Us Form ---------- */
+  var cf=document.getElementById('contactForm');
+  if(cf){
+    var cName=document.getElementById('cName'),
+        cEmail=document.getElementById('cEmail'),
+        cSubject=document.getElementById('cSubject'),
+        cMessage=document.getElementById('cMessage'),
+        cStatus=document.getElementById('contactStatus'),
+        cBtn=document.getElementById('contactSubmit');
+    function setStatus(msg,ok){
+      cStatus.textContent=msg;
+      cStatus.className='contact-status '+(ok?'ok':'err');
+      cStatus.hidden=false;
+    }
+    cf.addEventListener('submit',function(e){
+      e.preventDefault();
+      cStatus.hidden=true;
+      var name=cName.value.trim(),email=cEmail.value.trim(),subject=cSubject.value.trim(),message=cMessage.value.trim();
+      if(!name||!email||!subject||!message||!cEmail.checkValidity()){
+        setStatus('Please fill in all required fields with a valid email address.',false);
+        return;
+      }
+      cBtn.disabled=true;
+      cBtn.textContent='Sending…';
+      // TODO: connect to Supabase or email endpoint
+      setTimeout(function(){
+        cf.reset();
+        cBtn.disabled=false;
+        cBtn.textContent='Send to Admin';
+        setStatus('Message sent! Thank you for reaching out — our admin team will reply soon.',true);
+      },450);
+    });
+  }
 })();

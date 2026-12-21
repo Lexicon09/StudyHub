@@ -579,3 +579,24 @@ h1,h2{font-weight:600}
 .fz-dots i{animation:blink 1.2s infinite}.fz-dots i:nth-child(2){animation-delay:.2s}.fz-dots i:nth-child(3){animation-delay:.4s}
 @keyframes blink{50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.fz-dots i{animation:none}}
+
+/* ---------- Contact Us Section ---------- */
+.contact-sec{padding-top:48px}
+.contact-card{max-width:680px;margin:0 auto;background:var(--white);border:1px solid var(--line);border-radius:var(--r-md);padding:32px;display:flex;flex-direction:column;gap:16px}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.c-field{display:flex;flex-direction:column;gap:6px;text-align:left}
+.c-field span{font-size:13px;font-weight:500;color:var(--text-2)}
+.c-field input,.c-field textarea{width:100%;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:11px 14px;outline:none;transition:border-color .15s,background .15s}
+.c-field textarea{resize:vertical;min-height:112px;line-height:1.5}
+.c-field input:focus,.c-field textarea:focus{border-color:var(--orange);background:var(--white)}
+.c-field input::placeholder,.c-field textarea::placeholder{color:#9A9084}
+.contact-status{font-size:14px;font-weight:500;padding:10px 14px;border-radius:var(--r-sm)}
+.contact-status.ok{background:#ECFDF5;color:#15803D;border:1px solid #BBF7D0}
+.contact-status.err{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}
+.contact-actions{display:flex;justify-content:flex-end;margin-top:4px}
+.contact-actions .btn:disabled{opacity:.65;cursor:not-allowed;transform:none}
+@media (max-width:640px){
+  .contact-card{padding:22px 18px}
+  .contact-grid{grid-template-columns:1fr}
+  .contact-actions .btn{width:100%;justify-content:center}
+}

@@ -401,6 +401,41 @@
   </div>
 </section>
 
+<!-- ============ CONTACT ============ -->
+<section class="section contact-sec" id="contact">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Contact Us</p>
+      <h2>Send a message to StudyHub</h2>
+      <p class="lede" style="margin:12px auto 0">Have a question, feedback, or request? Reach out to our admin team directly.</p>
+    </div>
+    <form class="contact-card" id="contactForm" novalidate>
+      <div class="contact-grid">
+        <label class="c-field">
+          <span>Full name</span>
+          <input type="text" id="cName" name="name" placeholder="Alex Johnson" autocomplete="name" required>
+        </label>
+        <label class="c-field">
+          <span>Email</span>
+          <input type="email" id="cEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </label>
+      </div>
+      <label class="c-field">
+        <span>Subject</span>
+        <input type="text" id="cSubject" name="subject" placeholder="How can we help?" required>
+      </label>
+      <label class="c-field">
+        <span>Message</span>
+        <textarea id="cMessage" name="message" rows="4" placeholder="Write your message here…" required></textarea>
+      </label>
+      <p class="contact-status" id="contactStatus" role="status" hidden></p>
+      <div class="contact-actions">
+        <button type="submit" class="btn btn-orange" id="contactSubmit">Send to Admin</button>
+      </div>
+    </form>
+  </div>
+</section>
+
 <!-- ============ FINAL CTA ============ -->
 <section class="cta" id="cta">
   <div class="glow"></div>
@@ -408,7 +443,7 @@
     <h2>Get materials, tutors, and practice with StudyHub</h2>
     <div class="btn-row">
       <a href="pages/signup.html" class="btn btn-orange">Get started</a>
-      <a href="#" class="btn btn-ghost">Contact StudyHub</a>
+      <a href="#contact" class="btn btn-ghost">Contact StudyHub</a>
     </div>
   </div>
 </section>
@@ -441,14 +476,14 @@
       <div class="foot-col">
         <h6>Company</h6>
         <a href="#about">About</a>
-        <a href="#faq">Support</a>
-        <a href="#cta">Contact us</a>
+        <a href="#contact">Contact us</a>
+
       </div>
       <div class="foot-col">
         <h6>Portals & Admin</h6>
         <a href="pages/login.html">Student Portal Login</a>
         <a href="pages/admin-login.html">System Admin Login</a>
-        <a href="pages/admin-login.html">Course Moderator Login</a>
+
       </div>
     </div>
   </div>
