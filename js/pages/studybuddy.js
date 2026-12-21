@@ -36,12 +36,19 @@
       var item={role:m.role,text:m.text||''};
       if(m.course)item.course=m.course;
       if(m.files&&m.files.length){
+        var docBlocks=[];
         item.files=m.files.map(function(a){
           var f={name:a.name,size:a.size,voice:!!a.voice,dur:a.dur};
-          if(a.extractedText)f.text=a.extractedText;
+          if(a.extractedText){
+            f.text=a.extractedText;
+            docBlocks.push('Attached file: '+a.name+'\n\n'+a.extractedText);
+          }
           if(a.mimeType&&a.data){f.mimeType=a.mimeType;f.data=a.data}
           return f;
         });
+        if(docBlocks.length&&m.role==='user'){
+          item.text=(item.text?item.text+'\n\n':'')+docBlocks.join('\n\n');
+        }
       }
       return item;
     });
@@ -138,13 +145,32 @@
     return wrap}
   /* ---- attachments + voice notes ---- */
   var pend=[],MAXF=10*1024*1024,rec=null;
-  function syncSend(){$('send').disabled=busy||!!rec||(!$('t').value.trim()&&!pend.length)}
+  function syncSend(){
+    var parsing=pend.some(function(a){return !!a.parsing});
+    $('send').disabled=busy||!!rec||parsing||(!$('t').value.trim()&&!pend.length);
+  }
   function fmtT(sec){return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0')}
   function drawPend(){var b=$('pend');b.textContent='';b.hidden=!pend.length;
     pend.forEach(function(a,i){var c=el('div','pc'),x=el('button');x.type='button';x.style.display='inline-flex';x.style.alignItems='center';x.style.justifyContent='center';x.innerHTML='<span class="material-symbols-rounded ic" aria-hidden="true">close</span>';x.setAttribute('aria-label','Remove '+a.name);
       if(a.voice){var au=el('audio');au.controls=true;au.src=a.url;c.append(au)}
       else{if(a.img){var im=el('img');im.src=a.url;im.alt='';c.append(im)}else c.append(el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()));c.append(el('span','n',a.name))}
       c.append(x);x.onclick=function(){if(a.url)URL.revokeObjectURL(a.url);pend.splice(i,1);drawPend()};b.append(c)});syncSend()}
+  var MAX_DOC_CHARS=20000;
+  if(window.pdfjsLib&&pdfjsLib.GlobalWorkerOptions){
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  }
+  function setFileStatus(msg,isErr){
+    var elSt=$('fStatus');if(!elSt)return;
+    elSt.textContent=msg||'';
+    elSt.classList.toggle('err',!!isErr);
+    elSt.hidden=!msg;
+  }
+  function capText(t){
+    t=String(t||'').replace(/\r\n?/g,'\n').trim();
+    if(!t)return '';
+    if(t.length>MAX_DOC_CHARS)return t.slice(0,MAX_DOC_CHARS)+'\n\n[Truncated: document exceeded 20,000 characters]';
+    return t;
+  }
   function readAsBase64(blob){
     return new Promise(function(ok,fail){
       var fr=new FileReader();
@@ -153,48 +179,68 @@
       fr.readAsDataURL(blob);
     });
   }
-  async function extractDocxText(file){
-    var buf=await file.arrayBuffer(),u8=new Uint8Array(buf),dv=new DataView(buf),i=0;
-    while(i+30<=u8.length&&dv.getUint32(i,true)===0x04034b50){
-      var comp=dv.getUint16(i+8,true),csz=dv.getUint32(i+18,true),nlen=dv.getUint16(i+26,true),elen=dv.getUint16(i+28,true);
-      var name=new TextDecoder().decode(u8.subarray(i+30,i+30+nlen));
-      var start=i+30+nlen+elen,end=start+csz;
-      if(name==='word/document.xml'){
-        var raw=u8.subarray(start,end),xml='';
-        if(comp===0)xml=new TextDecoder().decode(raw);
-        else if(comp===8&&window.DecompressionStream){
-          var ds=new DecompressionStream('deflate-raw');
-          var stream=new Blob([raw]).stream().pipeThrough(ds);
-          xml=await new Response(stream).text();
-        }
-        if(!xml)return '';
-        var doc=new DOMParser().parseFromString(xml,'application/xml');
-        var ps=doc.getElementsByTagNameNS('*','p'),out=[];
-        for(var k=0;k<ps.length;k++){
-          var ts=ps[k].getElementsByTagNameNS('*','t'),line='';
-          for(var j=0;j<ts.length;j++)line+=ts[j].textContent||'';
-          if(line.trim())out.push(line);
-        }
-        return out.join('\n').slice(0,24000);
-      }
-      i=end;
+  async function extractPdfText(file){
+    if(!window.pdfjsLib)throw new Error('PDF parser is still loading. Please try again.');
+    var buf=await file.arrayBuffer();
+    var pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    var pages=[];
+    for(var p=1;p<=pdf.numPages;p++){
+      var page=await pdf.getPage(p);
+      var tc=await page.getTextContent();
+      var line=(tc.items||[]).map(function(it){return it.str||''}).join(' ').replace(/\s+/g,' ').trim();
+      if(line)pages.push(line);
     }
-    return '';
+    return capText(pages.join('\n\n'));
+  }
+  async function extractDocxText(file){
+    if(!window.mammoth)throw new Error('DOCX parser is still loading. Please try again.');
+    var buf=await file.arrayBuffer();
+    var res=await mammoth.extractRawText({arrayBuffer:buf});
+    return capText(res&&res.value||'');
   }
   async function prepareAttachment(item){
     var f=item.file;if(!f)return;
     var name=(item.name||'').toLowerCase();
+    item.parsing=true;
+    syncSend();
+    setFileStatus('Reading '+item.name+'…',false);
     try{
       if(/\.txt$|\.md$|\.csv$/i.test(name)){
-        item.extractedText=(await f.text()).slice(0,24000);
+        var txt=capText(await f.text());
+        if(!txt)throw new Error('This text file is empty.');
+        item.extractedText=txt;
+        setFileStatus('',false);
       }else if(/\.docx$/i.test(name)){
-        var txt=await extractDocxText(f);
-        if(txt)item.extractedText=txt;
-      }else if((item.img||item.voice||/\.pdf$/i.test(name))&&f.size<=4*1024*1024){
-        item.mimeType=f.type||(item.voice?'audio/webm':(/\.pdf$/i.test(name)?'application/pdf':'image/png'));
-        item.data=await readAsBase64(f);
+        var dtxt=await extractDocxText(f);
+        if(!dtxt)throw new Error('No readable text found in '+item.name+'.');
+        item.extractedText=dtxt;
+        setFileStatus('',false);
+      }else if(/\.pdf$/i.test(name)){
+        var ptxt=await extractPdfText(f);
+        if(!ptxt)throw new Error('No selectable text found in '+item.name+' (it may be a scanned image). Please paste the text or upload an image.');
+        item.extractedText=ptxt;
+        setFileStatus('',false);
+      }else if(item.img||item.voice){
+        if(f.size<=4*1024*1024){
+          item.mimeType=f.type||(item.voice?'audio/webm':'image/png');
+          item.data=await readAsBase64(f);
+        }
+        setFileStatus('',false);
+      }else{
+        throw new Error('Unsupported file type ('+item.name+'). Please attach a .docx, .pdf, .txt, or image file.');
       }
-    }catch(e){}
+    }catch(err){
+      var idx=pend.indexOf(item);
+      if(idx>-1){
+        if(item.url)URL.revokeObjectURL(item.url);
+        pend.splice(idx,1);
+        drawPend();
+      }
+      setFileStatus((err&&err.message)||'Could not read '+item.name+'.',true);
+    }finally{
+      item.parsing=false;
+      syncSend();
+    }
   }
   $('attBtn').onclick=function(){$('file').click()};
   $('file').onchange=function(){var fs=[].slice.call(this.files);this.value='';
