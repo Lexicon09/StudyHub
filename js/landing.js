@@ -57,51 +57,71 @@
   function pagesHtml(lvl,book){
     return '<div class="page"><small>'+lvl+'</small><h3>'+book[0]+'</h3><p>'+book[1]+'</p></div><div class="page"><ul><li>Past questions</li><li>Lecture notes and handouts</li><li>Timed CBT practice</li></ul><a class="btn btn-orange" href="pages/login.html">Get this course</a></div>';
   }
+  function easeOutQuint(t){return 1-Math.pow(1-t,5)}
   function draw(i){
     var books=L[i].slice(1).map(function(s){return s.split(':')});
     pin.innerHTML='<div class="case">'+books.map(function(b,n){return '<button class="bk" style="--c:'+C[n]+';--h:'+H[n]+'px;--w:'+W[n]+'px" aria-label="'+b[0]+', '+b[1]+'"><b>'+b[0]+'</b><span>'+b[1]+'</span></button>'}).join('')+'</div><div class="open" aria-live="polite"></div>';
-    var btns=pin.querySelectorAll('.bk'),open=pin.querySelector('.open'),curIdx=-1,turnTimer=null;
+    var btns=pin.querySelectorAll('.bk'),open=pin.querySelector('.open'),curIdx=-1,turnRaf=0;
+    function clearCurl(){
+      if(turnRaf){cancelAnimationFrame(turnRaf);turnRaf=0}
+      var oldLayer=open.querySelector('.curl-layer');
+      if(oldLayer)oldLayer.remove();
+    }
     function pick(n){
       if(n===curIdx)return;
       var prevIdx=curIdx;
       curIdx=n;
       btns.forEach(function(x,k){x.setAttribute('aria-pressed',k===n)});
       var oldPages=open.querySelectorAll(':scope > .page');
-      var canFlip=!reduced&&prevIdx>-1&&oldPages.length===2&&window.innerWidth>480;
-      if(turnTimer){clearTimeout(turnTimer);turnTimer=null}
-      var oldLeaf=open.querySelector('.turn-leaf');if(oldLeaf)oldLeaf.remove();
-      if(canFlip){
-        var prevLeftHtml=oldPages[0].outerHTML;
-        var prevRightHtml=oldPages[1].innerHTML;
+      var canCurl=!reduced&&prevIdx>-1&&oldPages.length===2&&window.innerWidth>480;
+      clearCurl();
+      if(!canCurl){
         open.innerHTML=pagesHtml(L[i][0],books[n]);
-        var newPages=open.querySelectorAll(':scope > .page');
-        var newLeftHtml=newPages[0].innerHTML;
-        /* Keep previous left page visible underneath until turning leaf lands */
-        var holdLeft=document.createElement('div');
-        holdLeft.className='page page-hold';
-        holdLeft.innerHTML=oldPages[0].innerHTML;
-        holdLeft.setAttribute('aria-hidden','true');
-        var leaf=document.createElement('div');
-        leaf.className='turn-leaf';
-        leaf.setAttribute('aria-hidden','true');
-        leaf.innerHTML='<div class="page turn-front">'+prevRightHtml+'</div><div class="page turn-back">'+newLeftHtml+'</div>';
-        open.appendChild(holdLeft);
-        open.appendChild(leaf);
-        void leaf.offsetWidth;
-        leaf.classList.add('is-turning');
-        turnTimer=setTimeout(function(){
-          leaf.remove();
-          holdLeft.remove();
-          turnTimer=null;
-        },600);
-      }else{
-        open.innerHTML=pagesHtml(L[i][0],books[n]);
-        if(!reduced){
-          open.classList.remove('flip');
-          void open.offsetWidth;
-          open.classList.add('flip');
+        return;
+      }
+      var prevLeftHtml=oldPages[0].innerHTML;
+      var prevRightHtml=oldPages[1].innerHTML;
+      open.innerHTML=pagesHtml(L[i][0],books[n]);
+      var layer=document.createElement('div');
+      layer.className='curl-layer';
+      layer.setAttribute('aria-hidden','true');
+      layer.innerHTML='<div class="page curl-hold-left">'+prevLeftHtml+'</div><div class="curl-shadow"></div><div class="page curl-old-right">'+prevRightHtml+'</div><div class="curl-crest"></div>';
+      open.appendChild(layer);
+      var holdL=layer.querySelector('.curl-hold-left'),
+          oldR=layer.querySelector('.curl-old-right'),
+          shad=layer.querySelector('.curl-shadow'),
+          crest=layer.querySelector('.curl-crest');
+      var start=null,dur=700;
+      function frame(ts){
+        if(start===null)start=ts;
+        var raw=Math.min(1,(ts-start)/dur);
+        var p=easeOutQuint(raw);
+        var arch=Math.sin(p*Math.PI);
+        /* Sweep right-to-left: x goes from 100% (right edge) to 0% (spine) */
+        var x=(1-p)*100;
+        var xTop=Math.max(0,x-arch*9);
+        var xBot=Math.min(100,x+arch*5);
+        oldR.style.clipPath='polygon(0 0, '+xTop+'% 0, '+xBot+'% 100%, 0 100%)';
+        oldR.style.transform='perspective(1200px) rotateY('+(-arch*10)+'deg)';
+        /* Curl crest & specular highlight sweeping from right edge (100%) across spine (50% of book) */
+        var crestW=arch*18;
+        var crestLeft=50+(x/2)-crestW*0.45;
+        crest.style.left=crestLeft+'%';
+        crest.style.width=crestW+'%';
+        crest.style.opacity=p<0.03||p>0.97?0:1;
+        crest.style.transform='skewY('+(-arch*3.5)+'deg) rotateY('+(-arch*18)+'deg)';
+        /* Cast shadow on newly revealed right page */
+        shad.style.opacity=(arch*0.55).toFixed(3);
+        shad.style.transform='translateX('+(x-100)+'%)';
+        /* Smoothly reveal new left page as curl reaches spine */
+        holdL.style.opacity=p<0.55?1:Math.max(0,1-(p-0.55)/0.38);
+        if(raw<1){
+          turnRaf=requestAnimationFrame(frame);
+        }else{
+          clearCurl();
         }
       }
+      turnRaf=requestAnimationFrame(frame);
     }
     btns.forEach(function(x,n){x.addEventListener('click',function(){pick(n)})});
     pick(0);
