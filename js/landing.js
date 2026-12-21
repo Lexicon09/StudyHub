@@ -44,7 +44,7 @@
 /* ---- Level tabs: the bookshelf ---- */
 (function(){
   var L=[
-   ["100 level","MTH 101:Elementary Mathematics","PHY 102:General Physics","CHM 101:General Chemistry","GST 101:Use of English","BIO 101:General Biology"],
+   ["100 level","MTH 101:Elementary Mathematics","PHY 102:General Physics","CHM 101:General Chemistry","GNS 101:Use of English","BIO 101:General Biology"],
    ["200 level","MTH 201:Mathematical Methods","PHY 203:Waves and Optics","EEE 201:Circuit Theory","CSC 201:Programming","MEE 203:Engineering Drawing"],
    ["300 level","MEE 301:Thermodynamics","EEE 311:Electronics","CSC 305:Data Structures","CVE 303:Structures","MTH 301:Numerical Analysis"],
    ["400 level","SIWES:Industrial Training","MEE 401:Machine Design","EEE 405:Control Systems","CSC 403:Software Engineering","CVE 401:Soil Mechanics"],
@@ -52,13 +52,59 @@
   ];
   var C=["#8E2F1C","#1F3F7A","#1F5445","#C4581D","#3B2A4F"],H=[262,288,246,274,256],W=[62,74,56,68,60];
   var tabs=document.querySelectorAll('#tabs .tab'),pin=document.getElementById('panelIn');
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!tabs.length||!pin)return;
+  function pagesHtml(lvl,book){
+    return '<div class="page"><small>'+lvl+'</small><h3>'+book[0]+'</h3><p>'+book[1]+'</p></div><div class="page"><ul><li>Past questions</li><li>Lecture notes and handouts</li><li>Timed CBT practice</li></ul><a class="btn btn-orange" href="pages/login.html">Get this course</a></div>';
+  }
   function draw(i){
     var books=L[i].slice(1).map(function(s){return s.split(':')});
     pin.innerHTML='<div class="case">'+books.map(function(b,n){return '<button class="bk" style="--c:'+C[n]+';--h:'+H[n]+'px;--w:'+W[n]+'px" aria-label="'+b[0]+', '+b[1]+'"><b>'+b[0]+'</b><span>'+b[1]+'</span></button>'}).join('')+'</div><div class="open" aria-live="polite"></div>';
-    var btns=pin.querySelectorAll('.bk'),open=pin.querySelector('.open');
+    var btns=pin.querySelectorAll('.bk'),open=pin.querySelector('.open'),curIdx=-1,turnTimer=null;
     function pick(n){
-      btns.forEach(function(x,k){x.setAttribute('aria-pressed',k===n)});open.innerHTML='<div class="page"><small>'+L[i][0]+'</small><h3>'+books[n][0]+'</h3><p>'+books[n][1]+'</p></div><div class="page"><ul><li>Past questions</li><li>Lecture notes and handouts</li><li>Timed CBT practice</li></ul><a class="btn btn-orange" href="pages/login.html">Get this course</a></div>';open.classList.remove('flip');void open.offsetWidth;open.classList.add('flip');}btns.forEach(function(x,n){x.addEventListener('click',function(){pick(n)})});pick(0);
+      if(n===curIdx)return;
+      var prevIdx=curIdx;
+      curIdx=n;
+      btns.forEach(function(x,k){x.setAttribute('aria-pressed',k===n)});
+      var oldPages=open.querySelectorAll(':scope > .page');
+      var canFlip=!reduced&&prevIdx>-1&&oldPages.length===2&&window.innerWidth>480;
+      if(turnTimer){clearTimeout(turnTimer);turnTimer=null}
+      var oldLeaf=open.querySelector('.turn-leaf');if(oldLeaf)oldLeaf.remove();
+      if(canFlip){
+        var prevLeftHtml=oldPages[0].outerHTML;
+        var prevRightHtml=oldPages[1].innerHTML;
+        open.innerHTML=pagesHtml(L[i][0],books[n]);
+        var newPages=open.querySelectorAll(':scope > .page');
+        var newLeftHtml=newPages[0].innerHTML;
+        /* Keep previous left page visible underneath until turning leaf lands */
+        var holdLeft=document.createElement('div');
+        holdLeft.className='page page-hold';
+        holdLeft.innerHTML=oldPages[0].innerHTML;
+        holdLeft.setAttribute('aria-hidden','true');
+        var leaf=document.createElement('div');
+        leaf.className='turn-leaf';
+        leaf.setAttribute('aria-hidden','true');
+        leaf.innerHTML='<div class="page turn-front">'+prevRightHtml+'</div><div class="page turn-back">'+newLeftHtml+'</div>';
+        open.appendChild(holdLeft);
+        open.appendChild(leaf);
+        void leaf.offsetWidth;
+        leaf.classList.add('is-turning');
+        turnTimer=setTimeout(function(){
+          leaf.remove();
+          holdLeft.remove();
+          turnTimer=null;
+        },600);
+      }else{
+        open.innerHTML=pagesHtml(L[i][0],books[n]);
+        if(!reduced){
+          open.classList.remove('flip');
+          void open.offsetWidth;
+          open.classList.add('flip');
+        }
+      }
+    }
+    btns.forEach(function(x,n){x.addEventListener('click',function(){pick(n)})});
+    pick(0);
   }
   tabs.forEach(function(b){b.addEventListener('click',function(){
     tabs.forEach(function(x){x.setAttribute('aria-selected','false')});b.setAttribute('aria-selected','true');draw(+b.dataset.i);
