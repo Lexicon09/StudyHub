@@ -72,13 +72,14 @@
       .then(function(r){if(r.error)throw r.error;if(!quiet)say('Saved')})
       .catch(function(){say('Could not save to your account. Check your internet.')});
   }
+  function fmtExam(iso){var p=String(iso||'').slice(0,10).split('-');return p.length===3?p[1]+'/'+p[2]+'/'+p[0]:iso}
   function useDate(date){
     if(date)put('exam-end',date);else try{localStorage.removeItem('exam-end')}catch(e){}
     var d=date||'2027-02-22';
     window.EXAM_END=d+'T09:00:00+01:00';
-    if(dateBox)dateBox.value=d;
+    if(dateBox){if(dateBox.tagName==='INPUT')dateBox.value=d;else{var v=dateBox.querySelector('.s-ro-val');if(v)v.textContent=fmtExam(d)}}
   }
-  if(dateBox)dateBox.addEventListener('change',function(){if(this.disabled||this.readOnly||!this.value)return;dateTouched=true;saveDate(this.value)});
+  if(dateBox&&dateBox.tagName==='INPUT')dateBox.addEventListener('change',function(){if(this.disabled||this.readOnly||!this.value)return;dateTouched=true;saveDate(this.value)});
   /* theme: saved on the account too */
   var themeTouched=false;
   function localTheme(){try{return localStorage.getItem('theme')}catch(e){return null}}
