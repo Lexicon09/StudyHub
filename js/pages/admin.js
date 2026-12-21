@@ -45,9 +45,9 @@
   }
 
   var ICONS={
-    trash:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
-    dl:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
-    edit:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+    trash:'<span class="material-symbols-rounded ic" aria-hidden="true">delete</span>',
+    dl:'<span class="material-symbols-rounded ic" aria-hidden="true">download</span>',
+    edit:'<span class="material-symbols-rounded ic" aria-hidden="true">edit</span>'
   };
 
   var state={
@@ -117,8 +117,8 @@
   }
 
   /* ---- Full-width Custom Modal Dropdowns ---- */
-  var DD_CH='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  var DD_OK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var DD_CH='<span class="material-symbols-rounded ic" aria-hidden="true">keyboard_arrow_down</span>';
+  var DD_OK='<span class="material-symbols-rounded ic" aria-hidden="true">check</span>';
   var openAdmDd=null;
   function closeAdmDropdown(restoreFocus){
     if(!openAdmDd)return;

@@ -17,11 +17,11 @@
   function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
   function lw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  var IC={ok:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',dn:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
-    play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',
-    clock:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    list:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
-    lvl:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'};
+  var IC={ok:'<span class="material-symbols-rounded ic" aria-hidden="true">check</span>',dn:'<span class="material-symbols-rounded ic" aria-hidden="true">keyboard_arrow_down</span>',
+    play:'<span class="material-symbols-rounded ic" aria-hidden="true">smart_display</span>',
+    clock:'<span class="material-symbols-rounded ic" aria-hidden="true">schedule</span>',
+    list:'<span class="material-symbols-rounded ic" aria-hidden="true">format_list_bulleted</span>',
+    lvl:'<span class="material-symbols-rounded ic" aria-hidden="true">bar_chart</span>'};
   var code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/\s+/g,' ').trim(),pre=code.slice(0,3);
   var data=null,valid=false;
   var enrolled=[],done={};
@@ -144,7 +144,7 @@
     renderPlayer(s,vids,0);
     $('pN').innerHTML=s.notes.map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
     $('pK').innerHTML='<ul class="kt">'+s.key.map(function(k){return '<li>'+IC.ok+'<span>'+esc(k)+'</span></li>'}).join('')+'</ul>';
-    $('lPrev').disabled=i===0;var last=i===lessons.length-1;$('lNext').innerHTML=last?'<span>Finish course</span>'+IC.ok:'<span>Next lesson</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+    $('lPrev').disabled=i===0;var last=i===lessons.length-1;$('lNext').innerHTML=last?'<span>Finish course</span>'+IC.ok:'<span>Next lesson</span><span class="material-symbols-rounded ic" aria-hidden="true">chevron_right</span>';
     paintDone();outline()}
   function paintDone(){var d=!!done[cur.s.id],b=$('lDone');b.setAttribute('aria-pressed',d);b.lastChild.textContent=d?'Completed':'Mark as complete';
     var p=pct();$('lBar').style.width=p+'%';$('lPct').textContent=p+'%'}

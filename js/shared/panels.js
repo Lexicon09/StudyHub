@@ -26,11 +26,11 @@
   gear.onclick=function(e){e.stopPropagation();loadS();show($('dSet'),gear)};
   /* notifications */
   var ICON={
-    exam:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>',
-    forum:'<path d="M4 5h16v11H9l-5 4z"/>',
-    daily:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-    lib:'<path d="M4 5h4v15H4zM10 5h4v15h-4zM16.5 6l3.5-1 3 14-3.5 1z"/>',
-    tip:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/>'};
+    exam:'schedule',
+    forum:'chat_bubble',
+    daily:'bolt',
+    lib:'library_books',
+    tip:'lightbulb'};
   function examDate(){return get('exam-end',DEFAULT_EXAM)}
   function daysLeft(){var d=new Date(examDate()+(examDate().length<=10?'T09:00:00':''));return Math.max(0,Math.ceil((d-new Date())/864e5))}
   function seed(){
@@ -50,11 +50,11 @@
   function renderN(){
     var l=$('nList');l.textContent='';var list=notifs.filter(allowed);
     $('nRead').style.display=list.length?'':'none';
-    if(!list.length){l.innerHTML='<div class="empty"><span class="tile">'+'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg>'+'</span><h3>You are all caught up</h3><p>New notifications will show up here.</p></div>';return}
+    if(!list.length){l.innerHTML='<div class="empty"><span class="tile"><span class="material-symbols-rounded ic" aria-hidden="true">notifications</span></span><h3>You are all caught up</h3><p>New notifications will show up here.</p></div>';return}
     list.forEach(function(n){
       var b=document.createElement('button');b.type='button';b.className='nt'+(n.read?'':' unread');
       var x=n.x==='__EXAM__'?(daysLeft()+' days to go until exams start. Make a revision plan with StudyBuddy.'):n.x;
-      b.innerHTML='<span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n.k]+'</svg></span><span><b></b><span></span><small></small></span>';
+      b.innerHTML='<span class="ti"><span class="material-symbols-rounded ic" aria-hidden="true">'+(ICON[n.k]||'notifications')+'</span></span><span><b></b><span></span><small></small></span>';
       var p=b.querySelectorAll('b,span span,small');p[0].textContent=n.t;p[1].textContent=x;p[2].textContent=n.a;
       b.onclick=function(){n.read=true;saveN();badge();renderN()};
       l.append(b);
@@ -75,7 +75,7 @@
   $('sName').oninput=function(){put('name',this.value.trim());applyName()};
   $('sName').onchange=function(){if(!this.value.trim()){try{localStorage.removeItem('name')}catch(e){}applyName()}};
   $('sLevel').onchange=function(){put('level',this.value)};
-  $('sExam').onchange=function(){if(!this.value)return;put('exam-end',this.value);window.EXAM_END=this.value+'T09:00:00+01:00';renderN()};
+  $('sExam').onchange=function(){if(this.disabled||this.readOnly||!this.value)return;put('exam-end',this.value);window.EXAM_END=this.value+'T09:00:00+01:00';renderN()};
   [].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.onclick=function(){setTheme(b.dataset.th)}});
   [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.onchange=function(){put('nt-'+c.dataset.n,c.checked?'1':'0');badge()}});
   $('sReset').onclick=function(){

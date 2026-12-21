@@ -2,7 +2,7 @@
 (function(){
   /* placeholder flag for the #status select; pages can override it with <script data-status-ph=""> */
   var PH=(function(c){var v=c&&c.getAttribute('data-status-ph');return v===null||v===undefined?'1':v})(document.currentScript);
-  var CH='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',OK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var CH='<span class="material-symbols-rounded ic" aria-hidden="true">keyboard_arrow_down</span>',OK='<span class="material-symbols-rounded ic" aria-hidden="true">check</span>';
   var list=null,cur=null;
   function close(f){if(!list)return;list.remove();list=null;if(cur){cur.t.setAttribute('aria-expanded','false');if(f)cur.t.focus()}cur=null}
   function open(d){close();cur=d;var s=d.s,t=d.t,l=document.createElement('div');l.className='dd-l';l.setAttribute('role','listbox');l.id='ddl';

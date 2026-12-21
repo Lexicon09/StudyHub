@@ -12,13 +12,11 @@
   set(root.classList.contains('collapsed'));
 
   /* Keep theme icon synced: sun in dark mode (switch to light), moon in light mode (switch to dark) */
-  var SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
-  var MOON='<path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/>';
   var th=document.getElementById('theme');
   function syncThemeIcon(){
     if(!th)return;
-    var ic=th.querySelector('svg');
-    if(ic)ic.innerHTML=root.dataset.theme==='dark'?SUN:MOON;
+    var ic=th.querySelector('.ic');
+    if(ic)ic.textContent=root.dataset.theme==='dark'?'light_mode':'dark_mode';
   }
   syncThemeIcon();
   if(window.MutationObserver){
@@ -51,7 +49,7 @@
         if(nav.querySelector('a[href="admin.html"]'))return;
         var p=document.createElement('p');p.textContent='Management';
         var a=document.createElement('a');a.href='admin.html';
-        a.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>Admin';
+        a.innerHTML='<span class="material-symbols-rounded ic" aria-hidden="true">verified_user</span>Admin';
         if(root.classList.contains('collapsed'))a.title='Admin';
         nav.append(p,a);
       });

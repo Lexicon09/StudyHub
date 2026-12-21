@@ -14,9 +14,9 @@
 
   var C=[],COLORS={},FALLBACK_COLOR='#FF5B1F';
   var ICO={
-    book:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zm0 0v14"/></svg>',
-    search:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
-    dots:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>'
+    book:'<span class="material-symbols-rounded ic" aria-hidden="true">menu_book</span>',
+    search:'<span class="material-symbols-rounded ic" aria-hidden="true">search</span>',
+    dots:'<span class="material-symbols-rounded ic" aria-hidden="true">more_horiz</span>'
   };
   var LESSONS={},HAS_VIDEO={};
   var enrolled=[],cp={},view='all',page=1,PER=8;
@@ -120,9 +120,9 @@
       return '<article class="panel ccard">'+coverHtml(c.code,col)+'<div class="well info"><h3>'+esc(c.code)+'</h3><p class="ctitle">'+esc(title)+'</p><small class="cmeta">'+esc(meta)+'</small>'+progressHtml+actionsHtml+'</div></article>';
     }).join('')+'</div>'
     :'<div class="nothing empty"><span class="tile">'+(view==='mine'&&!enrolled.length?ICO.book:ICO.search)+'</span>'+
-      (view==='mine'&&!enrolled.length?'<h3>No courses yet</h3><p>Browse the course catalogue to get started.</p><button type="button" class="btn" id="browse"><span>Browse courses</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>':'<h3>No matching courses</h3><p>Try another search or filter.</p>')+'</div>';
+      (view==='mine'&&!enrolled.length?'<h3>No courses yet</h3><p>Browse the course catalogue to get started.</p><button type="button" class="btn" id="browse"><span>Browse courses</span><span class="material-symbols-rounded ic" aria-hidden="true">chevron_right</span></button>':'<h3>No matching courses</h3><p>Try another search or filter.</p>')+'</div>';
     var nums='';for(var i=1;i<=pages;i++)nums+='<button type="button" data-p="'+i+'"'+(i===page?' aria-current="page"':'')+'>'+i+'</button>';
-    $('pager').innerHTML=pages>1?'<span>Showing '+(from+1)+' to '+(from+shown.length)+' of '+items.length+' results</span><div><button type="button" data-p="'+(page-1)+'"'+(page===1?' disabled':'')+' style="display:inline-flex;align-items:center;gap:4px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Prev</span></button>'+nums+'<button type="button" data-p="'+(page+1)+'"'+(page===pages?' disabled':'')+' style="display:inline-flex;align-items:center;gap:4px"><span>Next</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>':'';
+    $('pager').innerHTML=pages>1?'<span>Showing '+(from+1)+' to '+(from+shown.length)+' of '+items.length+' results</span><div><button type="button" data-p="'+(page-1)+'"'+(page===1?' disabled':'')+' style="display:inline-flex;align-items:center;gap:4px"><span class="material-symbols-rounded ic" aria-hidden="true">chevron_left</span><span>Prev</span></button>'+nums+'<button type="button" data-p="'+(page+1)+'"'+(page===pages?' disabled':'')+' style="display:inline-flex;align-items:center;gap:4px"><span>Next</span><span class="material-symbols-rounded ic" aria-hidden="true">chevron_right</span></button></div>':'';
   }
   function press(box,v){[].forEach.call(box.children,function(b){b.setAttribute('aria-pressed',b.dataset.v===v)})}
   function show(v){view=v;page=1;press($('tabs'),v);draw()}

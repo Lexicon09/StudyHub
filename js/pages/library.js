@@ -14,7 +14,7 @@
 
   var PAGE_SIZE=12;
   var rows=[],page=0,total=0,tab='',reqId=0,searchTimer=null,readyOk=false;
-  var DL='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+  var DL='<span class="material-symbols-rounded ic" aria-hidden="true">download</span>';
 
   function esc(s){
     return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -48,7 +48,7 @@
   function drawList(){
     $('list').setAttribute('aria-busy','false');
     if(!rows.length){
-      $('list').innerHTML='<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><h3>No matching resources</h3><p>Try another search, course, tab or level.</p></div>';
+      $('list').innerHTML='<div class="empty"><span class="tile"><span class="material-symbols-rounded ic" aria-hidden="true">search</span></span><h3>No matching resources</h3><p>Try another search, course, tab or level.</p></div>';
       $('pager').hidden=true;
       return;
     }
@@ -193,7 +193,7 @@
 
     function markDone(){
       b.classList.add('done');
-      b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      b.innerHTML='<span class="material-symbols-rounded ic" aria-hidden="true">check</span>';
       setTimeout(function(){b.classList.remove('done');b.innerHTML=DL},1800);
     }
 

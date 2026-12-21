@@ -23,7 +23,7 @@
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
   function pick(id,on){['vSetup','vExam','vResult'].forEach(function(v){$(v).hidden=v!==id});window.scrollTo(0,0)}
   var enrolled=ls('enrolled',[]),run=null,tick=null,L='ABCDEFGH',said={};
-  var FLAG='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
+  var FLAG='<span class="material-symbols-rounded ic" aria-hidden="true">flag</span>';
   function say(t){var e=$('qLive');e.textContent='';setTimeout(function(){e.textContent=t},30)}
 
   /* setup: built once your account data has loaded */
@@ -40,7 +40,7 @@
     if(window.ddBuild)s.dispatchEvent(new Event('change'));else s.dispatchEvent(new Event('change'));
     $('qNote').textContent='Questions are picked at random from the course question bank.'}
   function hist(){var h=SH.data.results,b=$('qHist');
-    if(!h.length){b.innerHTML='<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg></span><h3>No tests taken yet</h3><p>Your scores will show up here after your first test.</p></div>';return}
+    if(!h.length){b.innerHTML='<div class="empty"><span class="tile"><span class="material-symbols-rounded ic" aria-hidden="true">fact_check</span></span><h3>No tests taken yet</h3><p>Your scores will show up here after your first test.</p></div>';return}
     b.innerHTML=h.slice(0,6).map(function(x,i){var cls=x.pct>=60?'good':x.pct<40?'low':'';
       return '<div class="qh '+cls+'"><span class="sc">'+x.pct+'%</span><div><b>'+esc(x.code)+' · '+esc(NAMES[x.code.slice(0,3)])+'</b><small>'+x.score+' of '+x.total+' correct · '+mmss(x.secs)+' · '+esc(x.date)+'</small></div><button type="button" data-re="'+esc(x.code)+'" data-n="'+x.total+'">Retake</button></div>'}).join('')}
   $('qHist').onclick=function(e){var b=e.target.closest('[data-re]');if(!b)return;$('qc').value=b.dataset.re;fillN();$('qn').value=b.dataset.n;begin()};
@@ -71,9 +71,9 @@
     $('eCard').innerHTML='<div class="qz-qh"><b>Question '+(run.idx+1)+'</b><button type="button" class="qz-flag" id="eFlag" aria-pressed="'+!!run.flag[run.idx]+'">'+FLAG+'<span>'+(run.flag[run.idx]?'Flagged':'Flag for review')+'</span></button></div>'
      +'<p class="qz-q" id="eQ">'+esc(Q.q)+'</p><div class="qz-opts" role="radiogroup" aria-labelledby="eQ">'
      +q.ord.map(function(oi,k){return '<button type="button" class="qz-opt" role="radio" aria-checked="'+(a===oi)+'" data-o="'+oi+'"><span class="k">'+L[k]+'</span><span>'+esc(Q.o[oi])+'</span></button>'}).join('')
-     +'</div><div class="qz-foot"><button type="button" class="qz-btn" id="ePrev"'+(run.idx?'':' disabled')+'><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Previous</span></button><span class="sp"></span>'
+     +'</div><div class="qz-foot"><button type="button" class="qz-btn" id="ePrev"'+(run.idx?'':' disabled')+'><span class="material-symbols-rounded ic" aria-hidden="true">chevron_left</span><span>Previous</span></button><span class="sp"></span>'
      +(a!==undefined?'<button type="button" class="qz-btn" id="eClear">Clear answer</button>':'')
-     +(last?'<button type="button" class="qz-btn pri" id="eFin">Finish</button>':'<button type="button" class="qz-btn pri" id="eNext"><span>Next</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>')+'</div>';
+     +(last?'<button type="button" class="qz-btn pri" id="eFin">Finish</button>':'<button type="button" class="qz-btn pri" id="eNext"><span>Next</span><span class="material-symbols-rounded ic" aria-hidden="true">chevron_right</span></button>')+'</div>';
     $('eGrid').innerHTML=run.qs.map(function(_,i){return '<button type="button" class="qn'+(i===run.idx?' cur':'')+(run.ans[i]!==undefined?' ans':'')+(run.flag[i]?' flg':'')+'" data-i="'+i+'" aria-label="Question '+(i+1)+(run.ans[i]!==undefined?', answered':', not answered')+(run.flag[i]?', flagged':'')+'"'+(i===run.idx?' aria-current="true"':'')+'>'+(i+1)+'</button>'}).join('');
     lw('cbt-run',run)}
   function go(i){if(i<0||i>=run.qs.length)return;run.idx=i;paint();var f=document.querySelector('.qz-opt[aria-checked=true]')||document.querySelector('.qz-opt');}
@@ -131,9 +131,9 @@
   function reviewList(r){var P=pool(r.code),h='';
     r.qs.forEach(function(q,i){var Q=P[q.i],a=r.ans[i],st=a===undefined?'sk':a===Q.a?'ok':'no';
       if(rv==='wrong'&&st!=='no')return;if(rv==='skip'&&st!=='sk')return;
-      h+='<div class="rv"><div class="rv-t"><b>'+(i+1)+'. '+esc(Q.q)+'</b><span class="rv-tag '+st+'" style="display:inline-flex;align-items:center;gap:4px">'+(st==='ok'?'<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Correct</span>':st==='no'?'<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Wrong</span>':'Skipped')+'</span></div><div class="rv-a">'
+      h+='<div class="rv"><div class="rv-t"><b>'+(i+1)+'. '+esc(Q.q)+'</b><span class="rv-tag '+st+'" style="display:inline-flex;align-items:center;gap:4px">'+(st==='ok'?'<span class="material-symbols-rounded ic" style="width:14px;height:14px;font-size:14px" aria-hidden="true">check</span><span>Correct</span>':st==='no'?'<span class="material-symbols-rounded ic" style="width:14px;height:14px;font-size:14px" aria-hidden="true">close</span><span>Wrong</span>':'Skipped')+'</span></div><div class="rv-a">'
         +'<span><em>Your answer</em>'+(a===undefined?'No answer':esc(Q.o[a]))+'</span>'+(st==='ok'?'':'<span><em>Correct answer</em><b>'+esc(Q.o[Q.a])+'</b></span>')+'</div><div class="rv-e">'+esc(Q.e)+'</div></div>'});
-    $('rvList').innerHTML=h||'<div class="empty"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><h3>Nothing to show here</h3><p>No questions match this filter.</p></div>'}
+    $('rvList').innerHTML=h||'<div class="empty"><span class="tile"><span class="material-symbols-rounded ic" aria-hidden="true">check</span></span><h3>Nothing to show here</h3><p>No questions match this filter.</p></div>'}
 
   /* resume a test that was running when the page closed */
   /* questions come from the quiz_questions table */

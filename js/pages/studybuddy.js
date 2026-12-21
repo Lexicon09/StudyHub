@@ -12,10 +12,10 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
   $('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};
   /* ---- StudyBuddy chat ---- */
-  var SUG=[['Explain a topic','Break down a hard idea step by step','Explain this topic to me in simple terms: ','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>'],
-    ['Quiz me','Practice questions on a course','Quiz me on a course I am studying.','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>'],
-    ['Plan my exams','Plan the days before your exams','Help me make a study plan for my exams.','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'],
-    ['Solve a past question','Work through it one step at a time','Show me how to solve this past question step by step: ','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1m3 0h1m3 0h0M8 16h1m3 0h1m3 0h0"/></svg>']];
+  var SUG=[['Explain a topic','Break down a hard idea step by step','Explain this topic to me in simple terms: ','<span class="material-symbols-rounded ic" aria-hidden="true">lightbulb</span>'],
+    ['Quiz me','Practice questions on a course','Quiz me on a course I am studying.','<span class="material-symbols-rounded ic" aria-hidden="true">check_circle</span>'],
+    ['Plan my exams','Plan the days before your exams','Help me make a study plan for my exams.','<span class="material-symbols-rounded ic" aria-hidden="true">calendar_today</span>'],
+    ['Solve a past question','Work through it one step at a time','Show me how to solve this past question step by step: ','<span class="material-symbols-rounded ic" aria-hidden="true">calculate</span>']];
   var BIG='<svg class="ic3d" viewBox="0 0 32 32" aria-hidden="true"><ellipse class="sb-shadow" cx="16" cy="29.2" rx="8" ry="1.6" fill="#000" opacity=".18"/><g class="sb-bob"><path d="M16 7V3.6" stroke="#B93A0A" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="3.2" r="2.2" fill="url(#sbBall)"/><circle cx="16" cy="17.5" r="11.5" fill="url(#sbBody)"/><rect x="7.2" y="12.2" width="17.6" height="10.6" rx="5.3" fill="#2A1209"/><g class="sb-eyes"><ellipse cx="12.4" cy="17" rx="2.1" ry="2.5" fill="#fff"/><ellipse cx="19.6" cy="17" rx="2.1" ry="2.5" fill="#fff"/><circle cx="12.9" cy="16.4" r=".9" fill="#2A1209"/><circle cx="20.1" cy="16.4" r=".9" fill="#2A1209"/></g><path d="M13.4 21c1.5 1.3 3.7 1.3 5.2 0" stroke="#FFB38A" stroke-width="1.3" stroke-linecap="round" fill="none"/><ellipse cx="10.6" cy="9.4" rx="4.2" ry="2.3" fill="#fff" opacity=".4" transform="rotate(-30 10.6 9.4)"/></g><path class="sb-spark" d="M27 6l.9 2.3 2.3.9-2.3.9L27 12.4l-.9-2.3-2.3-.9 2.3-.9z" fill="#FFD24A"/></svg>',chats=[],cur=null,busy=false;
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function uid(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
@@ -82,12 +82,12 @@
     sel.onchange=syncCourseUI;
     syncCourseUI();
   });
-  var COPY_IC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
-  var CHECK_IC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-  var EDIT_IC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>';
-  var PIN_IC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V16a1 1 0 001 1h12a1 1 0 001-1v-.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V7a1 1 0 011-1 2 2 0 000-4H8a2 2 0 000 4 1 1 0 011 1z"/></svg>';
-  var MORE_IC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>';
-  var TRASH_IC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>';
+  var COPY_IC='<span class="material-symbols-rounded ic" aria-hidden="true">content_copy</span>';
+  var CHECK_IC='<span class="material-symbols-rounded ic" aria-hidden="true">check</span>';
+  var EDIT_IC='<span class="material-symbols-rounded ic" aria-hidden="true">edit</span>';
+  var PIN_IC='<span class="material-symbols-rounded ic" aria-hidden="true">push_pin</span>';
+  var MORE_IC='<span class="material-symbols-rounded ic" aria-hidden="true">more_vert</span>';
+  var TRASH_IC='<span class="material-symbols-rounded ic" aria-hidden="true">delete</span>';
   function getPins(){try{return JSON.parse(localStorage.getItem('sb-pinned-chats')||'{}')||{}}catch(e){return{}}}
   function setPins(m){try{localStorage.setItem('sb-pinned-chats',JSON.stringify(m))}catch(e){}}
   function isPinned(id){return !!getPins()[id]}
@@ -138,7 +138,7 @@
   function syncSend(){$('send').disabled=busy||!!rec||(!$('t').value.trim()&&!pend.length)}
   function fmtT(sec){return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0')}
   function drawPend(){var b=$('pend');b.textContent='';b.hidden=!pend.length;
-    pend.forEach(function(a,i){var c=el('div','pc'),x=el('button');x.type='button';x.style.display='inline-flex';x.style.alignItems='center';x.style.justifyContent='center';x.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';x.setAttribute('aria-label','Remove '+a.name);
+    pend.forEach(function(a,i){var c=el('div','pc'),x=el('button');x.type='button';x.style.display='inline-flex';x.style.alignItems='center';x.style.justifyContent='center';x.innerHTML='<span class="material-symbols-rounded ic" aria-hidden="true">close</span>';x.setAttribute('aria-label','Remove '+a.name);
       if(a.voice){var au=el('audio');au.controls=true;au.src=a.url;c.append(au)}
       else{if(a.img){var im=el('img');im.src=a.url;im.alt='';c.append(im)}else c.append(el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()));c.append(el('span','n',a.name))}
       c.append(x);x.onclick=function(){if(a.url)URL.revokeObjectURL(a.url);pend.splice(i,1);drawPend()};b.append(c)});syncSend()}
@@ -307,7 +307,7 @@
   function list(){
     closeChatPop();
     var h=$('hist');h.textContent='';
-    if(!chats.length){h.append(html('div','empty','<span class="tile">'+'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>'+'</span><h3>No chats yet</h3><p>Your conversations will show up here.</p>'));return}
+    if(!chats.length){h.append(html('div','empty','<span class="tile">'+'<span class="material-symbols-rounded ic" aria-hidden="true">forum</span>'+'</span><h3>No chats yet</h3><p>Your conversations will show up here.</p>'));return}
     var ordered=chats.slice().sort(function(a,b){return(isPinned(b.id)?1:0)-(isPinned(a.id)?1:0)});
     ordered.forEach(function(c){
       var pinned=isPinned(c.id);

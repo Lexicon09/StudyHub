@@ -40,6 +40,7 @@ body{
 }
 a{color:inherit;text-decoration:none}
 img,svg{display:block;max-width:100%}
+.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20;line-height:1;vertical-align:middle;user-select:none}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
 
@@ -99,7 +100,7 @@ main,footer{position:relative;z-index:1}
 .nav-right{display:flex;align-items:center;gap:10px}
 .nav-right .link{font-size:14px;color:#3a362f;padding:0 8px}
 .burger{display:none;position:relative;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);place-items:center}
-.burger svg{position:absolute;transition:opacity .18s ease,transform .18s ease}
+.burger .material-symbols-rounded,.burger svg{position:absolute;transition:opacity .18s ease,transform .18s ease;font-size:18px}
 .burger .ic-close{opacity:0;transform:rotate(-45deg) scale(.85)}
 .burger[aria-expanded=true] .ic-open{opacity:0;transform:rotate(45deg) scale(.85)}
 .burger[aria-expanded=true] .ic-close{opacity:1;transform:rotate(0deg) scale(1)}
@@ -133,7 +134,7 @@ main,footer{position:relative;z-index:1}
 .stage .s-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--stage-line);font-size:12px}
 .stage .s-row:last-child{border-bottom:0}
 .stage .tick{width:18px;height:18px;border-radius:50%;background:var(--stage-soft);display:grid;place-items:center;flex:none}
-.stage .tick svg{width:11px;height:11px}
+.stage .tick .material-symbols-rounded,.stage .tick svg{width:11px;height:11px;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
 .stage .big{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1}
 .stage .big small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
 .stage .play{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center}
@@ -313,10 +314,10 @@ main,footer{position:relative;z-index:1}
 .cascade .select-mock{flex:1 1 120px;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;transition:background .3s,border-color .3s,color .3s}
 .cascade .select-mock:first-child{flex:1 1 100%}
 .cascade .select-mock span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cascade .select-mock svg{flex:none;opacity:.7;transition:transform .25s ease}
+.cascade .select-mock .material-symbols-rounded,.cascade .select-mock svg{flex:none;opacity:.7;transition:transform .25s ease;font-size:16px}
 .cascade .select-mock.is-disabled{background:#F3EDE3;color:#9A9084;border-color:#E6DFD3}
 .cascade .select-mock.is-active{border-color:var(--orange);color:var(--ink);background:var(--white)}
-.cascade .select-mock.is-active svg{transform:rotate(180deg);opacity:1}
+.cascade .select-mock.is-active .material-symbols-rounded,.cascade .select-mock.is-active svg{transform:rotate(180deg);opacity:1}
 .cascade .select-mock.is-filled{color:var(--ink);background:var(--white)}
 .row .mini-btn.is-disabled{opacity:.45}
 .row{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}

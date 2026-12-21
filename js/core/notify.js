@@ -4,7 +4,7 @@
       dot=document.getElementById('bdot'),all=document.getElementById('nRead');
   if(!list||!bell||!dot||!all||!window.db)return;
   var rows=[],state='loading',open=bell.onclick;
-  var ICON={forum:'<path d="M4 5h16v11H9l-5 4z"/>',lib:'<path d="M4 5h4v15H4zM10 5h4v15h-4zM16.5 6l3.5-1 3 14-3.5 1z"/>'};
+  var ICON={forum:'chat_bubble',lib:'library_books'};
   function on(k){try{return localStorage.getItem('nt-'+k)!=='0'}catch(e){return true}}
   function shown(){return rows.filter(function(n){return on(n.kind)})}
   function ago(iso){
@@ -28,7 +28,7 @@
     if(!items.length)return empty('You are all caught up','New notifications will show up here.');
     items.forEach(function(n){
       var b=document.createElement('button');b.type='button';b.className='nt'+(n.read?'':' unread');
-      b.innerHTML='<span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n.kind]+'</svg></span><span><b></b><span></span><small></small></span>';
+      b.innerHTML='<span class="ti"><span class="material-symbols-rounded ic" aria-hidden="true">'+(ICON[n.kind]||'notifications')+'</span></span><span><b></b><span></span><small></small></span>';
       var p=b.querySelectorAll('b,span span,small');p[0].textContent=n.title;p[1].textContent=n.body;p[2].textContent=ago(n.created_at);
       b.onclick=function(){mark([n]).then(function(){location.href=n.link})};
       list.append(b);
@@ -78,7 +78,7 @@
     window.EXAM_END=d+'T09:00:00+01:00';
     if(dateBox)dateBox.value=d;
   }
-  if(dateBox)dateBox.addEventListener('change',function(){if(!this.value)return;dateTouched=true;saveDate(this.value)});
+  if(dateBox)dateBox.addEventListener('change',function(){if(this.disabled||this.readOnly||!this.value)return;dateTouched=true;saveDate(this.value)});
   /* theme: saved on the account too */
   var themeTouched=false;
   function localTheme(){try{return localStorage.getItem('theme')}catch(e){return null}}
