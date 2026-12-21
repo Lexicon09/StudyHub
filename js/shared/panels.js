@@ -78,7 +78,7 @@
     if(b)b.textContent=n||'Guest';paintAv(i,av,n);paintAv($('sAvatarPreview'),av,n);
     var rm=$('sAvatarRemove');if(rm)rm.hidden=!av}
   applyName();
-  function setTheme(t){root.dataset.theme=t;put('theme',t);[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===t)})}
+  function setTheme(t){root.dataset.theme=t;root.classList.toggle('dark',t==='dark');root.style.colorScheme=t;put('theme',t);[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===t)})}
   function fmtExam(iso){var p=String(iso||'').slice(0,10).split('-');return p.length===3?p[1]+'/'+p[2]+'/'+p[0]:iso}
   function loadS(){
     $('sName').value=get('name','');$('sLevel').value=get('level','100 Level');

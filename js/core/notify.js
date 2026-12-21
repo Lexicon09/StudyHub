@@ -84,8 +84,11 @@
   var themeTouched=false;
   function localTheme(){try{return localStorage.getItem('theme')}catch(e){return null}}
   function useTheme(t){
-    var val=t==='dark'?'dark':'light';
+    var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var val=(t==='dark'||t==='light')?t:(d?'dark':'light');
     document.documentElement.dataset.theme=val;
+    document.documentElement.classList.toggle('dark',val==='dark');
+    document.documentElement.style.colorScheme=val;
     if(t)put('theme',val);else try{localStorage.removeItem('theme')}catch(e){}
     [].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===val)});
   }
