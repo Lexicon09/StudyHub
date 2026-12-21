@@ -16,18 +16,34 @@
   });
   function check(r){if(r.error)throw r.error;return r.data}
 
-  var data={enrolled:[],groups:[],progress:{},cp:{},cgpaRows:null,cgpa:null,goals:[],results:[],chats:[],catalog:[],names:{},colors:{},schools:{},closed:{},profile:{name:'',level:'100 Level'},loaded:false};
-  var USER_KEYS=['name','level','theme','exam-end','nt-owner','nt-exam','nt-forum','nt-daily','nt-lib','enrolled','progress','cp','cl','cgpa','cgpa-data','goals','cbt-history','cbt-last','cbt-run'];
+  var data={enrolled:[],groups:[],progress:{},cp:{},cgpaRows:null,cgpa:null,goals:[],results:[],chats:[],catalog:[],names:{},colors:{},schools:{},closed:{},profile:{name:'',level:'100 Level',avatarUrl:''},loaded:false};
+  var USER_KEYS=['name','level','avatar_url','theme','exam-end','nt-owner','nt-exam','nt-forum','nt-daily','nt-lib','enrolled','progress','cp','cl','cgpa','cgpa-data','goals','cbt-history','cbt-last','cbt-run'];
   function clearUserCache(){try{USER_KEYS.forEach(function(k){localStorage.removeItem(k)})}catch(x){}}
   function say(text){var t=document.getElementById('toast');if(!t)return;t.textContent=text;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on')},2600)}
-  function applyProfile(name,level){
+  function paintAvatar(el,url,name){
+    if(!el)return;
+    var letter=(name||'G').charAt(0).toUpperCase();
+    el.textContent='';
+    if(url){
+      var img=document.createElement('img');
+      img.src=url;img.alt=name||'Profile photo';
+      img.onerror=function(){this.remove();el.textContent=letter};
+      el.append(img);
+    }else el.textContent=letter;
+  }
+  function applyProfile(name,level,avatarUrl){
+    var av=avatarUrl===undefined?(function(){try{return localStorage.getItem('avatar_url')||''}catch(e){return ''}})():(avatarUrl||'');
     try{
       if(name)localStorage.setItem('name',name.slice(0,30));else localStorage.removeItem('name');
       localStorage.setItem('level',level||'100 Level');
+      if(av)localStorage.setItem('avatar_url',av);else localStorage.removeItem('avatar_url');
     }catch(x){}
+    data.profile.name=name||'';data.profile.level=level||'100 Level';data.profile.avatarUrl=av;
     var b=document.querySelector('.user summary b'),i=document.querySelector('.user summary i');
     if(b)b.textContent=name||'Guest';
-    if(i)i.textContent=(name||'G').charAt(0).toUpperCase();
+    paintAvatar(i,av,name);
+    paintAvatar(document.getElementById('sAvatarPreview'),av,name);
+    var rm=document.getElementById('sAvatarRemove');if(rm)rm.hidden=!av;
     var sn=document.getElementById('sName'),sl=document.getElementById('sLevel');
     if(sn&&document.activeElement!==sn)sn.value=name||'';
     if(sl&&document.activeElement!==sl)sl.value=level||'100 Level';
@@ -53,7 +69,7 @@
         db.from('quiz_results').select('course_code,score,total,secs,created_at').order('created_at',{ascending:false}).limit(20),
         db.from('studybuddy_chats').select('id,title,msgs,created_at').order('created_at',{ascending:false}).limit(30),
         db.from('courses').select('code,title,school,dept,level,topics,lessons,color,is_closed').order('code'),
-        db.from('profiles').select('full_name,level').eq('id',uid).maybeSingle()
+        db.from('profiles').select('*').eq('id',uid).maybeSingle()
       ]).then(function(res){
         data.enrolled=check(res[0]).map(function(x){return x.course_code});
         data.groups=check(res[1]).map(function(x){return x.course_code});
@@ -68,8 +84,12 @@
         data.catalog=check(res[7]);
         data.catalog.forEach(function(c){var p=c.code.slice(0,3);data.names[p]=c.dept||data.names[p]||p;data.colors[p]=c.color||data.colors[p]||'#FF5B1F';data.schools[p]=c.school||data.schools[p]||'General Studies';data.closed[c.code]=!!c.is_closed});
         var prof=check(res[8]);
-        data.profile={name:(prof&&prof.full_name)||'',level:(prof&&prof.level)||'100 Level'};
-        applyProfile(data.profile.name,data.profile.level);
+        var meta=(r.data.session.user&&r.data.session.user.user_metadata)||{};
+        var oauthAv=(meta.avatar_url||meta.picture||'');
+        var profAv=(prof&&prof.avatar_url)||'';
+        var resolvedAv=profAv?profAv:((prof&&prof.avatar_url==='')||meta.avatar_removed?'':oauthAv);
+        data.profile={name:(prof&&prof.full_name)||'',level:(prof&&prof.level)||'100 Level',avatarUrl:resolvedAv};
+        applyProfile(data.profile.name,data.profile.level,data.profile.avatarUrl);
         data.loaded=true;
         remember();
       });
@@ -153,6 +173,56 @@
       var copy=JSON.parse(JSON.stringify(done));
       return save(function(){return db.from('course_progress').upsert({course_code:c,done:copy,total:total},{onConflict:'user_id,course_code'})},
         function(){data.progress[c]=copy;data.cp[c]={done:Object.keys(copy).length,total:total}});
+    },
+    uploadAvatar:function(file){
+      if(!window.db)return Promise.reject(new Error('Offline'));
+      return db.auth.getSession().then(function(r){
+        var sess=r&&r.data&&r.data.session;
+        if(!sess)throw new Error('Please log in again.');
+        var uid=sess.user.id;
+        var ext=({ 'image/png':'png', 'image/jpeg':'jpg', 'image/webp':'webp' }[file.type])||'png';
+        var path=uid+'/avatar-'+Date.now()+'.'+ext;
+        return db.storage.from('avatars').list(uid).then(function(lr){
+          if(lr&&lr.data&&lr.data.length){
+            return db.storage.from('avatars').remove(lr.data.map(function(f){return uid+'/'+f.name}));
+          }
+        },function(){}).then(function(){
+          return db.storage.from('avatars').upload(path,file,{contentType:file.type,upsert:true});
+        }).then(function(up){
+          if(up.error)throw up.error;
+          var pub=db.storage.from('avatars').getPublicUrl(path);
+          var url=pub&&pub.data&&pub.data.publicUrl;
+          if(!url)throw new Error('Could not get public avatar URL.');
+          return Promise.all([
+            db.from('profiles').update({avatar_url:url}).eq('id',uid),
+            db.auth.updateUser({data:{avatar_url:url,avatar_removed:false}})
+          ]).then(function(res){
+            if(res[1]&&res[1].error)throw res[1].error;
+            applyProfile(data.profile.name,data.profile.level,url);
+            return url;
+          });
+        });
+      });
+    },
+    removeAvatar:function(){
+      if(!window.db)return Promise.reject(new Error('Offline'));
+      return db.auth.getSession().then(function(r){
+        var sess=r&&r.data&&r.data.session;
+        if(!sess)throw new Error('Please log in again.');
+        var uid=sess.user.id;
+        return db.storage.from('avatars').list(uid).then(function(lr){
+          if(lr&&lr.data&&lr.data.length){
+            return db.storage.from('avatars').remove(lr.data.map(function(f){return uid+'/'+f.name}));
+          }
+        },function(){}).then(function(){
+          return Promise.all([
+            db.from('profiles').update({avatar_url:''}).eq('id',uid),
+            db.auth.updateUser({data:{avatar_url:null,avatar_removed:true}})
+          ]);
+        }).then(function(){
+          applyProfile(data.profile.name,data.profile.level,'');
+        });
+      });
     }
   };
 

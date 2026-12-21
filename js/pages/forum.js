@@ -294,6 +294,20 @@
     }
   }
   var FIELDS='id,course_code,user_id,sender_name,body,files,mentions,reply_to,created_at,message_hides(message_id),message_stars(message_id)';
+  var avUrls={};
+  function fetchAvatars(list){
+    if(!window.db||!list||!list.length)return;
+    var missing=[];
+    list.forEach(function(m){if(m.user_id&&avUrls[m.user_id]===undefined&&missing.indexOf(m.user_id)<0)missing.push(m.user_id)});
+    if(!missing.length)return;
+    missing.forEach(function(id){avUrls[id]=''});
+    db.from('profiles').select('id,avatar_url').in('id',missing).then(function(r){
+      if(r.error||!r.data)return;
+      var changed=false;
+      r.data.forEach(function(p){if(p.avatar_url){avUrls[p.id]=p.avatar_url;changed=true}});
+      if(changed)paint();
+    },function(){});
+  }
   function load(c){
     if(!isMember(c))return;
     db.from('messages').select(FIELDS).eq('course_code',c).order('id',{ascending:false}).limit(100).then(function(r){
@@ -303,6 +317,7 @@
         /* keep only live arrivals that are newer than this answer */
         rows[c]=(rows[c]||[]).filter(function(x){return x.id>newest&&!gone[x.id]});
         merge(c,r.data.filter(visible));
+        fetchAvatars(rows[c]);
         if(c===cur)markRead(c);
       }
       if(c===cur)paint();
@@ -427,6 +442,12 @@
       else{
         var row=el('div','msg-row'+(cont?' cont':'')),av=el('span','av',initials(x.sender_name));
         av.style.background=avColor(x.user_id,x.sender_name);
+        var avUrl=avUrls[x.user_id]||(x.user_id===me&&window.SH&&SH.data&&SH.data.profile?SH.data.profile.avatarUrl:'');
+        if(avUrl){
+          var im=document.createElement('img');im.src=avUrl;im.alt=x.sender_name||'';
+          im.onerror=function(){this.remove();av.textContent=initials(x.sender_name)};
+          av.textContent='';av.append(im);
+        }
         row.append(av,b);m.append(row);
       }
       prev=x;

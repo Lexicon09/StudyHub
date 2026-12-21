@@ -63,17 +63,70 @@
   $('nRead').onclick=function(){notifs.forEach(function(n){n.read=true});saveN();badge();renderN()};
   badge();
   /* settings */
-  function applyName(){var n=get('name','');var b=document.querySelector('.user summary b'),i=document.querySelector('.user summary i');
-    if(b)b.textContent=n||'Guest';if(i)i.textContent=(n||'G').charAt(0).toUpperCase()}
+  function paintAv(el,url,name){
+    if(!el)return;
+    var letter=(name||'G').charAt(0).toUpperCase();
+    el.textContent='';
+    if(url){
+      var img=document.createElement('img');
+      img.src=url;img.alt=name||'Profile photo';
+      img.onerror=function(){this.remove();el.textContent=letter};
+      el.append(img);
+    }else el.textContent=letter;
+  }
+  function applyName(){var n=get('name',''),av=get('avatar_url','');var b=document.querySelector('.user summary b'),i=document.querySelector('.user summary i');
+    if(b)b.textContent=n||'Guest';paintAv(i,av,n);paintAv($('sAvatarPreview'),av,n);
+    var rm=$('sAvatarRemove');if(rm)rm.hidden=!av}
   applyName();
   function setTheme(t){root.dataset.theme=t;put('theme',t);[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.classList.toggle('on',b.dataset.th===t)})}
   function fmtExam(iso){var p=String(iso||'').slice(0,10).split('-');return p.length===3?p[1]+'/'+p[2]+'/'+p[0]:iso}
   function loadS(){
     $('sName').value=get('name','');$('sLevel').value=get('level','100 Level');
+    applyName();
+    var err=$('sAvatarErr');if(err){err.hidden=true;err.textContent=''}
     var ex=$('sExam'),d=examDate().slice(0,10);
     if(ex){if(ex.tagName==='INPUT')ex.value=d;else{var v=ex.querySelector('.s-ro-val');if(v)v.textContent=fmtExam(d)}}
     setTheme(root.dataset.theme==='dark'?'dark':'light');
     [].forEach.call(document.querySelectorAll('[data-n]'),function(c){c.checked=get('nt-'+c.dataset.n,'1')==='1'});
+  }
+  var avUp=$('sAvatarUpload'),avRm=$('sAvatarRemove'),avFile=$('sAvatarFile'),avErr=$('sAvatarErr');
+  function showAvErr(msg){if(!avErr)return;avErr.textContent=msg||'';avErr.hidden=!msg}
+  if(avUp&&avFile){
+    avUp.onclick=function(){showAvErr('');avFile.click()};
+    avFile.onchange=function(){
+      var f=this.files&&this.files[0];this.value='';
+      if(!f)return;
+      if(['image/png','image/jpeg','image/webp'].indexOf(f.type)<0){
+        return showAvErr('Please choose a PNG, JPEG, or WEBP image.');
+      }
+      if(f.size>2*1024*1024){
+        return showAvErr('Image must be 2 MB or smaller.');
+      }
+      if(!window.SH||!SH.uploadAvatar)return showAvErr('Upload is unavailable offline.');
+      showAvErr('');
+      avUp.disabled=true;avUp.textContent='Uploading…';if(avRm)avRm.disabled=true;
+      SH.uploadAvatar(f).then(function(){
+        toast('Profile photo updated');
+      },function(err){
+        showAvErr((err&&err.message)||'Could not upload photo. Please try again.');
+      }).then(function(){
+        avUp.disabled=false;avUp.textContent='Upload photo';if(avRm)avRm.disabled=false;
+      });
+    };
+  }
+  if(avRm){
+    avRm.onclick=function(){
+      if(!window.SH||!SH.removeAvatar)return;
+      showAvErr('');
+      avRm.disabled=true;if(avUp)avUp.disabled=true;
+      SH.removeAvatar().then(function(){
+        toast('Profile photo removed');
+      },function(err){
+        showAvErr((err&&err.message)||'Could not remove photo. Please try again.');
+      }).then(function(){
+        avRm.disabled=false;if(avUp)avUp.disabled=false;
+      });
+    };
   }
   $('sName').oninput=function(){put('name',this.value.trim());applyName()};
   $('sName').onchange=function(){if(!this.value.trim()){try{localStorage.removeItem('name')}catch(e){}applyName()}};

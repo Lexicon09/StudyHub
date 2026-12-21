@@ -46,7 +46,8 @@ main{flex:1;min-height:0;padding-bottom:0;overflow:hidden}
 .msgs{overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
 .msg-row{display:flex;align-items:flex-start;gap:8px;min-width:0;max-width:min(82%,560px);align-self:flex-start}
 .msg-row.cont{margin-top:-7px}
-.msg-row .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;flex:none;margin-top:2px;user-select:none}
+.msg-row .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;flex:none;margin-top:2px;user-select:none;overflow:hidden}
+.msg-row .av img{width:100%;height:100%;object-fit:cover;display:block}
 .msg-row.cont .av{visibility:hidden}
 .msg-row .msg{flex:1 1 auto;min-width:0;max-width:100%;align-self:auto}
 .msg{max-width:min(75%,520px);box-sizing:border-box;overflow:hidden;align-self:flex-start;background:var(--panel);border-radius:14px 14px 14px 4px;padding:10px 12px;overflow-wrap:anywhere;white-space:pre-wrap}
