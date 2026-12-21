@@ -455,9 +455,10 @@ h2 em{font-style:italic}
 .page .btn{font-family:Inter,sans-serif}
 .curl-layer{position:absolute;inset:8px;z-index:5;pointer-events:none;overflow:hidden;border-radius:6px}
 .curl-hold-left{position:absolute;top:0;left:0;bottom:0;width:50%;z-index:1;border-radius:6px 0 0 6px}
-.curl-old-right{position:absolute;top:0;right:0;bottom:0;width:50%;z-index:2;transform-origin:left center;background:linear-gradient(270deg,#FFFDF6 82%,#E6DAC2);border-radius:0 6px 6px 0;will-change:clip-path,transform}
-.curl-shadow{position:absolute;top:0;bottom:0;right:0;width:50%;z-index:1;background:linear-gradient(90deg,rgba(45,24,8,.34) 0%,rgba(45,24,8,.14) 38%,transparent 100%);opacity:0;pointer-events:none;will-change:transform,opacity}
-.curl-crest{position:absolute;top:-4%;bottom:-4%;width:0;z-index:4;background:linear-gradient(90deg,rgba(198,180,150,.92) 0%,#EFE5D0 18%,#FFFDF6 46%,#FFFFFF 58%,#EFE5D0 82%,rgba(190,170,140,.95) 100%);border-radius:4px 14px 14px 4px;box-shadow:-8px 4px 20px rgba(45,24,8,.22),4px 0 12px rgba(45,24,8,.12);transform-origin:left center;will-change:left,width,transform,opacity}
+.curl-old-right{position:absolute;top:0;left:50%;bottom:0;width:50%;z-index:2;overflow:hidden;transform-origin:left center;border-radius:0 6px 6px 0;will-change:width,border-radius,transform}
+.curl-old-inner{position:absolute;top:0;left:0;bottom:0;background:linear-gradient(270deg,#FFFDF6 82%,#E6DAC2);border-radius:0 6px 6px 0}
+.curl-shadow{position:absolute;top:0;bottom:0;left:50%;width:50%;z-index:1;background:linear-gradient(90deg,rgba(24,14,6,.42) 0%,rgba(24,14,6,.16) 42%,transparent 100%);opacity:0;pointer-events:none;will-change:transform,opacity}
+.curl-crest{position:absolute;top:-2%;bottom:-2%;width:0;z-index:4;background:linear-gradient(90deg,rgba(155,135,108,.28) 0%,rgba(232,220,196,.88) 18%,#FFFDF7 44%,#FFFFFF 58%,#E8DCC4 82%,rgba(130,110,85,.42) 100%);border-radius:10px 18px 18px 10px / 36px;box-shadow:-10px 2px 22px rgba(24,14,6,.22),6px 0 18px rgba(24,14,6,.16);transform-origin:left center;will-change:left,width,transform,opacity}
 @media (max-width:860px){#panelIn{grid-template-columns:1fr;gap:24px}}
 @media (max-width:480px){.bk{width:calc(var(--w)*.8)}#panelIn .open{grid-template-columns:1fr}.page,.page+.page{border-radius:6px}.curl-layer{display:none}}
 @media (prefers-reduced-motion:reduce){.bk{transition:none}.curl-layer{display:none}}

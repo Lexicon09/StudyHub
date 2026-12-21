@@ -81,40 +81,43 @@
       }
       var prevLeftHtml=oldPages[0].innerHTML;
       var prevRightHtml=oldPages[1].innerHTML;
+      var halfW=oldPages[1].offsetWidth||260;
       open.innerHTML=pagesHtml(L[i][0],books[n]);
       var layer=document.createElement('div');
       layer.className='curl-layer';
       layer.setAttribute('aria-hidden','true');
-      layer.innerHTML='<div class="page curl-hold-left">'+prevLeftHtml+'</div><div class="curl-shadow"></div><div class="page curl-old-right">'+prevRightHtml+'</div><div class="curl-crest"></div>';
+      layer.innerHTML='<div class="page curl-hold-left">'+prevLeftHtml+'</div><div class="curl-shadow"></div><div class="curl-old-right"><div class="page curl-old-inner" style="width:'+halfW+'px">'+prevRightHtml+'</div></div><div class="curl-crest"></div>';
       open.appendChild(layer);
       var holdL=layer.querySelector('.curl-hold-left'),
           oldR=layer.querySelector('.curl-old-right'),
           shad=layer.querySelector('.curl-shadow'),
           crest=layer.querySelector('.curl-crest');
-      var start=null,dur=700;
+      var start=null,dur=750;
       function frame(ts){
         if(start===null)start=ts;
         var raw=Math.min(1,(ts-start)/dur);
         var p=easeOutQuint(raw);
         var arch=Math.sin(p*Math.PI);
-        /* Sweep right-to-left: x goes from 100% (right edge) to 0% (spine) */
-        var x=(1-p)*100;
-        var xTop=Math.max(0,x-arch*9);
-        var xBot=Math.min(100,x+arch*5);
-        oldR.style.clipPath='polygon(0 0, '+xTop+'% 0, '+xBot+'% 100%, 0 100%)';
-        oldR.style.transform='perspective(1200px) rotateY('+(-arch*10)+'deg)';
-        /* Curl crest & specular highlight sweeping from right edge (100%) across spine (50% of book) */
-        var crestW=arch*18;
-        var crestLeft=50+(x/2)-crestW*0.45;
-        crest.style.left=crestLeft+'%';
+        /* Sweep right-to-left across the right page: w goes from 50% (right edge) to 0% (spine) */
+        var w=(1-p)*50;
+        var radX=(arch*20).toFixed(1),radY=(arch*54).toFixed(1);
+        oldR.style.width=w+'%';
+        oldR.style.borderTopRightRadius=radX+'px '+radY+'px';
+        oldR.style.borderBottomRightRadius=radX+'px '+radY+'px';
+        oldR.style.transform='perspective(1200px) rotateY('+(-arch*12)+'deg) scaleY('+(1-arch*0.025)+')';
+        /* Curved paper-back cylinder crest riding along the peel edge */
+        var crestW=arch*16;
+        var edgeX=50+w;
+        crest.style.left=(edgeX-crestW*0.42)+'%';
         crest.style.width=crestW+'%';
-        crest.style.opacity=p<0.03||p>0.97?0:1;
-        crest.style.transform='skewY('+(-arch*3.5)+'deg) rotateY('+(-arch*18)+'deg)';
-        /* Cast shadow on newly revealed right page */
-        shad.style.opacity=(arch*0.55).toFixed(3);
-        shad.style.transform='translateX('+(x-100)+'%)';
-        /* Smoothly reveal new left page as curl reaches spine */
-        holdL.style.opacity=p<0.55?1:Math.max(0,1-(p-0.55)/0.38);
+        crest.style.opacity=p<0.02||p>0.98?0:1;
+        crest.style.transform='scaleY('+(1+arch*0.03)+') rotateY('+(-arch*14)+'deg)';
+        /* Cast shadow sweeping across newly revealed right page underneath */
+        shad.style.opacity=(arch*0.6).toFixed(3);
+        shad.style.left=edgeX+'%';
+        shad.style.width=Math.max(0,100-edgeX)+'%';
+        /* Smoothly cross-fade left page as curl reaches spine */
+        holdL.style.opacity=p<0.52?1:Math.max(0,1-(p-0.52)/0.4);
         if(raw<1){
           turnRaf=requestAnimationFrame(frame);
         }else{
