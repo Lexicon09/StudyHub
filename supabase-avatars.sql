@@ -5,6 +5,13 @@
 alter table public.profiles
   add column if not exists avatar_url text;
 
+-- Allow authenticated users to read profile avatars in Forum/Chats
+drop policy if exists "Authenticated users can read profile avatars" on public.profiles;
+create policy "Authenticated users can read profile avatars"
+  on public.profiles for select
+  to authenticated
+  using (true);
+
 -- 2. Create public 'avatars' storage bucket
 insert into storage.buckets (id, name, public)
 values ('avatars', 'avatars', true)

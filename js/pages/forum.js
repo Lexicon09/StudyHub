@@ -147,6 +147,7 @@
     db.from('messages').select(FIELDS.replace('message_stars(','message_stars!inner(')).eq('course_code',c).order('id',{ascending:false}).limit(100).then(function(r){
       if(r.error)return notice('Could not load starred messages');
       stars[c]=r.data.filter(visible).sort(function(p,q){return p.id-q.id});
+      fetchAvatars(stars[c]);
       if(c===cur)paint();
     });
   }
@@ -444,7 +445,8 @@
         av.style.background=avColor(x.user_id,x.sender_name);
         var avUrl=avUrls[x.user_id]||(x.user_id===me&&window.SH&&SH.data&&SH.data.profile?SH.data.profile.avatarUrl:'');
         if(avUrl){
-          var im=document.createElement('img');im.src=avUrl;im.alt=x.sender_name||'';
+          var im=document.createElement('img');im.src=avUrl;im.alt='';
+          im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
           im.onerror=function(){this.remove();av.textContent=initials(x.sender_name)};
           av.textContent='';av.append(im);
         }

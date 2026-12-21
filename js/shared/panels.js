@@ -117,14 +117,20 @@
   if(avRm){
     avRm.onclick=function(){
       if(!window.SH||!SH.removeAvatar)return;
-      showAvErr('');
-      avRm.disabled=true;if(avUp)avUp.disabled=true;
-      SH.removeAvatar().then(function(){
-        toast('Profile photo removed');
-      },function(err){
-        showAvErr((err&&err.message)||'Could not remove photo. Please try again.');
-      }).then(function(){
-        avRm.disabled=false;if(avUp)avUp.disabled=false;
+      var ask=window.sbConfirm
+        ? sbConfirm({title:'Remove profile photo?',text:'Your profile picture will be removed and replaced with your initials.',ok:'Remove',cancel:'Cancel',danger:true,icon:'trash'})
+        : Promise.resolve(false);
+      ask.then(function(yes){
+        if(!yes)return;
+        showAvErr('');
+        avRm.disabled=true;if(avUp)avUp.disabled=true;
+        SH.removeAvatar().then(function(){
+          toast('Profile photo removed');
+        },function(err){
+          showAvErr((err&&err.message)||'Could not remove photo. Please try again.');
+        }).then(function(){
+          avRm.disabled=false;if(avUp)avUp.disabled=false;
+        });
       });
     };
   }
