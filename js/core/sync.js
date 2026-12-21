@@ -154,7 +154,7 @@
     },
     saveChat:function(c){
       if(!data.loaded)return Promise.resolve(false);
-      var copy=JSON.parse(JSON.stringify(c,function(k,v){return k==='url'?undefined:v}));
+      var copy=JSON.parse(JSON.stringify(c,function(k,v){return(k==='url'||k==='data'||k==='extractedText')?undefined:v}));
       return save(function(){return db.from('studybuddy_chats').upsert({id:copy.id,title:copy.title,msgs:copy.msgs,created_at:new Date(copy.at).toISOString(),updated_at:new Date().toISOString()},{onConflict:'id'})});
     },
     deleteChat:function(id){return save(function(){return db.from('studybuddy_chats').delete().eq('id',id)})},

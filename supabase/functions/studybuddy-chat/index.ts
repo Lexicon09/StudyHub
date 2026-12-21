@@ -9,6 +9,9 @@ interface ChatFile {
   size?: number;
   voice?: boolean;
   dur?: string;
+  text?: string;
+  mimeType?: string;
+  data?: string;
 }
 
 interface ChatMessage {
@@ -62,6 +65,11 @@ function buildMessageText(msg: ChatMessage): string {
       return size ? `${name} (${size})` : name;
     });
     parts.push(`[Attached files: ${fileNotes.join(", ")}]`);
+    for (const f of msg.files) {
+      if (f.text && f.text.trim()) {
+        parts.push(`[Content of ${f.name || "file"}]:\n${f.text.trim().slice(0, 24000)}`);
+      }
+    }
   }
 
   return parts.join("\n\n");
@@ -99,7 +107,7 @@ function buildSystemInstruction(course?: string, courseInfo?: CourseInfo): strin
     "Use clean Markdown formatting (headings, bullet points, numbered steps, and code blocks where appropriate).",
     "Write all math and chemical formulas using clean Unicode characters (e.g., H₂O, CO₂, O₂, C₆H₁₂O₆, →, ×, ÷, ², ³) instead of LaTeX $...$ or $$...$$ syntax.",
     courseContext,
-    "Note: If the student mentions an attached file or voice note, you can only see its metadata (filename/duration) unless they paste its text—politely let them know if you need the text pasted.",
+    "When a student attaches a file (.txt, .docx, PDF, image, or voice note) whose content or inline data is included, read and analyze it directly to help them. Only ask them to paste text if an attachment has no readable content.",
     "Keep answers accurate and encourage students to double-check critical details against their lecturer's notes or course materials.",
   ].join("\n\n");
 }
@@ -133,13 +141,22 @@ Deno.serve(async (req: Request) => {
   const contents = rawMessages
     .map((m) => {
       const text = buildMessageText(m);
-      if (!text) return null;
+      const parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> = [];
+      if (text) parts.push({ text });
+      if (Array.isArray(m.files)) {
+        for (const f of m.files) {
+          if (f.data && f.mimeType) {
+            parts.push({ inlineData: { mimeType: f.mimeType, data: f.data } });
+          }
+        }
+      }
+      if (parts.length === 0) return null;
       return {
         role: m.role === "bot" || m.role === "model" ? "model" : "user",
-        parts: [{ text }],
+        parts,
       };
     })
-    .filter((entry): entry is { role: string; parts: { text: string }[] } => entry !== null);
+    .filter((entry): entry is { role: string; parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> } => entry !== null);
 
   if (contents.length === 0) {
     return jsonResponse({ error: "No non-empty messages to process." }, 400);

@@ -37,7 +37,10 @@
       if(m.course)item.course=m.course;
       if(m.files&&m.files.length){
         item.files=m.files.map(function(a){
-          return{name:a.name,size:a.size,voice:!!a.voice,dur:a.dur};
+          var f={name:a.name,size:a.size,voice:!!a.voice,dur:a.dur};
+          if(a.extractedText)f.text=a.extractedText;
+          if(a.mimeType&&a.data){f.mimeType=a.mimeType;f.data=a.data}
+          return f;
         });
       }
       return item;
@@ -142,10 +145,62 @@
       if(a.voice){var au=el('audio');au.controls=true;au.src=a.url;c.append(au)}
       else{if(a.img){var im=el('img');im.src=a.url;im.alt='';c.append(im)}else c.append(el('span','fi',(a.name.split('.').pop()||'FILE').slice(0,4).toUpperCase()));c.append(el('span','n',a.name))}
       c.append(x);x.onclick=function(){if(a.url)URL.revokeObjectURL(a.url);pend.splice(i,1);drawPend()};b.append(c)});syncSend()}
+  function readAsBase64(blob){
+    return new Promise(function(ok,fail){
+      var fr=new FileReader();
+      fr.onload=function(){var s=String(fr.result||'');ok(s.slice(s.indexOf(',')+1))};
+      fr.onerror=function(){fail(new Error('read failed'))};
+      fr.readAsDataURL(blob);
+    });
+  }
+  async function extractDocxText(file){
+    var buf=await file.arrayBuffer(),u8=new Uint8Array(buf),dv=new DataView(buf),i=0;
+    while(i+30<=u8.length&&dv.getUint32(i,true)===0x04034b50){
+      var comp=dv.getUint16(i+8,true),csz=dv.getUint32(i+18,true),nlen=dv.getUint16(i+26,true),elen=dv.getUint16(i+28,true);
+      var name=new TextDecoder().decode(u8.subarray(i+30,i+30+nlen));
+      var start=i+30+nlen+elen,end=start+csz;
+      if(name==='word/document.xml'){
+        var raw=u8.subarray(start,end),xml='';
+        if(comp===0)xml=new TextDecoder().decode(raw);
+        else if(comp===8&&window.DecompressionStream){
+          var ds=new DecompressionStream('deflate-raw');
+          var stream=new Blob([raw]).stream().pipeThrough(ds);
+          xml=await new Response(stream).text();
+        }
+        if(!xml)return '';
+        var doc=new DOMParser().parseFromString(xml,'application/xml');
+        var ps=doc.getElementsByTagNameNS('*','p'),out=[];
+        for(var k=0;k<ps.length;k++){
+          var ts=ps[k].getElementsByTagNameNS('*','t'),line='';
+          for(var j=0;j<ts.length;j++)line+=ts[j].textContent||'';
+          if(line.trim())out.push(line);
+        }
+        return out.join('\n').slice(0,24000);
+      }
+      i=end;
+    }
+    return '';
+  }
+  async function prepareAttachment(item){
+    var f=item.file;if(!f)return;
+    var name=(item.name||'').toLowerCase();
+    try{
+      if(/\.txt$|\.md$|\.csv$/i.test(name)){
+        item.extractedText=(await f.text()).slice(0,24000);
+      }else if(/\.docx$/i.test(name)){
+        var txt=await extractDocxText(f);
+        if(txt)item.extractedText=txt;
+      }else if((item.img||item.voice||/\.pdf$/i.test(name))&&f.size<=4*1024*1024){
+        item.mimeType=f.type||(item.voice?'audio/webm':(/\.pdf$/i.test(name)?'application/pdf':'image/png'));
+        item.data=await readAsBase64(f);
+      }
+    }catch(e){}
+  }
   $('attBtn').onclick=function(){$('file').click()};
   $('file').onchange=function(){var fs=[].slice.call(this.files);this.value='';
     fs.forEach(function(f){if(f.size>MAXF){alert(f.name+' is larger than 10 MB.');return}
-      pend.push({name:f.name,size:f.size,img:/^image\//.test(f.type),url:URL.createObjectURL(f),file:f});drawPend()})};
+      var item={name:f.name,size:f.size,img:/^image\//.test(f.type),url:URL.createObjectURL(f),file:f};
+      pend.push(item);drawPend();prepareAttachment(item)})};
   function recUI(on){$('rec').hidden=!on;$('t').hidden=on;$('micBtn').classList.toggle('on',on);$('micBtn').setAttribute('aria-label',on?'Stop recording':'Record a voice note');syncSend()}
   function stopTracks(){if(rec&&rec.stream)rec.stream.getTracks().forEach(function(t){t.stop()})}
   $('micBtn').onclick=function(){
@@ -157,7 +212,8 @@
       mr.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
       mr.onstop=function(){clearInterval(rec.timer);var cancel=rec.cancel,dur=fmtT((Date.now()-t0)/1000);stopTracks();rec=null;recUI(false);
         if(cancel||!chunks.length)return;var blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
-        pend.push({name:'Voice note '+dur,voice:true,dur:dur,size:blob.size,url:URL.createObjectURL(blob),file:blob});drawPend();$('t').focus()};
+        var vitem={name:'Voice note '+dur,voice:true,dur:dur,size:blob.size,url:URL.createObjectURL(blob),file:blob};
+        pend.push(vitem);drawPend();prepareAttachment(vitem);$('t').focus()};
       $('rt').textContent='0:00';recUI(true);mr.start();
     }).catch(function(){alert('StudyBuddy needs microphone access to record a voice note. Allow it in your browser and try again.')});
   };
@@ -352,7 +408,7 @@
   }
   function send(text){
     text=(text||'').trim();if((!text&&!pend.length)||busy||rec)return;
-    var fl=pend.map(function(a){return{name:a.name,size:a.size,img:a.img,voice:a.voice,dur:a.dur,url:a.url}});pend=[];drawPend();
+    var fl=pend.map(function(a){return{name:a.name,size:a.size,img:a.img,voice:a.voice,dur:a.dur,url:a.url,extractedText:a.extractedText,mimeType:a.mimeType,data:a.data}});pend=[];drawPend();
     if(!cur){cur={id:uid(),title:(text||(fl[0].voice?'Voice note':fl[0].name)).slice(0,40),at:Date.now(),msgs:[]};chats.unshift(cur);
       while(chats.length>30)SH.deleteChat(chats.pop().id)}
     var chat=cur;chat.msgs.push({role:'user',text:text,course:$('course').value,files:fl.length?fl:undefined});save(chat);
