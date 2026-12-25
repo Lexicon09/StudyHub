@@ -2,9 +2,18 @@
 (function(){
   if(!window.db)return;
   var KEY='study-run',MIN=60,MAX=4*3600,uid=null,busy=false,tick=null;
+  function headingText(h){
+    if(!h)return '';
+    var out='';
+    [].forEach.call(h.childNodes,function(n){
+      if(n.nodeType===3)out+=n.textContent;
+      else if(n.nodeType===1&&!n.classList.contains('material-symbols-rounded')&&n.getAttribute('aria-hidden')!=='true')out+=n.textContent;
+    });
+    return out.trim();
+  }
   function find(title){
     return [].filter.call(document.querySelectorAll('main section.panel'),function(s){
-      var h=s.querySelector('h2');return h&&h.textContent.trim()===title;
+      return headingText(s.querySelector('h2'))===title;
     })[0];
   }
   var hours=find('Study time')||find('Study hours'),activity=find('Study activity');

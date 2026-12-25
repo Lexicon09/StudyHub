@@ -19,8 +19,17 @@ var EXAM_END=(function(){var d='2027-02-22';try{d=localStorage.getItem('exam-end
     $('m').textContent=two(Math.floor(left/60)%60);$('s').textContent=two(left%60);
   }
   tick();setInterval(tick,1000);
-  SH.ready.then(function(d){try{if(d.cgpa!=null){var el=[].filter.call(document.querySelectorAll('.panel h2'),function(h){return h.textContent==='CGPA'})[0].parentNode;
-    el.querySelector('b').textContent=d.cgpa.toFixed(2);el.querySelector('span').textContent='From your calculator'}}catch(e){}});
+  function headingText(h){
+    if(!h)return '';
+    var out='';
+    [].forEach.call(h.childNodes,function(n){
+      if(n.nodeType===3)out+=n.textContent;
+      else if(n.nodeType===1&&!n.classList.contains('material-symbols-rounded')&&n.getAttribute('aria-hidden')!=='true')out+=n.textContent;
+    });
+    return out.trim();
+  }
+  SH.ready.then(function(d){try{if(d.cgpa!=null){var el=[].filter.call(document.querySelectorAll('.panel h2'),function(h){return headingText(h)==='CGPA'})[0].parentNode;
+    el.querySelector('.stat b').textContent=d.cgpa.toFixed(2);el.querySelector('.stat span').textContent='From your calculator'}}catch(e){}});
   /* My courses: shows what you enrolled in on the Courses page */
   var NAMES={BIO:'Biology',CHE:'Chemistry',MTH:'Mathematics',PHY:'Physics'},en=[];
   SH.ready.then(function(data){
@@ -41,7 +50,7 @@ var EXAM_END=(function(){var d='2027-02-22';try{d=localStorage.getItem('exam-end
     go.className='ghost';go.href='course.html?c='+encodeURIComponent(c);go.innerHTML='<span>'+(pc?'Continue':'View course')+'</span><span class="material-symbols-rounded ic" aria-hidden="true">chevron_right</span>';
     r.append(t,prog,go);box.append(r);
   });
-  try{var op=[].filter.call(document.querySelectorAll('.panel h2'),function(h){return h.textContent==='Overall progress'})[0].parentNode;
+  try{var op=[].filter.call(document.querySelectorAll('.panel h2'),function(h){return headingText(h)==='Overall progress'})[0].parentNode;
     op.querySelector('b').textContent=(en.length?Math.round(totalPct/en.length):0)+'%'}catch(e){}
   });
   $('buddy-x').onclick=function(e){e.stopPropagation();$('buddy').hidden=true};
